@@ -1,0 +1,37 @@
+# Spec: a11y-intent-diff
+
+Dado un componente con anotaciones de accesibilidad en Figma y su story en Storybook, genera un informe de discrepancias entre la intención y la realidad.
+
+## Por qué
+
+axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe qué quería el diseñador: qué nombre accesible, qué orden de foco, qué nivel de encabezado o qué interacción de teclado.
+
+## Historias de usuario
+
+1. Como UI developer, quiero exportar la intención de accesibilidad de un frame anotado a un JSON local, para trabajar sin gastar cuota de Figma.
+2. Como UI developer, quiero obtener el árbol de accesibilidad real de una story, para compararlo con la intención.
+3. Como UI developer, quiero pedir a Claude «compara intención y realidad del componente X» y recibir un informe con las discrepancias clasificadas por severidad.
+4. Como UI developer, quiero que los fallos sembrados a propósito se detecten, para medir si el sistema es fiable.
+5. (Más adelante) Como UI developer, quiero validar el contraste de los tokens de color automáticamente.
+
+## Criterios de aceptación
+
+- [ ] El informe detecta los 5 fallos del banco de pruebas (`notes/seeded-bugs.md`).
+- [ ] Cada discrepancia incluye elemento, valor esperado, valor real y severidad.
+- [ ] En componentes sin fallos sembrados, cada falso positivo queda registrado y explicado.
+- [ ] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
+- [ ] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
+
+## Fuera de alcance (v1)
+
+- Escribir en Figma.
+- Integración continua (CI).
+- Frameworks distintos de React.
+- Auditar páginas completas.
+- Uso con proyectos de la empresa.
+
+## [NEEDS CLARIFICATION]
+
+- **Formato de la intención.** Candidato principal: las capas con estructura fija que crea el plugin eBay Include. Alternativas: instancias de los kits de Indeed o GitHub, o anotaciones nativas de Figma. Depende de lo que exponga la Plugin API en Starter.
+- **Enlace Figma ↔ story.** ¿Por nombre del componente o por un ID en su descripción?
+- **Forma final.** ¿Servidor MCP propio o skill de Claude con scripts? Se decide al cerrar la fase 1.
