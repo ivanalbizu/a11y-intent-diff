@@ -22,7 +22,7 @@ Proyecto personal de aprendizaje. Compara la **intención de accesibilidad** ano
 
 ## Entorno
 
-- Linux, Node 20 o superior. VS Code con Claude Code.
+- Linux, Node 26 LTS (nvm, fijada en `.nvmrc`). VS Code con Claude Code.
 - Proyecto de pruebas: `sds/` (clon de `figma/sds`, fuera de git). Storybook en http://localhost:6006, app en http://localhost:8000.
 - Servidores MCP del proyecto en `.mcp.json`:
   - `playwright`: navegador real, devuelve el árbol de accesibilidad.

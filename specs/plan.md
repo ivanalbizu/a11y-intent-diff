@@ -22,7 +22,7 @@ Solo la exportación inicial de la intención toca Figma. Todo lo demás es loca
 
 ## Entorno
 
-- Linux con Node 20 o superior.
+- Linux con Node 26 LTS. El mínimo real es 22.12, que exige Vitest 5 (dependencia de `@storybook/addon-vitest`).
 - Figma en el navegador para ver y anotar.
 - figma-linux (Flathub, no oficial) para cargar el plugin en desarrollo. Windows como respaldo.
 

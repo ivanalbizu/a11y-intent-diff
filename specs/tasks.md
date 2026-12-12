@@ -7,12 +7,14 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 - [x] Comprobar Node 20 o superior.
 - [x] Instalar la extensión de Claude Code en VS Code.
 - [x] `git init` en el workspace y primer commit.
-- [ ] Clonar `figma/sds` en `sds/`, ejecutar `npm i` y `npm run storybook`.
-- [ ] Añadir `@storybook/addon-a11y`, `@storybook/addon-vitest` y `@storybook/addon-mcp`; abrir http://localhost:6006/mcp.
-- [ ] Aprobar los servidores de `.mcp.json` en Claude Code y comprobarlos con `/mcp`.
-- [ ] Duplicar el archivo SDS de Figma Community en los borradores.
-- [ ] Instalar el plugin eBay Include o un kit de anotación en Figma.
-- [ ] Instalar Orca y probarlo 10 minutos en una story.
+- [x] Clonar `figma/sds` en `sds/`, ejecutar `npm i` y `npm run storybook`.
+- [x] Actualizar Node a la última LTS (26.x) con nvm y fijarla en `.nvmrc`.
+- [x] Actualizar Storybook de SDS a la 11.x con `storybook upgrade` y comprobar que arranca.
+- [x] Añadir `@storybook/addon-a11y`, `@storybook/addon-vitest` y `@storybook/addon-mcp`; abrir http://localhost:6006/mcp.
+- [x] Aprobar los servidores de `.mcp.json` en Claude Code y comprobarlos con `/mcp`.
+- [x] Duplicar el archivo SDS de Figma Community en los borradores.
+- [x] Instalar el plugin eBay Include o un kit de anotación en Figma.
+- [x] Instalar Orca y probarlo 10 minutos en una story.
 
 **Hecho cuando:** Claude lista componentes de SDS y describe el árbol de accesibilidad de una story.
 
