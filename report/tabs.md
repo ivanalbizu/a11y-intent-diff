@@ -13,8 +13,8 @@
 
 | # | Nivel | Story | Elemento | Esperado | Real | Severidad | Evidencia | Claves (tipo) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Instancia | story-tabs | `tablist` (sin nombre) | Tiene nombre: «Estados» | Sin nombre | Baja · B2: las 5 pestañas tienen nombre | Árbol: `tablist` (sin nombre); `aria-label` y `aria-labelledby` ausentes | `name.required` (D), `name` (D) |
-| 2 | Instancia | story-tabs | `tab` en la posición 5 | «Neutral» | «Nuetral» | Baja · B3 | Árbol: «Default», «Danger», «Positive», «Warning», «Nuetral» | `items` (D) |
+| 1 | instancia | story-tabs | `tablist` (sin nombre) | Tiene nombre: «Estados» | Sin nombre | Baja · B2: sus pestañas sí tienen nombre | Árbol: `tablist` (sin nombre); `aria-label` y `aria-labelledby` ausentes. Pestañas con nombre: «Default», «Danger», «Positive», «Warning», «Nuetral». La story escribe `<TabList>` sin `aria-label` | `name.required` (D), `name` (D) |
+| 2 | instancia | story-tabs | `tab` en la posición 5 | «Neutral» | «Nuetral» | Baja · B3 | Árbol: «Default», «Danger», «Positive», «Warning», «Nuetral». La story escribe `<Tab id="neutral">Nuetral</Tab>` | `items` (D) |
 
 ## Huecos entre intención y sistema
 
@@ -22,7 +22,7 @@ Ninguno.
 
 ## Candidatas sin intención
 
-Ninguno. El doc del manifest no tiene `href`.
+Ninguna. El manifest no tiene ninguna prop de la lista cerrada (`href`).
 
 ## Juicio
 
@@ -39,5 +39,5 @@ Ninguno.
 
 ## Notas
 
-- `compare` atribuye #1 y #2 a la instancia porque solo hay una story (límite conocido).
-- axe solo ve el estado inicial: 0 violaciones.
+- axe ve el estado inicial (la primera pestaña seleccionada) y no encuentra violaciones.
+- `compare` solo sube una regla a componente si falla en 2 stories o más; con una sola story, todo sale como instancia. Nota J: los dos arreglos están en la story (`<TabList>` sin `aria-label`; texto de la pestaña). El manifest es de Tabs y no tiene `aria-label`; el de TabList: sin datos.

@@ -16,11 +16,11 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 
 ## Criterios de aceptación
 
-- [ ] El informe detecta la lista de verdad de `notes/seeded-bugs.md`: los 5 fallos sembrados y las discrepancias reales de la fase 1.
-- [ ] Cada discrepancia incluye elemento, valor esperado, valor real y severidad.
-- [ ] Cada falso positivo queda registrado y explicado. Tabs no tiene fallos sembrados: lo que se informe en Tabs aparte de sus discrepancias reales es un falso positivo.
-- [ ] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
-- [ ] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
+- [x] El informe detecta la lista de verdad de `notes/seeded-bugs.md`: los 5 fallos sembrados y las discrepancias reales de la fase 1.
+- [x] Cada discrepancia incluye elemento, valor esperado, valor real y severidad.
+- [x] Cada falso positivo queda registrado y explicado. Tabs no tiene fallos sembrados: lo que se informe en Tabs aparte de sus discrepancias reales es un falso positivo.
+- [x] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
+- [x] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
 
 ## Fuera de alcance (v1)
 
