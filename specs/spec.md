@@ -30,8 +30,11 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - Auditar páginas completas.
 - Uso con proyectos de la empresa.
 
+## Decisiones
+
+- **Forma final** (2026-12-16, al cerrar la fase 1): un núcleo de scripts TypeScript (leer la intención, capturar la realidad y comparar), un servidor MCP fino que lo expone y una skill para el juicio. Es reversible: cambiar el envoltorio (MCP o skill) no toca el núcleo. Motivos en `notes/phase1-findings.md`: con la intención decidida, 9 de cada 10 comparaciones son deterministas.
+
 ## [NEEDS CLARIFICATION]
 
 - **Formato de la intención.** Candidato principal: las capas con estructura fija que crea el plugin eBay Include. Alternativas: instancias de los kits de Indeed o GitHub, o anotaciones nativas de Figma. Depende de lo que exponga la Plugin API en Starter.
 - **Enlace Figma ↔ story.** ¿Por nombre del componente o por un ID en su descripción?
-- **Forma final.** ¿Servidor MCP propio o skill de Claude con scripts? Se decide al cerrar la fase 1.

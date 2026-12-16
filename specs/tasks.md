@@ -20,13 +20,13 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 ## Fase 1: Exploración manual
 
-- [ ] Elegir 4 componentes (por ejemplo botón, input, diálogo y tabs, si SDS los trae).
-- [ ] Pedir a Claude, vía Playwright MCP, que describa lo que «ve» de cada uno.
-- [ ] Ejecutar los tests de accesibilidad vía Storybook MCP y anotar qué detecta axe.
-- [ ] Escuchar los mismos componentes con Orca y anotar diferencias.
-- [ ] Anotar en Figma su intención.
-- [ ] Rellenar `notes/phase1-findings.md`: intención frente a realidad.
-- [ ] Decidir: ¿MCP propio o skill con scripts? Actualizar `spec.md`.
+- [x] Elegir 4 componentes (por ejemplo botón, input, diálogo y tabs, si SDS los trae).
+- [x] Pedir a Claude, vía Playwright MCP, que describa lo que «ve» de cada uno.
+- [x] Ejecutar los tests de accesibilidad vía Storybook MCP y anotar qué detecta axe.
+- [x] Escuchar los mismos componentes con Orca y anotar diferencias.
+- [x] Anotar en Figma su intención. (Lo que cabe en Include: Dialog. Lo demás queda en `notes/phase1-annotation-sheet.md`; Tabs, aplazado.)
+- [x] Rellenar `notes/phase1-findings.md`: intención frente a realidad.
+- [x] Decidir: ¿MCP propio o skill con scripts? Actualizar `spec.md`.
 
 **Hecho cuando:** hay una lista escrita de discrepancias que axe no detecta.
 
@@ -40,7 +40,7 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 ## Fase 3: Exportar la intención
 
 - [ ] Estudiar cómo Figma Console MCP conecta con Figma y cómo eBay Include estructura sus capas.
-- [ ] Cerrar el formato `intent.json` en `plan.md`.
+- [ ] Cerrar el formato `intent.json` en `plan.md`, con reglas del componente y valores de instancia por separado.
 - [ ] Crear un plugin mínimo de Figma que lea las anotaciones del frame seleccionado y descargue el JSON.
 - [ ] Cargarlo en figma-linux; si falla, en Windows.
 
@@ -48,8 +48,9 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 ## Fase 4: MCP propio
 
-- [ ] Servidor MCP mínimo con el SDK de TypeScript: `get_intent` y `get_reality`.
-- [ ] Skill o prompt de comparación que genera el informe en `report/`.
+- [ ] Núcleo en scripts TypeScript: leer `intent/`, capturar la realidad con Playwright (pasos para abrir estados, secuencias de teclado, nombre, origen del nombre, descripción, `inert`) y comparar.
+- [ ] Servidor MCP mínimo con el SDK de TypeScript sobre el núcleo: `get_intent`, `get_reality` y `compare`.
+- [ ] Skill de juicio: candidatas sin intención, severidad e informe en `report/`.
 - [ ] Medir fallos sembrados detectados, falsos positivos y tamaño de cada respuesta.
 
 **Hecho cuando:** el informe detecta los 5 fallos sembrados.

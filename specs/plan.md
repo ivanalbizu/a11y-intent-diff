@@ -1,11 +1,11 @@
 # Plan técnico
 
-Tres fuentes alimentan una comparación: la intención (Figma), el componente (Storybook) y la realidad renderizada (árbol de accesibilidad). Claude orquesta y redacta el informe.
+Tres fuentes alimentan una comparación: la intención (Figma), el componente (Storybook) y la realidad renderizada (árbol de accesibilidad). El código compara lo que tiene intención; Claude aporta el juicio y redacta el informe.
 
 ```
-Figma + anotaciones ──► intent/<componente>.json   (plugin propio, sin cuota) ─┐
-Storybook (SDS)     ──► manifest + tests axe       (Storybook MCP)            ├─► Claude Code ──► report/<componente>.md
-Playwright MCP      ──► reality/<story>.yaml       (árbol de accesibilidad)   ─┘    (juicio)       (severidad + evidencia)
+Figma + anotaciones ──► intent/<componente>.json  (plugin propio, sin cuota) ─┐
+Storybook (SDS)     ──► stories + tests axe       (Storybook MCP)            ├─► compare ──────► Claude (skill) ──► report/<componente>.md
+Navegador real      ──► reality/<story>.yaml      (get_reality, Playwright)  ─┘   (determinista)   (juicio)          (severidad + evidencia)
 ```
 
 Solo la exportación inicial de la intención toca Figma. Todo lo demás es local.
@@ -14,10 +14,11 @@ Solo la exportación inicial de la intención toca Figma. Todo lo demás es loca
 
 | Pieza | Herramienta | Papel |
 | --- | --- | --- |
-| Cliente | Claude Code en VS Code | Orquesta los MCP y hace la comparación |
+| Cliente | Claude Code en VS Code | Orquesta los MCP y aporta el juicio |
+| Núcleo | Scripts TypeScript | Leen la intención, capturan la realidad y comparan (determinista) |
 | Intención | Figma Starter (navegador) + kit de anotación + plugin propio | Exporta las anotaciones a JSON local |
 | Componente | SDS + Storybook con `addon-a11y`, `addon-vitest`, `addon-mcp` | Manifest, stories y tests de axe |
-| Realidad | Playwright MCP | Árbol de accesibilidad de cada story |
+| Realidad | Playwright (librería) dentro del núcleo; Playwright MCP para explorar | Árbol de accesibilidad de cada story, en el estado pedido |
 | Verificación | Orca (Linux) o NVDA (Windows) | Comprobación manual |
 
 ## Entorno
@@ -49,9 +50,14 @@ Solo la exportación inicial de la intención toca Figma. Todo lo demás es loca
 }
 ```
 
+Requisito aprendido en la fase 1: el formato separa dos niveles (Atomic Design).
+
+- **Reglas del componente:** valen para cualquier uso y se comprueban en todas las instancias (p. ej. «el nombre del diálogo sale del título»).
+- **Valores de la instancia:** lo concreto de una story o pantalla (p. ej. «el diálogo se llama Refund»).
+
 ### `reality/<story>.yaml`
 
-Snapshot del árbol de accesibilidad tal como lo devuelve Playwright MCP, recortado al componente.
+Árbol de accesibilidad recortado al componente, capturado por `get_reality`. El snapshot de Playwright MCP no basta (fase 1): omite la descripción y el estado `inert`. Por cada nodo guarda rol, nombre, **origen del nombre** (a qué elemento apunta `aria-labelledby`), descripción, estados e `inert`, además de la secuencia de foco.
 
 ### `report/<componente>.md`
 
@@ -63,12 +69,16 @@ Snapshot del árbol de accesibilidad tal como lo devuelve Playwright MCP, recort
 
 ## Forma del MCP propio (fase 4)
 
-Dos herramientas con salida compacta:
+Decidida al cerrar la fase 1 (ver `spec.md`, «Decisiones»). Tres capas:
 
-- `get_intent(component)`: devuelve solo la intención de ese componente.
-- `get_reality(story)`: devuelve el árbol recortado de esa story.
+1. **Núcleo** (scripts TypeScript, sin MCP): se puede usar desde la terminal y, más adelante, en CI.
+2. **Servidor MCP fino** sobre el núcleo, con salida compacta:
+   - `get_intent(component, story?)`: las reglas del componente y, si se pide, los valores de esa instancia.
+   - `get_reality(story, steps?)`: el árbol recortado después de ejecutar pasos (abrir el diálogo, pulsar teclas). Sin pasos, axe y el árbol solo ven el estado inicial, y ahí se escapó el diálogo sin nombre de la fase 1.
+   - `compare(component, story)`: discrepancias deterministas (elemento, esperado, real, regla), más lo que cumple y lo que no tiene datos.
+3. **Skill de juicio:** propone candidatas donde no hay intención, asigna severidad, revisa lo que necesita criterio (¿el nombre se entiende en su contexto?) y redacta el informe.
 
-La comparación no es una herramienta: la hace Claude siguiendo una skill o prompt, porque es la parte que requiere juicio.
+Cambiar el MCP por una skill que llame a los scripts, o al revés, solo toca la capa 2.
 
 ## Referencias de diseño
 
