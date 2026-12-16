@@ -27,6 +27,7 @@ Proyecto personal de aprendizaje. Compara la **intención de accesibilidad** ano
 - Servidores MCP del proyecto en `.mcp.json`:
   - `playwright`: navegador real, devuelve el árbol de accesibilidad.
   - `storybook`: manifest de componentes, stories y tests (solo responde con `npm run storybook` en marcha dentro de `sds/`).
+  - `a11y-intent-diff`: el MCP propio (`get_intent`, `get_reality`, `compare`). `get_reality` y `compare` necesitan Storybook en marcha.
 - Lector de pantalla de referencia: Orca (Linux). NVDA en Windows como respaldo.
 
 ## Estructura
@@ -37,6 +38,7 @@ notes/      hallazgos, banco de fallos y referencias
 intent/     intención exportada de Figma (fase 3)
 figma-plugin/  plugin de exportación de la intención (fase 3, solo lectura)
 core/       núcleo TypeScript: intent, reality y compare (fase 4)
+mcp/        servidor MCP fino sobre el núcleo (fase 4)
 links/      dónde mirar en el árbol y cómo abrir cada story (local, no es intención)
 reality/    snapshots del árbol de accesibilidad
 report/     informes de discrepancias

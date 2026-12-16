@@ -416,6 +416,23 @@ D: determinista, la decide el código. J: juicio, el código solo aporta evidenc
   - `states: loading`: Button no tiene `isPending`. Es una discrepancia nueva frente a la intención, que en la fase 1 quedó como «sin datos».
   - El texto del encabezado (`Refund` frente a `Open Dialog`) sale además del nivel. Tiene la misma causa que R4: se contará como duplicado, no como falso positivo.
 
+## Servidor MCP de la fase 4 (tarea 2, 2026-12-16)
+
+- **Dónde:** `mcp/server.ts`, con `@modelcontextprotocol/sdk` 1.32.2 y `zod` 4.6.7. Transporte stdio. Se registra en `.mcp.json` como `a11y-intent-diff` (`node mcp/server.ts`); también `npm run mcp`.
+- **Fino de verdad:** el servidor solo declara las herramientas y llama a `core/api.ts`, que es lo mismo que usa la terminal. Las dos devuelven el mismo texto (`core/format.ts`).
+- **Herramientas:**
+
+| Herramienta | Argumentos | Devuelve |
+| --- | --- | --- |
+| `get_intent` | `component`, `story?` | Reglas y, con story, sus valores (YAML). Solo lee archivos |
+| `get_reality` | `story`, `steps?`, `write?` | Árbol recortado, origen del nombre, fondo, foco y sondas (YAML). Con `steps`, el estado tras los pasos y sin sondas. `write` guarda `reality/<story>.yaml` |
+| `compare` | `component`, `story?`, `write?` | Resultados por clave: fallos, juicio y «sin datos» con elemento, esperado, real y evidencia; lo que cumple o no aplica, solo la clave |
+
+- **Pasos:** se validan con las mismas reglas que `links/`: una acción por paso, del vocabulario de pasos.
+- **Errores:** vuelven como error de herramienta (`isError`) con un mensaje en español; el servidor no se cae.
+- **stdout es del protocolo:** ni el servidor ni el núcleo escriben en él.
+- **Entorno:** el servidor hereda el entorno de quien lo lanza. En el Flatpak de VS Code, Playwright busca Chromium en `$XDG_CACHE_HOME/ms-playwright`. Un cliente que lance el servidor con un entorno mínimo (lo que hace por defecto el cliente stdio del SDK) no lo encuentra. No se fija ninguna ruta en `.mcp.json`, porque el repo es público y la ruta es de esta máquina.
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.

@@ -2,11 +2,21 @@
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest", "--no-sandbox", "--headless"]
+      "args": [
+        "@playwright/mcp@latest",
+        "--no-sandbox",
+        "--headless"
+      ]
     },
     "storybook": {
       "type": "http",
       "url": "http://localhost:6006/mcp"
+    },
+    "a11y-intent-diff": {
+      "command": "node",
+      "args": [
+        "mcp/server.ts"
+      ]
     }
   }
 }

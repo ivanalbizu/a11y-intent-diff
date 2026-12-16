@@ -33,7 +33,7 @@ claude mcp add --transport http figma https://mcp.figma.com/mcp
 - `specs/`: constitución, spec, plan y tareas (fuente de verdad).
 - `notes/`: hallazgos de la fase 1, banco de fallos sembrados y referencias.
 - `intent/`, `reality/`, `report/`: datos del diff.
-- `core/`: núcleo TypeScript (fase 4). `links/`: dónde mirar en el árbol y cómo abrir cada story.
+- `core/`: núcleo TypeScript (fase 4). `mcp/`: servidor MCP sobre el núcleo. `links/`: dónde mirar en el árbol y cómo abrir cada story.
 
 ## Núcleo (fase 4)
 
@@ -45,3 +45,5 @@ npm run reality -- sds-primitives-dialog--story-dialog     # árbol recortado, f
 npm run compare -- dialog                                  # discrepancias por clave; --json, --write
 npm run typecheck
 ```
+
+El mismo núcleo está disponible como servidor MCP (`a11y-intent-diff` en `.mcp.json`), con las herramientas `get_intent`, `get_reality` y `compare`. Apruébalo en Claude Code con `/mcp`.

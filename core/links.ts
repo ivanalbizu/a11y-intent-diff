@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import { parse } from 'yaml';
 import { PROJECT, slug } from './intent.ts';
-import type { Links, StoryLinks } from './types.ts';
+import type { Links, Step, StoryLinks } from './types.ts';
 
 const TOP = ['format', 'component', 'root', 'named', 'trigger', 'props', 'stories'];
 const STORY = ['open', 'elements'];
@@ -44,17 +44,29 @@ export async function loadLinks(component: string): Promise<Links> {
   for (const [key, ref] of Object.entries(links.props ?? {})) only(ref, PROP, `props.${key}`);
   for (const [story, s] of Object.entries(links.stories ?? {})) {
     only(s, STORY, `stories.${story}`);
-    for (const step of s.open ?? []) {
-      only(step, STEP, `stories.${story}.open`);
-      const [kind, arg] = Object.entries(step)[0];
-      if (['click', 'focus', 'waitFor', 'waitGone'].includes(kind)) checkTarget(arg, `stories.${story}.open.${kind}`);
-    }
+    if (s.open) checkSteps(s.open, `stories.${story}.open`);
     for (const el of s.elements ?? []) {
       only(el, ELEMENT, `stories.${story}.elements`);
       only(el.find, FIND, `stories.${story}.elements.find`);
     }
   }
   return links;
+}
+
+/** Validates a list of steps (from links/ or from a get_reality call). One action per step. */
+export function checkSteps(steps: unknown, where: string): Step[] {
+  if (!Array.isArray(steps)) throw new Error(`${where}: debe ser una lista de pasos`);
+  for (const step of steps) {
+    only(step, STEP, where);
+    const entries = Object.entries(step);
+    if (entries.length !== 1) throw new Error(`${where}: cada paso lleva una sola acción (${STEP.join(', ')})`);
+    const [kind, arg] = entries[0];
+    if (['click', 'focus', 'waitFor', 'waitGone'].includes(kind)) checkTarget(arg, `${where}.${kind}`);
+    if (kind === 'clickAt' && !(Array.isArray(arg) && arg.length === 2 && arg.every((n) => typeof n === 'number'))) throw new Error(`${where}.clickAt: [x, y]`);
+    if (kind === 'press' && typeof arg !== 'string') throw new Error(`${where}.press: nombre de tecla`);
+    if (kind === 'tab' && !(Number.isInteger(arg) && (arg as number) > 0 && (arg as number) <= 50)) throw new Error(`${where}.tab: entero entre 1 y 50`);
+  }
+  return steps as Step[];
 }
 
 export const storyLinks = (links: Links, story: string): StoryLinks => links.stories?.[story] ?? {};

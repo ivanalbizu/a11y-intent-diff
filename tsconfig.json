@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["core/**/*.ts"]
+  "include": ["core/**/*.ts", "mcp/**/*.ts"]
 }

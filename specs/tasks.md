@@ -51,7 +51,7 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 ## Fase 4: MCP propio
 
 - [x] Núcleo en scripts TypeScript: leer `intent/`, capturar la realidad con Playwright (pasos para abrir estados, secuencias de teclado, nombre, origen del nombre, descripción, `inert`) y comparar. (`core/` y `links/`, 2026-12-16. Detecta 14 de 16 entradas de la lista de verdad; se escapan S5, fuera de `compare` por diseño, y R10. Detalle en `notes/phase4-core.md`)
-- [ ] Servidor MCP mínimo con el SDK de TypeScript sobre el núcleo: `get_intent`, `get_reality` y `compare`.
+- [x] Servidor MCP mínimo con el SDK de TypeScript sobre el núcleo: `get_intent`, `get_reality` y `compare`. (`mcp/server.ts`, registrado en `.mcp.json`, 2026-12-16. Detalle en `notes/phase4-mcp.md`)
 - [ ] Skill de juicio: candidatas sin intención, severidad e informe en `report/`.
 - [ ] Medir los fallos de la lista de verdad detectados, los falsos positivos y el tamaño de cada respuesta.
 
