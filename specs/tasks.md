@@ -52,7 +52,7 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 - [x] Núcleo en scripts TypeScript: leer `intent/`, capturar la realidad con Playwright (pasos para abrir estados, secuencias de teclado, nombre, origen del nombre, descripción, `inert`) y comparar. (`core/` y `links/`, 2026-12-16. Detecta 14 de 16 entradas de la lista de verdad; se escapan S5, fuera de `compare` por diseño, y R10. Detalle en `notes/phase4-core.md`)
 - [x] Servidor MCP mínimo con el SDK de TypeScript sobre el núcleo: `get_intent`, `get_reality` y `compare`. (`mcp/server.ts`, registrado en `.mcp.json`, 2026-12-16. Detalle en `notes/phase4-mcp.md`)
-- [ ] Skill de juicio: candidatas sin intención, severidad e informe en `report/`.
+- [x] Skill de juicio: candidatas sin intención, severidad e informe en `report/`. (`.claude/skills/a11y-report/` y los 4 informes, 2026-12-16. Recogen las 16 entradas de la lista de verdad; 1 falso positivo explicado, `states:loading`. Generados siguiendo la skill a mano en la sesión que la creó: la medición limpia, en una sesión nueva, es de la tarea siguiente. Detalle en `notes/phase4-skill.md`)
 - [ ] Medir los fallos de la lista de verdad detectados, los falsos positivos y el tamaño de cada respuesta.
 
 **Hecho cuando:** el informe detecta la lista de verdad de `notes/seeded-bugs.md`: los 5 fallos sembrados y las discrepancias reales.

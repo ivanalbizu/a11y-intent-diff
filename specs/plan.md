@@ -214,11 +214,7 @@ Cada entrada de `notes/seeded-bugs.md`. «Texto» es la capa `<Frame> | A11y int
 
 ### `report/<componente>.md`
 
-| Elemento | Esperado | Real | Severidad | Tipo | Evidencia |
-| --- | --- | --- | --- | --- | --- |
-
-- **Severidad:** crítica, mayor, menor.
-- **Tipo:** determinista (regla) o juicio (LLM).
+Lo escribe la skill `a11y-report`. Formato exacto, escala de severidad (Alta, Media, Baja y H, sin severidad) y tipo (D o J) en «Skill de juicio de la fase 4», apartados b y e. La escala crítica/mayor/menor de la primera versión del plan queda sustituida: crítica → Alta, mayor → Media, menor → Baja.
 
 ## Forma del MCP propio (fase 4)
 
@@ -432,6 +428,161 @@ D: determinista, la decide el código. J: juicio, el código solo aporta evidenc
 - **Errores:** vuelven como error de herramienta (`isError`) con un mensaje en español; el servidor no se cae.
 - **stdout es del protocolo:** ni el servidor ni el núcleo escriben en él.
 - **Entorno:** el servidor hereda el entorno de quien lo lanza. En el Flatpak de VS Code, Playwright busca Chromium en `$XDG_CACHE_HOME/ms-playwright`. Un cliente que lance el servidor con un entorno mínimo (lo que hace por defecto el cliente stdio del SDK) no lo encuentra. No se fija ninguna ruta en `.mcp.json`, porque el repo es público y la ruta es de esta máquina.
+
+## Skill de juicio de la fase 4 (tarea 3, confirmada el 2026-12-16)
+
+Base: la salida real de `compare` en los 4 componentes (rama `seeded-bugs`, 2026-12-16), `test-run` del Storybook MCP y `docs-show` de los 4 docs. El apartado e sustituye al formato de «`report/<componente>.md`» de «Datos».
+
+Decisiones al confirmar:
+
+1. **axe entra en la skill** (`test-run`, paso 2). Sin él, S5 no llega al informe.
+2. **`states:loading` cuenta como falso positivo explicado.** La lista de verdad no se toca: cambiarla después de ver los resultados sería ajustar la vara a lo que sale.
+
+### a. Dónde vive, nombre y cuándo se activa
+
+- **Dónde:** `.claude/skills/a11y-report/`, skill de proyecto versionada.
+  - `SKILL.md`: pasos, agrupación, juicio y formato del informe.
+  - `severity.md`: los criterios de severidad (b), cada uno con un id. Se lee al asignar severidad.
+- **Nombre:** `a11y-report`. El nombre del archivo, en inglés; el contenido, en español, como `notes/`.
+- **Se activa con:** «informe de accesibilidad de X», «compara intención y realidad de X» (historia de usuario 3), o `/a11y-report <componente|todos>`. No se activa para explorar un árbol suelto: eso es `get_reality`.
+- **Pasos, por componente:**
+  1. `compare(component)` del MCP propio. Si la sesión no lo tiene, `npm run compare -- <c>`, que da el mismo texto.
+  2. axe: `test-run` del Storybook MCP con las stories de la intención. Solo se usan las violaciones (regla, impacto, elemento y mensaje). Ve el estado inicial: no ve el diálogo abierto, y el informe lo dice. Sin axe, S5 no llega nunca al informe (no tiene intención) y la fase no cumpliría su «hecho cuando».
+  3. Manifest: `docs-show <doc>` → props, para las candidatas (d). Se anota qué componente describe el doc: el de Buttons describe **IconButton** y el de Inputs, **TextareaField** (comprobado).
+  4. Agrupa (c), juzga los J y busca candidatas (d), asigna severidad (b) y escribe `report/<componente>.md` (e).
+- **No lee la lista de verdad** (`notes/seeded-bugs.md` ni `notes/phase1-findings.md`): es la vara de medir. Si la leyera, el informe la copiaría y la medición no valdría.
+- **Solo escribe en `report/`.** No toca `core/`, `links/`, `intent/` ni `sds/`. No llama a Figma.
+- `allowed-tools` en el frontmatter: las herramientas de `a11y-intent-diff`, `test-run`, `docs-show`, `docs-show-story` y `npm run compare`, para no pedir permiso en cada paso.
+
+### b. Severidad
+
+- **Una escala:** Alta, Media y Baja. Aparte, **Sin severidad (H)** para los huecos entre intención y sistema. No es un nivel y no cuenta en el recuento de severidades.
+- **Por qué esta escala:** la lista de verdad ya usa Alta/Media/Baja y «sin severidad» (R9), así que la medición compara sin traducir. La escala crítica/mayor/menor de «Datos» no tiene ningún uso: `report/` está vacío.
+- **Traducción:** crítica → Alta, mayor → Media, menor → Baja. El `impact` de axe (critical, serious…) no se traduce: va en la evidencia.
+- **Siempre es J.** Cada fila dice el id del criterio («Media · M1»). Si ninguno encaja: «sin datos» y el motivo. No se inventa un criterio.
+
+| Id | Severidad | Criterio | WCAG (orientativo) | Claves típicas |
+| --- | --- | --- | --- | --- |
+| A1 | Alta | Un control (botón, enlace, campo) o un diálogo sin nombre accesible | 4.1.2 | `name.iconOnly`; `name.from` sin nombre |
+| A2 | Alta | No se puede usar con teclado: no se alcanza, ninguna tecla lo activa, o no hay ninguna vía de teclado para cerrar o salir | 2.1.1, 2.1.2 | `keys.activate` (todas fallan); `dismiss` sin vía de teclado |
+| M1 | Media | El nombre existe, pero sale de un origen que no debe (placeholder, disparador) o no describe el propósito | 1.3.1, 2.4.6, 3.3.2 | `name.from`, `name.notFrom`, `label.visible`, `name` |
+| M2 | Media | Falta la vía de teclado del patrón APG, pero hay otra vía de teclado | 2.1.1 | `dismiss:Escape` con botones que cierran |
+| M3 | Media | Incumple un criterio WCAG AA y el componente no da alternativa | 1.3.5, 1.4.3 | `autocomplete`; axe `color-contrast` |
+| M4 | Media | El foco se pierde, sale del modal o cae en otro sitio al abrir o cerrar | 2.4.3 | `focus.initial`, `focus.trap`, `focus.return` |
+| B1 | Baja | La información está dentro del componente y se alcanza al recorrerlo; solo falta el enlace o el anuncio automático | 1.3.1 | `description.linked` |
+| B2 | Baja | Estructura y orientación: nivel de encabezado, orden de foco con todo alcanzable, grupo sin nombre cuyos elementos sí lo tienen | 1.3.1, 2.4.3 | `headings[].level`, `focusOrder`, `name.required` en `tablist` |
+| B3 | Baja | Errata o texto distinto que no cambia la función | 2.4.6 | `items` |
+| B4 | Baja | Falta una vía de puntero y hay otras | — | `dismiss:outside-click` |
+| B5 | Baja | Semántica coherente, pero no la que muestra el diseño (un enlace con aspecto de botón) | — | candidata `href` |
+| H | Sin severidad | La intención pide algo que el componente no ofrece (prop ausente en el manifest). Es una decisión del sistema de diseño, no un fallo de código | — | `states:*` |
+
+Reglas de contexto:
+
+- La severidad mira el resto de resultados. `dismiss:Escape` es M2 si `dismiss:buttons` cumple; si no hay ninguna otra vía de teclado, A2. Un grupo sin nombre es B2 si sus elementos tienen nombre; si no, A1.
+- El nivel (componente o instancia) no cambia la severidad: cambia dónde se arregla.
+- Una causa con varias manifestaciones (c, regla 4) lleva una severidad por fila.
+
+### c. Agrupar por causa y atribuir
+
+Unidad: (nivel, story, elemento del árbol). Reglas, en orden:
+
+1. **Misma causa:** mismo nivel, misma story y mismo elemento, y la evidencia apunta a lo mismo que falta o sobra (un solo arreglo las resuelve todas).
+   - S2: `label.visible` + `name.from` + `name.notFrom` + axe `label-title-only`. Sin `<label>`; el nombre sale del placeholder.
+   - R6: `name.required` + `name`. `tablist` sin `aria-label` ni `aria-labelledby`.
+   - S1: `name.iconOnly` + axe `button-name`.
+2. **Mismo elemento y distinto atributo: causas distintas.** `headings[0].level` (S4) y `headings[0].text` no se juntan: uno se arregla con `elementType` y el otro con el texto.
+3. **Valores de instancia con el mismo esperado y el mismo real** se juntan aunque cambie el elemento. `name` y `headings[0].text` (esperado «Refund», real «Open Dialog») son una causa: el texto de la instancia (R4).
+4. **Una regla de componente con distinto real según la story** es una causa con una fila por real distinto (1a, 1b), cada una con su severidad. `name.from` de Dialog: 1a story-dialog, el nombre sale del disparador (R2); 1b Controlled y Body Bleed, sin nombre (R1).
+5. **Nunca se junta entre niveles.** Se relacionan con «ver #n»: R4 (instancia) depende de #1 (componente), porque el nombre solo seguirá al título cuando el componente lo enlace.
+
+- El resumen cuenta **causas**. Cada fila lista las claves que agrupa: S2 cuenta una vez, no cuatro.
+- **Atribución:**
+  - `compare`: el nivel lo da el código (D). La skill no lo cambia; si duda, añade una nota.
+  - axe: componente si la violación está en el mismo elemento en todas las stories del componente, o si (J) el elemento es una parte interna que la story no configura (ningún arg ni prop la toca en `docs-show-story`). Si no, instancia. Ejemplo: `color-contrast` en `span.description` de Input field → componente (S5).
+  - Candidatas del manifest: componente, porque la prop es del componente.
+- **Límite conocido:** `compare` solo sube una regla a componente si falla en 2 stories o más. Con una sola story (Input field, Tabs), todo sale como instancia.
+
+### d. Juicio (J) y candidatas sin intención
+
+| Resultado J | Qué hace la skill | Veredicto |
+| --- | --- | --- |
+| `description.announced` (Input field) | No puede escuchar. El árbol tiene la descripción enlazada, pero si se oye lo decide un lector. Escribe «real: sin datos (lector)» y el paso para verificarlo: Orca, Tab hasta el campo y anotar la línea `SPEECH OUTPUT`; NVDA de respaldo | Pendiente, sin severidad. Si un lector confirma que no se oye: B1 |
+| `dismiss.visibleButton:acción` (Dialog) | Clasifica por su nombre los botones visibles que cierran: cancelar o cerrar («Cancel», «Dismiss dialog») o confirmar la acción («Refund»). Cumple si en cada story cierra al menos uno del primer tipo | Cumple o falla, con los nombres como evidencia. Es J: el código no sabe si «Cancel» ejecuta algo |
+
+Un J que falla pasa también a «Discrepancias», con tipo J.
+
+**Candidatas sin intención** (R10):
+
+- **Fuente:** props del manifest (`docs-show`) que cambian el rol del elemento. Es una lista cerrada en la skill, hoy solo `href` (botón → enlace). Ampliarla es un cambio de la skill, no del núcleo.
+- **Condición:** ninguna story de la intención pinta esa variante. Se mira el rol del nodo con nombre en `get_reality` de cada story (unos 0,7 KB por story).
+- **Fila:**
+  - Esperado: la regla que pone en duda (`keys.activate`: Enter y Espacio).
+  - Real: «sin datos: ninguna story pinta Button con `href`».
+  - Evidencia: prop `href` («A URL to link to») en `docs-show sds-primitives-buttons` (doc de IconButton) y rol `button` en las 2 stories. Un `<a href>` se activa con Enter, no con Espacio (HTML).
+  - Nivel: componente. Severidad: B5, si el diseño lo muestra como botón.
+  - Pregunta para diseño: ¿Button con `href` es un enlace (solo Enter) o un botón?
+- **Alcance hoy:** de los 4 docs, solo Buttons tiene `href` (comprobado). Da R10 y nada más; Tabs no da candidatas.
+- **No** propone candidatas a partir de nodos del árbol sin intención (por ejemplo, la tabla sin nombre de Body Bleed): sin intención no hay valor esperado, y cada una contaría como falso positivo. Queda para más adelante.
+
+### e. Falsos positivos y formato del informe
+
+- **La skill nunca borra ni invierte un resultado D.** Puede clasificarlo (por ejemplo, como hueco H) o añadir una nota J: «posible artefacto», con el motivo y cómo comprobarlo.
+- **`states:<estado>` que falla porque la prop no está en el manifest** → «Huecos entre intención y sistema», sin severidad (H), igual que R9. Así salen `states:pressed` (R9) y `states:loading`.
+- **La evidencia del manifest dice qué componente describe el doc.** El de Buttons es IconButton: las props de Button no se ven directamente. Según el código de SDS, los dos comparten `AnchorOrButtonProps`, pero la skill no lee código y lo anota como límite.
+- **En la medición** (fuera de la skill), `states:loading` cuenta como falso positivo frente a la lista, explicado: la intención de la fase 3 pide un estado que la lista de la fase 2 no recoge. Decidido: la lista no cambia.
+
+Formato exacto de `report/<componente>.md` (`button`, `input-field`, `dialog`, `tabs`, como en `intent/`):
+
+````markdown
+# <Componente>: intención frente a realidad
+
+- **Generado:** <AAAA-MM-DD> con la skill `a11y-report` · `sds/` en la rama `<rama>`
+- **Stories:** <ids cortos>
+- **Fuentes:** `compare` (a11y-intent-diff) · axe vía `test-run` (estado inicial) · manifest `docs-show <doc>` (describe <componente del doc>)
+- **Tipo:** D = lo decidió el código (`compare` o axe); J = lo decidió la skill. Agrupar y asignar severidad es siempre J (criterios en `.claude/skills/a11y-report/severity.md`).
+
+## Resumen
+
+<N> discrepancias por causa: <a> Alta · <m> Media · <b> Baja. Además: <h> huecos sin severidad · <c> candidatas · <p> J pendientes. Agrupan <k> resultados de `compare` (fallan o J) y <x> violaciones de axe.
+
+## Discrepancias
+
+| # | Nivel | Story | Elemento | Esperado | Real | Severidad | Evidencia | Claves (tipo) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1a | Componente | story-dialog | `dialog «Open Dialog»` | Nombre desde el título (`aria-labelledby`) | `aria-labelledby` → `button «Open Dialog»`, fuera del diálogo | Media · M1 | CDP `name.sources`: aria-labelledby | `name.from` (D) |
+
+## Huecos entre intención y sistema
+
+(mismas columnas; Severidad = «Sin severidad · H»)
+
+## Candidatas sin intención
+
+(mismas columnas; Claves = la prop del manifest (J); debajo, la pregunta que deja abierta)
+
+## Juicio
+
+| Clave | Story | Elemento | Esperado | Real | Veredicto | Por qué |
+| --- | --- | --- | --- | --- | --- | --- |
+
+## Sin datos
+
+(lista, o «Ninguno».)
+
+## Cumple o no aplica
+
+(una línea por estado, con las claves, como `compare`)
+
+## Notas
+
+(límites de esta ejecución: axe en estado inicial, doc del manifest, posibles artefactos, «ver #n»)
+````
+
+- Orden de «Discrepancias»: Alta, Media y Baja; dentro de cada una, componente antes que instancia. `#` es estable dentro del informe.
+- La story de un resultado de componente es «todas (n)», o las que tengan ese real (regla 4).
+- La evidencia se recorta al fragmento que decide: sin ids de React Aria ni listas de axe enteras.
+- Todas las secciones aparecen siempre: si una está vacía, pone «Ninguno». El formato estable facilita comparar ejecuciones.
+
+**Previsión frente a la lista de verdad:** S1–S5 y R1–R11 en los informes (R10 como candidata J y R9 como hueco H): 16 de 16. Falso positivo: `states:loading`, explicado. J pendiente: `description.announced`. Tabs: solo R6 y R7.
 
 ## Referencias de diseño
 
