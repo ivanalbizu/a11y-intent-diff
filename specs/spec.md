@@ -16,9 +16,9 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 
 ## Criterios de aceptación
 
-- [ ] El informe detecta los 5 fallos del banco de pruebas (`notes/seeded-bugs.md`).
+- [ ] El informe detecta la lista de verdad de `notes/seeded-bugs.md`: los 5 fallos sembrados y las discrepancias reales de la fase 1.
 - [ ] Cada discrepancia incluye elemento, valor esperado, valor real y severidad.
-- [ ] En componentes sin fallos sembrados, cada falso positivo queda registrado y explicado.
+- [ ] Cada falso positivo queda registrado y explicado. Tabs no tiene fallos sembrados: lo que se informe en Tabs aparte de sus discrepancias reales es un falso positivo.
 - [ ] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
 - [ ] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
 
@@ -33,6 +33,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 ## Decisiones
 
 - **Forma final** (2026-12-16, al cerrar la fase 1): un núcleo de scripts TypeScript (leer la intención, capturar la realidad y comparar), un servidor MCP fino que lo expone y una skill para el juicio. Es reversible: cambiar el envoltorio (MCP o skill) no toca el núcleo. Motivos en `notes/phase1-findings.md`: con la intención decidida, 9 de cada 10 comparaciones son deterministas.
+- **Banco de pruebas** (2026-12-16, fase 2): la lista de verdad suma los fallos sembrados y las discrepancias reales que SDS ya trae. Un fallo sembrado no repite una categoría que ya cubra un fallo real, no toca un elemento del que dependa un fallo real, y declara su nivel (componente o instancia) y la regla o el valor de intención que rompe. Detalle en `notes/seeded-bugs.md`.
 
 ## [NEEDS CLARIFICATION]
 

@@ -39,7 +39,7 @@ La intención la decidió el usuario el 2026-12-16 en [la ficha de anotación](p
 
 **Cumplen la intención:** nombre del botón = texto visible, `aria-label` en los botones de solo icono, etiqueta visible y descripción enlazada en Input, modal con fondo `inert`, foco inicial en el diálogo, trampa de foco, Escape, retorno del foco (confirmado con NVDA), al menos un botón visible para cerrar (las 3 stories), nivel del título configurable (`elementType`), teclas y bucle de Tabs, activación configurable (`keyboardActivation`, automática por defecto), panel enfocable sin contenido interactivo y pestaña inicial.
 
-**Sin datos:** errores y campos obligatorios en Input (la story no los muestra), cierre con clic fuera, panel de Tabs con contenido interactivo, estados deshabilitado y cargando en Button.
+**Sin datos:** errores y campos obligatorios en Input (la story no los muestra), panel de Tabs con contenido interactivo, estados deshabilitado y cargando en Button. El cierre con clic fuera se comprobó en la fase 2: no cierra (real #11 en [seeded-bugs.md](seeded-bugs.md)).
 
 **Abiertas, sin intención que las cubra:** ningún lector anuncia el rol «diálogo» al abrir; NVDA anuncia dos veces cada pestaña; en Body Bleed no se oyen las cabeceras de la tabla; Orca no lee la descripción del input (falta NVDA).
 

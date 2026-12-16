@@ -32,10 +32,12 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 ## Fase 2: Banco de pruebas
 
-- [ ] Crear la rama `seeded-bugs` en `sds/` con los 5 fallos de `notes/seeded-bugs.md`.
-- [ ] Documentar cada fallo: qué es, dónde está y qué debería detectarse.
+- [x] Revisar `notes/seeded-bugs.md` frente a las discrepancias reales de la fase 1 y separar componente de instancia.
+- [x] Crear la rama `seeded-bugs` en `sds/` desde `a11y-intent-diff` (no desde `main`), con un commit por cada uno de los 5 fallos de `notes/seeded-bugs.md`.
+- [x] Medir qué detecta axe en la rama: `test-run` en el estado inicial y axe inyectado con Playwright con el diálogo abierto.
+- [x] Documentar cada fallo: qué es, dónde está, qué debería detectarse, y el hash y el cambio exacto para reproducirlo (`sds/` está fuera del git del proyecto).
 
-**Hecho cuando:** existe una lista de verdad para medir el sistema.
+**Hecho cuando:** existe una lista de verdad (5 fallos sembrados + 11 discrepancias reales) para medir el sistema.
 
 ## Fase 3: Exportar la intención
 
@@ -51,9 +53,9 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 - [ ] Núcleo en scripts TypeScript: leer `intent/`, capturar la realidad con Playwright (pasos para abrir estados, secuencias de teclado, nombre, origen del nombre, descripción, `inert`) y comparar.
 - [ ] Servidor MCP mínimo con el SDK de TypeScript sobre el núcleo: `get_intent`, `get_reality` y `compare`.
 - [ ] Skill de juicio: candidatas sin intención, severidad e informe en `report/`.
-- [ ] Medir fallos sembrados detectados, falsos positivos y tamaño de cada respuesta.
+- [ ] Medir los fallos de la lista de verdad detectados, los falsos positivos y el tamaño de cada respuesta.
 
-**Hecho cuando:** el informe detecta los 5 fallos sembrados.
+**Hecho cuando:** el informe detecta la lista de verdad de `notes/seeded-bugs.md`: los 5 fallos sembrados y las discrepancias reales.
 
 ## Fase 5: Opcional
 
