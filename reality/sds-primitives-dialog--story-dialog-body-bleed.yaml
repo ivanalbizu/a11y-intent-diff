@@ -1,0 +1,54 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-dialog--story-dialog-body-bleed&viewMode=story
+story: sds-primitives-dialog--story-dialog-body-bleed
+state: abierto
+named:
+  node: dialog (sin nombre)
+  nameFrom: none
+  description: sin datos
+  states:
+    - focused
+    - modal=false
+tree:
+  - dialog [focused, modal=false]:
+      - 'heading "Open Dialog" [level=3] (nombre: content)'
+      - "paragraph: The refund will be reflected in the customer’s bank account 2 to 3 bus…"
+      - grid:
+          - rowgroup:
+              - 'row "Name Number" (nombre: content)':
+                  - 'columnheader "Name" (nombre: content)'
+                  - 'columnheader "Number" (nombre: content)'
+          - rowgroup:
+              - 'row "Jake" (nombre: aria-labelledby)':
+                  - 'rowheader "Jake" (nombre: content)'
+                  - 'gridcell "7" (nombre: content)'
+              - 'row "Kale" (nombre: aria-labelledby)':
+                  - 'rowheader "Kale" (nombre: content)'
+                  - 'gridcell "8" (nombre: content)'
+      - 'button "Refund" (nombre: content)'
+      - 'button "Cancel" (nombre: content)'
+background:
+  elements: 3
+  inert: 2
+  ariaHidden: 1
+  exposed: 0
+  ariaModal: false
+trigger:
+  role: button
+  name: Open Dialog
+  inert: true
+focus:
+  initial: dialog
+  sequence:
+    - row «Jake»
+    - button «Refund»
+    - button «Cancel»
+    - row «Jake»
+    - button «Refund»
+probes:
+  focus.initial: "cumple: en la raíz · foco tras abrir: dialog"
+  focus.trap: "cumple: no sale · Tab × 5: dialog → row «Jake» → button «Refund» → button «Cancel» → row «Jake» → button «Refund»"
+  dismiss:Escape: "falla: sigue abierto · Escape → la raíz sigue en el árbol"
+  dismiss:outside-click: "falla: sigue abierto · clic en (5, 5), sobre div.dialog-container → la raíz sigue en el árbol"
+  dismiss:buttons: "cumple: cierran: button «Refund», button «Cancel» · button «Refund»: cierra; button «Cancel»: cierra"
+  dismiss.visibleButton: "cumple: visibles y cierran: button «Refund», button «Cancel» · button «Refund»: cierra; button «Cancel»: cierra"
+  focus.return: "cumple: vuelve al disparador · tras cerrar con button «Refund», foco en button «Open Dialog»"

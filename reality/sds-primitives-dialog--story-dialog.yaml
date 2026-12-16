@@ -1,0 +1,61 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-dialog--story-dialog&viewMode=story
+story: sds-primitives-dialog--story-dialog
+state: abierto
+named:
+  node: dialog «Open Dialog»
+  nameFrom: aria-labelledby
+  nameTargets:
+    - tag: button
+      role: null
+      text: Open Dialog
+      inRoot: false
+      visible: true
+      firstHeadingInRoot: false
+  description: sin datos
+  attrs:
+    aria-labelledby: "react-aria911676200-:r1:"
+  states:
+    - focused
+    - modal=false
+tree:
+  - 'dialog "Open Dialog" [focused, modal=false] (nombre: aria-labelledby)':
+      - 'button "Dismiss dialog" (nombre: aria-label)':
+          - image
+      - 'heading "Open Dialog" [level=2] (nombre: content)'
+      - "paragraph: The refund will be reflected in the customer’s bank account 2 to 3 bus…"
+      - 'textbox "Amount" (nombre: aria-labelledby)'
+      - 'button "Refund" (nombre: content)'
+      - 'button "Cancel" (nombre: content)'
+background:
+  elements: 3
+  inert: 2
+  ariaHidden: 1
+  exposed: 0
+  ariaModal: false
+trigger:
+  role: button
+  name: Open Dialog
+  inert: true
+links:
+  - focusOrder[0] Amount → textbox «Amount» (nombre)
+  - focusOrder[1] Refund → button «Refund» (nombre)
+  - focusOrder[2] Cancel → button «Cancel» (nombre)
+  - focusOrder[3] Icon Button → button «Dismiss dialog» (links)
+  - heading[0] Refund → heading «Open Dialog» (links)
+focus:
+  initial: dialog «Open Dialog»
+  sequence:
+    - button «Dismiss dialog»
+    - textbox «Amount»
+    - button «Refund»
+    - button «Cancel»
+    - button «Dismiss dialog»
+    - textbox «Amount»
+probes:
+  focus.initial: "cumple: en la raíz · foco tras abrir: dialog «Open Dialog»"
+  focus.trap: "cumple: no sale · Tab × 6: dialog «Open Dialog» → button «Dismiss dialog» → textbox «Amount» → button «Refund» → button «Cancel» → button «Dismiss dialog» → textbox «Amount»"
+  dismiss:Escape: "falla: sigue abierto · Escape → la raíz sigue en el árbol"
+  dismiss:outside-click: "falla: sigue abierto · clic en (5, 5), sobre div.dialog-container → la raíz sigue en el árbol"
+  dismiss:buttons: "cumple: cierran: button «Dismiss dialog», button «Refund», button «Cancel» · button «Dismiss dialog»: cierra; button «Refund»: cierra; button «Cancel»: cierra"
+  dismiss.visibleButton: "cumple: visibles y cierran: button «Dismiss dialog», button «Refund», button «Cancel» · button «Dismiss dialog»: cierra; button «Refund»: cierra; button «Cancel»: cierra"
+  focus.return: "cumple: vuelve al disparador · tras cerrar con button «Dismiss dialog», foco en button «Open Dialog»"

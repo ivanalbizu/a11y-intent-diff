@@ -1,0 +1,27 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-buttons--story-button&viewMode=story
+story: sds-primitives-buttons--story-button
+state: inicial
+named:
+  node: button «Hello world»
+  nameFrom: content
+  description: sin datos
+  attrs:
+    type: button
+tree:
+  - 'button "Hello world" (nombre: content)':
+      - image
+      - image
+background:
+  elements: 2
+  inert: 0
+  ariaHidden: 1
+  exposed: 1
+  ariaModal: false
+focus:
+  initial: (body)
+  sequence:
+    - button «Hello world»
+    - (body) (fuera)
+probes:
+  keys.activate:Enter: "cumple: activa · Enter con el foco en el elemento → data-pressed"
+  keys.activate:Space: "cumple: activa · Space con el foco en el elemento → data-pressed"

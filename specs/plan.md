@@ -5,7 +5,8 @@ Tres fuentes alimentan una comparación: la intención (Figma), el componente (S
 ```
 Figma + anotaciones ──► intent/<componente>.json  (plugin propio, sin cuota) ─┐
 Storybook (SDS)     ──► stories + tests axe       (Storybook MCP)            ├─► compare ──────► Claude (skill) ──► report/<componente>.md
-Navegador real      ──► reality/<story>.yaml      (get_reality, Playwright)  ─┘   (determinista)   (juicio)          (severidad + evidencia)
+Navegador real      ──► reality/<story>.yaml      (get_reality, Playwright)  ─┤   (determinista)   (juicio)          (severidad + evidencia)
+links/<componente>.yaml (dónde mirar y cómo abrir; local, no es intención)  ─┘
 ```
 
 Solo la exportación inicial de la intención toca Figma. Todo lo demás es local.
@@ -25,7 +26,7 @@ Solo la exportación inicial de la intención toca Figma. Todo lo demás es loca
 
 - Linux con Node 26 LTS. El mínimo real es 22.12, que exige Vitest 5 (dependencia de `@storybook/addon-vitest`).
 - Figma en el navegador para ver y anotar.
-- figma-linux (Flathub, no oficial) para cargar el plugin en desarrollo. Windows como respaldo.
+- El plugin en desarrollo se carga en la **app oficial de Figma para Windows**. figma-linux está retirado de Flathub, y Figma no deja cargar plugins en desarrollo desde su navegador. Los archivos pasan de un sistema a otro por la partición NTFS compartida. Detalle en `notes/phase3-research.md`, «Exportación en Windows».
 
 ## Datos
 
@@ -231,6 +232,189 @@ Decidida al cerrar la fase 1 (ver `spec.md`, «Decisiones»). Tres capas:
 3. **Skill de juicio:** propone candidatas donde no hay intención, asigna severidad, revisa lo que necesita criterio (¿el nombre se entiende en su contexto?) y redacta el informe.
 
 Cambiar el MCP por una skill que llame a los scripts, o al revés, solo toca la capa 2.
+
+## Núcleo de la fase 4 (confirmado e implementado el 2026-12-16)
+
+Todo lo que sigue se comprobó contra la rama `seeded-bugs` con Storybook en marcha. Resultados de la primera medición en `notes/phase4-core.md`.
+
+Decisiones al confirmar:
+
+1. **R10 se acepta como escape del núcleo.** La skill de juicio lo propondrá como candidata a partir de la prop `href` del manifest. No se añade una story con `href` al banco de pruebas.
+2. **Señal de activación:** la acción de Storybook o `data-pressed` de React Aria, más el evento `click` o una navegación. Queda atada a React Aria; está aceptado.
+
+Ajustes al implementar:
+
+- **`named`** en `links/`: el nodo que lleva el nombre del componente, dentro de `root`. Por defecto es `root`. Hace falta cuando el contenedor y el nodo con nombre no coinciden: en Input field, `.field` contiene la etiqueta, el `textbox` y la descripción; en Tabs, `.tabs` contiene el `tablist` y los paneles.
+- **Fondo «expuesto»:** para `type: modal` cuenta como oculto lo que es `inert` o `aria-hidden`. Storybook deja un `svg` de 0×0 con `aria-hidden` y sin `inert` al lado de la raíz.
+- **Estado `juicio`:** además de falla, cumple, sin datos y no aplica. Lo llevan los resultados J: el código aporta la evidencia y no decide.
+
+### a. Estructura, dependencias y ejecución
+
+```
+package.json      raíz del proyecto: "type": "module", engines node >=26, scripts
+tsconfig.json     solo para comprobar tipos (noEmit, erasableSyntaxOnly)
+core/
+  cli.ts          entrada: intent | reality | compare
+  types.ts
+  intent.ts       lee intent/<c>.json; normaliza «sin datos»
+  links.ts        lee y valida links/<c>.yaml (ver b)
+  storybook.ts    URL de la story y props del componente (Storybook MCP por HTTP, docs-show)
+  reality/
+    browser.ts    Chromium headless (--no-sandbox) y sesión CDP
+    steps.ts      ejecuta los pasos (ver c)
+    capture.ts    árbol recortado, origen del nombre, descripción, inert, secuencia de foco (ver d)
+  compare/
+    probes.ts     sondas con interacción: cierre, foco, teclas
+    checks.ts     una comprobación por clave del vocabulario (ver e)
+    index.ts      agrupa: componente o instancia; falla, cumple, sin datos, no aplica
+links/            enlaces y pasos por componente (ver b y c)
+reality/          salida de get_reality (reality/<story>.yaml)
+```
+
+| Dependencia | Versión | Por qué |
+| --- | --- | --- |
+| `playwright` | 1.66.0 | La última. Es la misma que usa `sds/`: reutiliza el Chromium ya instalado y no descarga nada |
+| `yaml` | 2.9.1 | Leer `links/` y escribir `reality/` |
+| `typescript` (dev) | 7.0.2 | Solo `tsc --noEmit`. No compila: Node 26 ejecuta `.ts` directamente (comprobado, sin avisos) |
+| `@types/node` (dev) | 26.6.12 | Tipos de Node 26 |
+
+Sin `tsx` ni bundler. El cliente del Storybook MCP es un `fetch` JSON-RPC; el SDK de MCP y `zod` llegan con la tarea 2, no ahora.
+
+Desde la terminal, con Storybook en marcha (si no responde en :6006, el núcleo lo dice y sale):
+
+```
+npm run intent  -- dialog [story]                      # reglas y valores, compacto
+npm run reality -- sds-primitives-dialog--story-dialog # árbol recortado; --write lo guarda en reality/
+npm run compare -- dialog [story] [--json]             # resultados por clave
+npm run typecheck
+```
+
+`compare` no asigna severidad: es juicio (tarea 3, skill). Cada resultado lleva clave, nivel (componente o instancia), estado, tipo (D o J), elemento, esperado, real y evidencia. Una regla de componente que falla en todas las stories se atribuye una vez al componente, con el valor real de cada story.
+
+### b. Archivo local de enlaces: `links/<componente>.yaml`
+
+Dice **dónde** mirar en el árbol, nunca **qué** debería haber. Ejemplo del Dialog:
+
+```yaml
+format: a11y-links/1
+component: Dialog
+root: { role: dialog }                         # recorta el árbol y acota las búsquedas
+# named: { role: textbox }                     # nodo con nombre, si no es root (Input field, Tabs)
+trigger: { role: button, name: Open Dialog }   # para focus.return (y para abrir, ver c)
+stories:
+  sds-primitives-dialog--story-dialog:
+    open: [...]                                # ver c
+    elements:
+      - figma: "I3014:303;192:31517;227:16985" # parada 4, capa «Icon Button»
+        find: { css: .dialog-close }
+      - figma: "I3014:303;192:31517;6031:9153;3014:323"  # encabezado «Refund»
+        find: { css: .dialog-title }
+```
+
+- **Clave: el node-id de Figma** que ya está en `evidence`. El nombre de capa no sirve: «Icon Button» no es único («Button» sale dos veces en las rutas) y cambia al renombrar.
+- **`find`**: `{ role, name?, nth? }` o `{ css }`, siempre dentro de `root`. El botón de cerrar va por `css` porque su rol no es único y su posición es justo lo que se compara (enlazarlo por posición sería circular).
+- **Cómo se enlaza cada elemento de la intención** (paradas de foco y encabezados), por orden:
+  1. Si `links/` tiene su node-id, se usa `find`. La evidencia dice «enlace: links/dialog.yaml».
+  2. Si no, se busca dentro de `root` por nombre accesible igual a la etiqueta de la intención (`Amount`, `Refund`, `Cancel`) o, para encabezados, por texto.
+  3. Si no hay enlace, ese elemento vale «sin datos». No es un fallo, para no inventar.
+- **Por qué no es intención:**
+  - Es conocimiento del código (clases, roles reales) que cambia con la implementación, no con el diseño.
+  - No lo escribe ni lo exporta Figma: lo mantiene quien desarrolla.
+  - Si estuviera en `intent.json`, un selector del código podría acabar dictando el valor esperado.
+  - Para que eso no pase, el núcleo **rechaza** en `links/` cualquier clave de valor esperado (`name`, `level`, `order`…).
+- **Dónde:** `links/` en la raíz, versionado. Cuarta fuente del diagrama, al lado de `intent/`.
+- **`props`** (opcional): qué doc del manifest aporta la prop de una regla, cuando no es la del componente. Ejemplo: el nivel del título vive en `DialogTitle`, no en `Dialog`. Sin esa entrada, la regla da «sin datos».
+
+### c. Pasos de `get_reality`
+
+Vocabulario de pasos: `click: <find>`, `clickAt: [x, y]`, `press: <tecla>`, `tab: <n>`, `focus: <find>`, `waitFor: <find>`, `waitGone: <find>`.
+
+Hay dos tipos de pasos:
+
+- **`open`** (dato, en `links/`): cómo llegar al estado en el que el componente existe. Se ejecuta tras cargar `iframe.html?id=<story>`.
+- **Sondas** (código, en `compare/probes.ts`): salen de las reglas. Cada una parte de una carga limpia más `open`.
+
+| Story | `open` |
+| --- | --- |
+| Las 3 de Dialog | `click: { role: button, name: Open Dialog }`, `waitFor: root` |
+| Button, Button Icon Only, Input Field, Tabs | Ninguno |
+
+| Regla | Secuencia de la sonda |
+| --- | --- |
+| `focus.initial` | Tras `open`, ¿el foco está en `root`? |
+| `focus.trap`, `focusOrder` | Tab × (enfocables de `root` + 2). Se anota cada parada (rol, nombre, dentro o fuera de `root`) |
+| `dismiss: Escape` | `press: Escape` → ¿`root` sigue? |
+| `dismiss: outside-click` | `clickAt` el primer punto de la ventana fuera de la caja de `root` → ¿sigue? |
+| `dismiss: buttons`, `dismiss.visibleButton` | Por cada botón de `root`: carga limpia, `open`, clic → ¿se cierra? Se anotan los que cierran y si son visibles |
+| `focus.return` | Se cierra con el primer botón que cierre → ¿el foco está en `trigger`? |
+| `keys.activate` | Por cada tecla: `focus: root`, `press` → ¿activa? Señal: acción de Storybook (`onPress`) o `data-pressed` de React Aria, más el evento `click` o una navegación. El evento `click` solo **no** sirve: React Aria lo anula (comprobado) |
+| `keys.move` | `focus` en la pestaña seleccionada; flecha siguiente, anterior, `End`, `Home` → ¿dónde está el foco? Las flechas dependen de `aria-orientation` |
+| `keys.wrap` | `focus` en la última pestaña, flecha siguiente → ¿primera? |
+| `activation.default` | Tras la flecha, ¿la pestaña enfocada tiene `aria-selected`? |
+| `panel.focus` | Si el panel seleccionado no tiene enfocables: desde la pestaña, Tab → ¿panel? Si los tiene, «no aplica» |
+
+`get_reality(story, steps?)` acepta pasos propios con el mismo vocabulario, para explorar.
+
+### d. Lo que el snapshot de Playwright MCP no da
+
+Playwright como librería, con una sesión CDP de Chromium:
+
+| Dato | Cómo | Comprobado |
+| --- | --- | --- |
+| Árbol | `Accessibility.getFullAXTree`, recortado al subárbol de `root`. Se omiten `StaticText`, `InlineTextBox` y genéricos sin nombre | Sí |
+| Origen del nombre | `name.sources`: la fuente no anulada da el tipo (`contents`, `aria-label`, `aria-labelledby`, `<label>`, `placeholder`, `title`). Sus `relatedNodes` se resuelven a elemento: etiqueta, rol, texto y si está dentro de `root` | Sí: Dialog → `aria-labelledby` → el `button` disparador, fuera de `root` |
+| Descripción | `description` de CDP, más `aria-describedby` resuelto en el DOM: ids, si existen y su texto | Sí: `aria-describedby` ausente |
+| `inert` | **Del DOM**, no de CDP: Chromium poda los nodos inertes del árbol (el disparador desaparece y no queda el motivo `inertElement`). Por nodo, `el.closest('[inert]')`. Para el fondo, un resumen: `inert`, `aria-hidden` y si `root` tiene `aria-modal` | Sí: `#storybook-root.inert = true`, `aria-modal` ausente |
+| Estados | `properties` de CDP (`focused`, `disabled`, `pressed`, `expanded`, `selected`, `modal`, `level`, `invalid`, `required`), más los atributos `type` y `autocomplete` del DOM (CDP no da el `autocomplete` de HTML) | Sí, salvo `autocomplete` (previsión) |
+| Foco | `document.activeElement` tras cada Tab → `Accessibility.getPartialAXTree` → rol y nombre | Sí: `dialog` → Dismiss → Amount → Refund → Cancel → Dismiss |
+| Props | Storybook MCP `docs-show`: nombres de props del componente (el manifest JSON no se sirve en dev porque `docgenServer` está activo) | Sí |
+
+`reality/<story>.yaml` guarda por estado (`initial`, `open`) los nodos (rol, nombre, origen del nombre, descripción, estados, inert), el resumen del fondo, la secuencia de foco y el resultado de cada sonda.
+
+### e. De cada clave a una comprobación
+
+D: determinista, la decide el código. J: juicio, el código solo aporta evidencia.
+
+| Clave | Comprobación | Fuente | Tipo | Lista de verdad |
+| --- | --- | --- | --- | --- |
+| `name.from: content` | Fuente ganadora = `contents` | CDP | D | — |
+| `name.from: label` | Fuente ganadora = `<label>` o `aria-labelledby` hacia una etiqueta visible | CDP + DOM | D | S2 |
+| `name.from: title` | Fuente ganadora = `aria-labelledby` hacia el primer encabezado dentro de `root` | CDP + DOM | D | R1, R2 |
+| `name.iconOnly` | Si `root` no tiene texto visible: `aria-label` no vacío y nombre no vacío. Con texto, «no aplica» | DOM + CDP | D | S1 |
+| `name.notFrom: placeholder` | Fuente ganadora ≠ `placeholder` | CDP | D | S2 |
+| `name.required` | Nombre de `root` no vacío | CDP | D | R6 |
+| `label.visible` | Hay un `<label>` asociado y visible, o `aria-labelledby` hacia un elemento visible | DOM | D | S2 |
+| `description.linked` | `aria-describedby` resuelve a un elemento con texto dentro de `root` y CDP da descripción | DOM + CDP | D | R3 |
+| `description.announced` | El código aporta la descripción de CDP; si se oye, lo decide el lector | — | J (lector) | — |
+| `error` | Solo si el campo es inválido (`aria-invalid` o `data-invalid`): mensaje enlazado. Si no, «no aplica en esta story» | CDP + DOM | D | — |
+| `required` | Solo si hay atributo u obligatorio visible: el otro también. Si no, «no aplica» | CDP + DOM | D | — |
+| `states` | Cada estado tiene prop en el manifest: `disabled` → `isDisabled`; `pressed` → `isSelected`, `isPressed` o `aria-pressed` (prop, no manejador); `loading` → `isPending` o `isLoading` | Storybook MCP | D | R9 |
+| `keys.activate` | Sonda por tecla. Si el elemento es un `link`, además J: ¿botón o enlace? | Sonda | D (+J) | R10 |
+| `type: modal` | Rol `dialog` y (fondo sin elementos expuestos, es decir, todos `inert` o `aria-hidden`, o `aria-modal="true"`) | CDP + DOM | D | — |
+| `focus.initial: self` | Sonda | Sonda | D | — |
+| `focus.trap` | Ninguna parada fuera de `root` | Sonda | D | — |
+| `focus.return: trigger` | Sonda | Sonda | D | — |
+| `dismiss` | Una sonda por vía | Sonda | D | S3, R11 |
+| `dismiss.visibleButton` | Al menos un botón visible cierra (D). Que cierre sin ejecutar la acción, a partir de los nombres de los que cierran (J) | Sonda | D + J | — |
+| `heading.level: per-instance` | Existe la prop de nivel en el manifest (doc indicado en `links/` `props`). Sin entrada, «sin datos» | Storybook MCP | D | — |
+| `keys.move`, `keys.wrap` | Sondas | Sonda | D | — |
+| `activation.default: automatic` | Sonda | Sonda | D | — |
+| `activation.configurable` | Prop `keyboardActivation` en el manifest | Storybook MCP | D | — |
+| `panel.focus: if-no-interactive` | Sonda | Sonda | D | — |
+| Inst. `name` | Nombre de `root` = valor (espacios normalizados, mayúsculas exactas) | CDP | D | R4, R6 |
+| Inst. `headings` | Cada encabezado enlazado (ver b): mismo texto y mismo nivel | CDP + `links/` | D | S4 |
+| Inst. `focusOrder` | Paradas enlazadas, en el mismo orden relativo en la **primera vuelta** de Tab tras abrir. Sin esta regla, una secuencia circular cumpliría siempre | Sonda + `links/` | D | R5 |
+| Inst. `items`, `selected` | Nombres de las pestañas en orden y la seleccionada | CDP | D | R7 |
+| Inst. `type`, `autocomplete` | Atributos del DOM | DOM | D | R8 |
+
+**Previsión frente a la lista de verdad** (se cumplió en la primera medición; ver `notes/phase4-core.md`):
+
+- Detecta: S1, S2, S3, S4 y R1–R9, más R11.
+- **R10 se escapa:** ninguna story pinta Button con `href`, y Storybook no acepta `href` como arg de la URL (`children` sí; comprobado). La skill puede proponerlo como candidata J a partir de la prop `href` del manifest.
+- **S5 queda fuera de `compare` por diseño:** no tiene intención. Lo cubre axe (`color-contrast`).
+- **Falsos positivos probables:**
+  - `states: loading`: Button no tiene `isPending`. Es una discrepancia nueva frente a la intención, que en la fase 1 quedó como «sin datos».
+  - El texto del encabezado (`Refund` frente a `Open Dialog`) sale además del nivel. Tiene la misma causa que R4: se contará como duplicado, no como falso positivo.
 
 ## Referencias de diseño
 

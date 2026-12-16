@@ -1,0 +1,5 @@
+# Where to look in the tree for the Tabs. Not intent.
+format: a11y-links/1
+component: Tabs
+root: { css: "#storybook-root .tabs", nth: 0 }
+named: { role: tablist }

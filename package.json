@@ -1,0 +1,24 @@
+{
+  "name": "a11y-intent-diff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compare Figma accessibility intent with the accessibility tree a component really exposes",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "intent": "node core/cli.ts intent",
+    "reality": "node core/cli.ts reality",
+    "compare": "node core/cli.ts compare",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

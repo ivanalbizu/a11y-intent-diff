@@ -1,0 +1,5 @@
+# Where to look in the tree for the Button. Not intent.
+format: a11y-links/1
+component: Button
+# A Button with href renders as a link, so both elements are accepted as root.
+root: { css: "#storybook-root :is(button, a[href])", nth: 0 }

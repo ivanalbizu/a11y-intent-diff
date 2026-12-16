@@ -1,0 +1,28 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-buttons--story-button-icon-only&viewMode=story
+story: sds-primitives-buttons--story-button-icon-only
+state: inicial
+named:
+  node: button (sin nombre)
+  nameFrom: none
+  description: sin datos
+  attrs:
+    type: button
+  states:
+    - focused
+tree:
+  - button [focused]:
+      - image
+background:
+  elements: 2
+  inert: 0
+  ariaHidden: 1
+  exposed: 1
+  ariaModal: false
+focus:
+  initial: button
+  sequence:
+    - (body) (fuera)
+    - button
+probes:
+  keys.activate:Enter: "cumple: activa · Enter con el foco en el elemento → data-pressed, acción onPress"
+  keys.activate:Space: "cumple: activa · Space con el foco en el elemento → data-pressed, acción onPress"

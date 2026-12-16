@@ -33,3 +33,15 @@ claude mcp add --transport http figma https://mcp.figma.com/mcp
 - `specs/`: constitución, spec, plan y tareas (fuente de verdad).
 - `notes/`: hallazgos de la fase 1, banco de fallos sembrados y referencias.
 - `intent/`, `reality/`, `report/`: datos del diff.
+- `core/`: núcleo TypeScript (fase 4). `links/`: dónde mirar en el árbol y cómo abrir cada story.
+
+## Núcleo (fase 4)
+
+Con Storybook en marcha (`npm run storybook` dentro de `sds/`) y tras `npm i` en la raíz:
+
+```bash
+npm run intent  -- dialog story-dialog                     # reglas y valores de la intención
+npm run reality -- sds-primitives-dialog--story-dialog     # árbol recortado, foco y sondas; --write lo guarda en reality/
+npm run compare -- dialog                                  # discrepancias por clave; --json, --write
+npm run typecheck
+```

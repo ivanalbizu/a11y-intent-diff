@@ -1,0 +1,30 @@
+# Where to look in the tree for the Dialog. Not intent: it never says what should be
+# there (names, levels, order). Maintained by whoever develops, not exported by Figma.
+format: a11y-links/1
+component: Dialog
+root: { role: dialog }
+trigger: { role: button, name: Open Dialog }
+props:
+  # DialogTitle takes TextHeadingProps; the manifest documents elementType on Text.
+  heading.level: { doc: sds-primitives-text, prop: elementType }
+stories:
+  sds-primitives-dialog--story-dialog:
+    open:
+      - click: trigger
+      - waitFor: root
+    elements:
+      # Focus stop 4, Figma layer «Icon Button»: its accessible name is «sin datos»
+      # in the intent (decision 3), so it is found by its class, not by name or position.
+      - figma: "I3014:303;192:31517;227:16985"
+        find: { css: .dialog-close }
+      # Heading «Refund» (Include): the dialog title, whatever text it has.
+      - figma: "I3014:303;192:31517;6031:9153;3014:323"
+        find: { css: .dialog-title }
+  sds-primitives-dialog--story-dialog-controlled:
+    open:
+      - click: trigger
+      - waitFor: root
+  sds-primitives-dialog--story-dialog-body-bleed:
+    open:
+      - click: trigger
+      - waitFor: root

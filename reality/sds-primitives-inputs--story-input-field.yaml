@@ -1,0 +1,29 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-inputs--story-input-field&viewMode=story
+story: sds-primitives-inputs--story-input-field
+state: inicial
+named:
+  node: textbox «I am a placeholder»
+  nameFrom: placeholder
+  description: I am a description
+  describedBy:
+    - id: "react-aria9676613902-:r3:"
+      exists: true
+      text: I am a description
+      inRoot: true
+  attrs:
+    aria-describedby: "react-aria9676613902-:r3:"
+    type: email
+tree:
+  - 'textbox "I am a placeholder" (nombre: placeholder) (descripción: "I am a description")'
+background:
+  elements: 2
+  inert: 0
+  ariaHidden: 1
+  exposed: 1
+  ariaModal: false
+focus:
+  initial: (body)
+  sequence:
+    - textbox «I am a placeholder»
+    - (body) (fuera)
+    - textbox «I am a placeholder»

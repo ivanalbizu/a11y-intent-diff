@@ -1,0 +1,5 @@
+# Where to look in the tree for the Input field. Not intent.
+format: a11y-links/1
+component: Input field
+root: { css: "#storybook-root .field", nth: 0 }
+named: { role: textbox }

@@ -36,6 +36,8 @@ specs/      fuente de verdad (SDD)
 notes/      hallazgos, banco de fallos y referencias
 intent/     intención exportada de Figma (fase 3)
 figma-plugin/  plugin de exportación de la intención (fase 3, solo lectura)
+core/       núcleo TypeScript: intent, reality y compare (fase 4)
+links/      dónde mirar en el árbol y cómo abrir cada story (local, no es intención)
 reality/    snapshots del árbol de accesibilidad
 report/     informes de discrepancias
 sds/        proyecto de pruebas (fuera de git)

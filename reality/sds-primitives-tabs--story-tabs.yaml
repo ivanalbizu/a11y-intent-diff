@@ -1,0 +1,43 @@
+# Captured by get_reality from http://localhost:6006/iframe.html?id=sds-primitives-tabs--story-tabs&viewMode=story
+story: sds-primitives-tabs--story-tabs
+state: inicial
+named:
+  node: tablist (sin nombre)
+  nameFrom: none
+  description: sin datos
+  states:
+    - orientation=horizontal
+tree:
+  - tablist [orientation=horizontal]:
+      - 'tab "Default" [selected] (nombre: content)'
+      - 'tab "Danger" (nombre: content)'
+      - 'tab "Positive" (nombre: content)'
+      - 'tab "Warning" (nombre: content)'
+      - 'tab "Nuetral" (nombre: content)'
+  - 'tabpanel "Default" (nombre: aria-labelledby)'
+background:
+  elements: 2
+  inert: 0
+  ariaHidden: 1
+  exposed: 1
+  ariaModal: false
+items:
+  - tab «Default» [selected]
+  - tab «Danger»
+  - tab «Positive»
+  - tab «Warning»
+  - tab «Nuetral»
+focus:
+  initial: (body)
+  sequence:
+    - tab «Default»
+    - tabpanel «Default»
+    - (body) (fuera)
+    - tab «Default»
+probes:
+  keys.move:Arrows: "cumple: ArrowRight → pestaña 2, ArrowLeft → pestaña 1 · desde pestaña 1: ArrowRight → pestaña 2, ArrowLeft → pestaña 1, End → pestaña 5, Home → pestaña 1, End y ArrowRight → pestaña 1 (de 5)"
+  keys.move:End: "cumple: End → pestaña 5 · desde pestaña 1: ArrowRight → pestaña 2, ArrowLeft → pestaña 1, End → pestaña 5, Home → pestaña 1, End y ArrowRight → pestaña 1 (de 5)"
+  keys.move:Home: "cumple: Home → pestaña 1 · desde pestaña 1: ArrowRight → pestaña 2, ArrowLeft → pestaña 1, End → pestaña 5, Home → pestaña 1, End y ArrowRight → pestaña 1 (de 5)"
+  keys.wrap: "cumple: desde la última, ArrowRight → pestaña 1 · desde pestaña 1: ArrowRight → pestaña 2, ArrowLeft → pestaña 1, End → pestaña 5, Home → pestaña 1, End y ArrowRight → pestaña 1 (de 5)"
+  activation.default: "cumple: automatic (la flecha selecciona) · tras ArrowRight: foco en pestaña 2, seleccionada pestaña 2"
+  panel.focus: "cumple: Tab lleva al panel · panel sin enfocables; Tab desde la pestaña seleccionada"
