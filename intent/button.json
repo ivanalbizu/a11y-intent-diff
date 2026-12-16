@@ -1,0 +1,44 @@
+{
+  "format": "a11y-intent/1",
+  "component": "Button",
+  "figma": {
+    "file": "FMe5iWsIxSfRnhgJNjcCXw",
+    "frame": {
+      "id": "3013:171",
+      "name": "Button"
+    },
+    "mainComponent": {
+      "id": "4185:3778",
+      "name": "Button",
+      "variantId": "4185:3779"
+    },
+    "exporter": "a11y-intent-export 0.1.0",
+    "exportedAt": "2026-12-16T17:19:01.225Z"
+  },
+  "rules": {
+    "name.from": "content",
+    "name.iconOnly": "aria-label",
+    "states": [
+      "disabled",
+      "pressed",
+      "loading"
+    ],
+    "keys.activate": [
+      "Enter",
+      "Space"
+    ]
+  },
+  "instances": [
+    {
+      "story": "sds-primitives-buttons--story-button",
+      "values": {}
+    },
+    {
+      "story": "sds-primitives-buttons--story-button-icon-only",
+      "values": {}
+    }
+  ],
+  "warnings": [
+    "Hay capa de Include, pero ninguna instancia dice «include: yes»: no se exporta"
+  ]
+}

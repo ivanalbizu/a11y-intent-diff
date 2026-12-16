@@ -1,0 +1,92 @@
+<style>
+  body { font: 12px/1.4 system-ui, sans-serif; margin: 12px; color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff); }
+  h1 { font-size: 13px; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  button { font: inherit; padding: 6px 10px; margin: 4px 4px 4px 0; cursor: pointer; }
+  button[disabled] { cursor: default; opacity: .5; }
+  #status { min-height: 1.4em; }
+  .error { color: #c62828; }
+  ul { padding-left: 18px; margin: 4px 0; }
+  textarea { width: 100%; height: 230px; font: 11px/1.3 ui-monospace, monospace; box-sizing: border-box; }
+</style>
+
+<h1>a11y-intent-export</h1>
+<p id="selection">Selección: —</p>
+<button id="read">Leer el frame seleccionado</button>
+<p id="status" role="status"></p>
+<div id="out" hidden>
+  <ul id="summary"></ul>
+  <button id="download">Descargar <span id="fname"></span></button>
+  <button id="copy">Copiar JSON</button>
+  <label for="json">JSON</label>
+  <textarea id="json" readonly></textarea>
+</div>
+
+<script>
+  var current = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  $('read').onclick = function () {
+    $('status').textContent = 'Leyendo…';
+    $('status').className = '';
+    parent.postMessage({ pluginMessage: { type: 'export' } }, '*');
+  };
+
+  $('download').onclick = function () {
+    var blob = new Blob([JSON.stringify(current.json, null, 2) + '\n'], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = current.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    $('status').textContent = 'Descarga lanzada: ' + current.fileName + '. Si no aparece, usa «Copiar JSON».';
+  };
+
+  $('copy').onclick = function () {
+    var ta = $('json');
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    $('status').textContent = ok ? 'Copiado al portapapeles.' : 'No se pudo copiar: selecciona el texto y usa Ctrl+C.';
+  };
+
+  window.onmessage = function (event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+
+    if (msg.type === 'selection') {
+      $('selection').textContent = 'Selección: ' + (msg.count === 1 ? msg.name : msg.count + ' capas');
+    }
+
+    if (msg.type === 'error') {
+      $('status').textContent = msg.message;
+      $('status').className = 'error';
+      $('out').hidden = true;
+    }
+
+    if (msg.type === 'result') {
+      current = msg;
+      var j = msg.json;
+      var withValues = j.instances.filter(function (i) { return Object.keys(i.values).length; }).length;
+      var items = [
+        'Componente: ' + j.component + ' (' + (j.figma.mainComponent.id || j.figma.mainComponent) + ')',
+        'Reglas: ' + Object.keys(j.rules).length,
+        'Instancias: ' + j.instances.length + ' (' + withValues + ' con valores)',
+        'Avisos: ' + j.warnings.length
+      ].concat(j.warnings.map(function (w) { return '⚠ ' + w; }));
+      $('summary').innerHTML = '';
+      items.forEach(function (t) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        $('summary').appendChild(li);
+      });
+      $('fname').textContent = msg.fileName;
+      $('json').value = JSON.stringify(j, null, 2);
+      $('status').textContent = 'Listo.';
+      $('status').className = '';
+      $('out').hidden = false;
+    }
+  };
+</script>

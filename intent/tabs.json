@@ -1,0 +1,46 @@
+{
+  "format": "a11y-intent/1",
+  "component": "Tabs",
+  "figma": {
+    "file": "FMe5iWsIxSfRnhgJNjcCXw",
+    "frame": {
+      "id": "3030:325",
+      "name": "Tabs"
+    },
+    "mainComponent": {
+      "id": "3729:13362",
+      "name": "Tabs"
+    },
+    "exporter": "a11y-intent-export 0.1.0",
+    "exportedAt": "2026-12-16T17:23:29.754Z"
+  },
+  "rules": {
+    "name.required": true,
+    "keys.move": [
+      "Arrows",
+      "Home",
+      "End"
+    ],
+    "keys.wrap": true,
+    "activation.default": "automatic",
+    "activation.configurable": true,
+    "panel.focus": "if-no-interactive"
+  },
+  "instances": [
+    {
+      "story": "sds-primitives-tabs--story-tabs",
+      "values": {
+        "name": "Estados",
+        "items": [
+          "Default",
+          "Danger",
+          "Positive",
+          "Warning",
+          "Neutral"
+        ],
+        "selected": "Default"
+      }
+    }
+  ],
+  "warnings": []
+}

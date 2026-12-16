@@ -1,0 +1,45 @@
+{
+  "format": "a11y-intent/1",
+  "component": "Input field",
+  "figma": {
+    "file": "FMe5iWsIxSfRnhgJNjcCXw",
+    "frame": {
+      "id": "3030:324",
+      "name": "Input field"
+    },
+    "mainComponent": {
+      "id": "2136:2263",
+      "name": "Input Field",
+      "variantId": "587:17058"
+    },
+    "exporter": "a11y-intent-export 0.1.0",
+    "exportedAt": "2026-12-16T17:22:32.212Z"
+  },
+  "rules": {
+    "label.visible": true,
+    "name.from": "label",
+    "name.notFrom": [
+      "placeholder"
+    ],
+    "description.linked": true,
+    "description.announced": true,
+    "error": [
+      "aria-invalid",
+      "linked-message"
+    ],
+    "required": [
+      "attribute",
+      "visible-text"
+    ]
+  },
+  "instances": [
+    {
+      "story": "sds-primitives-inputs--story-input-field",
+      "values": {
+        "type": "email",
+        "autocomplete": "email"
+      }
+    }
+  ],
+  "warnings": []
+}

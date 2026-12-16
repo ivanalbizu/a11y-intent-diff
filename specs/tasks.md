@@ -41,10 +41,10 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 ## Fase 3: Exportar la intención
 
-- [ ] Estudiar cómo Figma Console MCP conecta con Figma y cómo eBay Include estructura sus capas.
-- [ ] Cerrar el formato `intent.json` en `plan.md`, con reglas del componente y valores de instancia por separado.
-- [ ] Crear un plugin mínimo de Figma que lea las anotaciones del frame seleccionado y descargue el JSON.
-- [ ] Cargarlo en figma-linux; si falla, en Windows.
+- [x] Estudiar cómo Figma Console MCP conecta con Figma y cómo eBay Include estructura sus capas. (`notes/phase3-research.md`)
+- [x] Cerrar el formato `intent.json` en `plan.md`, con reglas del componente y valores de instancia por separado. (Decidido el 2026-12-16; también cierra los dos [NEEDS CLARIFICATION] de `spec.md`.)
+- [x] Crear un plugin mínimo de Figma que lea las anotaciones del frame seleccionado y descargue el JSON. (`figma-plugin/`)
+- [x] Cargarlo en figma-linux; si falla, en Windows. (figma-linux está retirado de Flathub y Figma no acepta su navegador; funcionó en la app oficial de Windows el 2026-12-16)
 
 **Hecho cuando:** existe en `intent/` el JSON de los 4 componentes.
 

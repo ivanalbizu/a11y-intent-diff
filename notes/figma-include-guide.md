@@ -99,13 +99,11 @@ A la izquierda de Include hay una lista. Lo que nos sirve y lo que no:
 **5.4 Marcar el orden de foco (Reading & focus order)**
 1. Pulsa **Reading & focus order**. Ignora las flechas de «Reading order» si no decidiste el orden de lectura.
 2. Activa el interruptor **Keyboard focus order**.
-3. Si los elementos están agrupados (por ejemplo «Button Group»), pulsa la flechita **›** de esa fila en Layers para desplegarla.
-4. Para cada elemento, **en el orden en que Tab debe recorrerlos**:
-   1. haz clic en su fila de **Layers**;
-   2. comprueba en el canvas que el borde morado rodea el elemento correcto;
-   3. pulsa **tab stops**. Include le asigna el siguiente número (1, 2, 3…).
-5. Si un número cae en el elemento equivocado, pulsa el **—** de su fila en Include para quitarlo y repite.
-6. Pulsa **Save and continue**.
+3. Para cada elemento, **en el orden en que Tab debe recorrerlos**:
+   1. pulsa **tab stops**. Include crea una marca con el siguiente número (1, 2, 3…) en la esquina superior izquierda del frame, o debajo de la anterior, y la deja seleccionada;
+   2. **arrastra la marca** hasta que su **centro** quede sobre el elemento. Include no enlaza la marca con la capa seleccionada en Layers: solo su posición dice a qué apunta, y el plugin de exportación usa el centro. En un campo de formulario, céntrala sobre la etiqueta, no sobre la caja.
+4. Si sobra una marca, pulsa el **—** de su fila en Include para quitarla.
+5. Pulsa **Save and continue**.
 
 Para grupos que se recorren con flechas (como Tabs), en el paso 4 usa **arrow keys** en lugar de **tab stops**.
 
@@ -115,20 +113,21 @@ Para grupos que se recorren con flechas (como Tabs), en el paso 4 usa **arrow ke
 - Las capas de pasos ya cerrados salen **en gris (ocultas)**: es normal, Include las oculta.
 - Puede aparecer un momento una capa `cursor-focus-node`: es auxiliar de Include y desaparece sola.
 
-## 6. Estado actual (2026-12-16)
+## 6. Estado actual (2026-12-16, fase 3 en curso)
 
 | Frame en `A11y intent` | Anotado en Include | Resto de la intención |
 | --- | --- | --- |
-| `Button` | Nada (no hay categoría que encaje) | Ficha |
-| `Dialog` (título «Refund») | Headings: «Refund» H3. Foco: Refund → Cancel → Cerrar | Ficha |
-| Input field | Sin frame (nada encaja) | Ficha |
-| Tabs | Sin frame; aplazado hasta que haga falta (cabría **arrow keys**) | Ficha |
+| `Button` | Nada (no hay categoría que encaje) | Capa `Button \| A11y intent` (fase 3) |
+| `Dialog` (título «Refund», botones Refund y Cancel, campo Amount en el Slot) | Headings: «Refund» H3. Foco: Amount → Refund → Cancel → Cerrar (rehecho el 2026-12-16, con las marcas sobre sus elementos) | Capa `Dialog \| A11y intent` (fase 3) |
+| `Input field` (frame con la instancia Input Field, creado en la fase 3) | Nada (nada encaja) | Capa `Input field \| A11y intent` (fase 3) |
+| `Tabs` (frame con la instancia Tabs, creado en la fase 3) | Nada; aplazado hasta que haga falta (cabría **arrow keys**) | Capa `Tabs \| A11y intent` (fase 3) |
 
 ## 7. Si algo sale mal
 
 | Síntoma | Qué hacer |
 | --- | --- |
 | Algo se ha movido o ha cambiado | `Ctrl+Z` |
+| Un clic o doble clic sobre el diseño no selecciona nada (o selecciona una capa de Include) | La capa `… \| Accessibility Layer \| Web` está encima y se lleva los clics. Selecciona desde **Layers**. Para cambiar un texto de una instancia, usa su propiedad (por ejemplo **Label**) en el panel derecho |
 | Un elemento se ha vuelto casi transparente | Pulsaste un número con algo seleccionado: `Ctrl+Z` |
 | Include dice «Select a web Frame to start» | Selecciona en Layers la fila del frame (`#`) |
 | No encuentras tu frame | Ve a la página `A11y intent` y busca su nombre en Layers |

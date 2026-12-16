@@ -35,6 +35,7 @@ Proyecto personal de aprendizaje. Compara la **intención de accesibilidad** ano
 specs/      fuente de verdad (SDD)
 notes/      hallazgos, banco de fallos y referencias
 intent/     intención exportada de Figma (fase 3)
+figma-plugin/  plugin de exportación de la intención (fase 3, solo lectura)
 reality/    snapshots del árbol de accesibilidad
 report/     informes de discrepancias
 sds/        proyecto de pruebas (fuera de git)

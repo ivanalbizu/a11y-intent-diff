@@ -34,8 +34,16 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 
 - **Forma final** (2026-12-16, al cerrar la fase 1): un núcleo de scripts TypeScript (leer la intención, capturar la realidad y comparar), un servidor MCP fino que lo expone y una skill para el juicio. Es reversible: cambiar el envoltorio (MCP o skill) no toca el núcleo. Motivos en `notes/phase1-findings.md`: con la intención decidida, 9 de cada 10 comparaciones son deterministas.
 - **Banco de pruebas** (2026-12-16, fase 2): la lista de verdad suma los fallos sembrados y las discrepancias reales que SDS ya trae. Un fallo sembrado no repite una categoría que ya cubra un fallo real, no toca un elemento del que dependa un fallo real, y declara su nivel (componente o instancia) y la regla o el valor de intención que rompe. Detalle en `notes/seeded-bugs.md`.
+- **Formato de la intención** (2026-12-16, fase 3): un frame por componente en la página `A11y intent`.
+  - Include aporta los encabezados y el orden de foco.
+  - Una capa de texto hermana del frame, `<Frame> | A11y intent`, aporta el resto: una sección `[component]` con las reglas y una `[instance <story-id>]` por story.
+  - El plugin propio la exporta a `intent/<componente>.json` (`a11y-intent/1`), con `rules` e `instances[].values` por separado.
+  - Descartadas: las anotaciones nativas (son de Dev Mode, que no está en Starter), la descripción del componente y los kits de Indeed o GitHub.
+  - Detalle en `plan.md`.
+- **Enlace Figma ↔ story** (2026-12-16, fase 3): por id, no por nombre.
+  - Componente: la instancia del frame da el node-id de su componente, que Code Connect (`sds/figma.config.json` y `*.figma.ts`) lleva al componente de código y a sus stories.
+  - Story: su id va en la cabecera de su sección.
 
 ## [NEEDS CLARIFICATION]
 
-- **Formato de la intención.** Candidato principal: las capas con estructura fija que crea el plugin eBay Include. Alternativas: instancias de los kits de Indeed o GitHub, o anotaciones nativas de Figma. Depende de lo que exponga la Plugin API en Starter.
-- **Enlace Figma ↔ story.** ¿Por nombre del componente o por un ID en su descripción?
+Ninguna abierta.

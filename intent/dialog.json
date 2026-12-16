@@ -1,0 +1,99 @@
+{
+  "format": "a11y-intent/1",
+  "component": "Dialog",
+  "figma": {
+    "file": "FMe5iWsIxSfRnhgJNjcCXw",
+    "frame": {
+      "id": "3014:276",
+      "name": "Dialog"
+    },
+    "mainComponent": {
+      "id": "192:31534",
+      "name": "Dialog"
+    },
+    "exporter": "a11y-intent-export 0.1.0",
+    "exportedAt": "2026-12-16T17:23:05.780Z"
+  },
+  "rules": {
+    "name.from": "title",
+    "type": "modal",
+    "focus.initial": "self",
+    "focus.trap": true,
+    "dismiss": [
+      "Escape",
+      "outside-click",
+      "buttons"
+    ],
+    "dismiss.visibleButton": true,
+    "focus.return": "trigger",
+    "description.linked": true,
+    "heading.level": "per-instance"
+  },
+  "instances": [
+    {
+      "story": "sds-primitives-dialog--story-dialog",
+      "values": {
+        "name": "Refund",
+        "headings": [
+          {
+            "text": "Refund",
+            "level": 3
+          }
+        ],
+        "focusOrder": [
+          "Amount",
+          "Refund",
+          "Cancel",
+          "Icon Button"
+        ]
+      },
+      "evidence": {
+        "headings": [
+          {
+            "node": "I3014:303;192:31517;6031:9153;3014:323",
+            "resolved": true
+          }
+        ],
+        "focusOrder": [
+          {
+            "n": 1,
+            "type": "tabs",
+            "target": "Amount",
+            "node": "I3014:303;192:31517;6031:9153;3029:288",
+            "path": "Dialog / Dialog Body / Slot / Input Field"
+          },
+          {
+            "n": 2,
+            "type": "tabs",
+            "target": "Refund",
+            "node": "I3014:303;192:31517;6031:9153;3014:325;2072:9435",
+            "path": "Dialog / Dialog Body / Slot / Button Group / Button"
+          },
+          {
+            "n": 3,
+            "type": "tabs",
+            "target": "Cancel",
+            "node": "I3014:303;192:31517;6031:9153;3014:325;2072:9434",
+            "path": "Dialog / Dialog Body / Slot / Button Group / Button"
+          },
+          {
+            "n": 4,
+            "type": "tabs",
+            "target": "Icon Button",
+            "node": "I3014:303;192:31517;227:16985",
+            "path": "Dialog / Dialog Body / Icon Button"
+          }
+        ]
+      }
+    },
+    {
+      "story": "sds-primitives-dialog--story-dialog-controlled",
+      "values": {}
+    },
+    {
+      "story": "sds-primitives-dialog--story-dialog-body-bleed",
+      "values": {}
+    }
+  ],
+  "warnings": []
+}
