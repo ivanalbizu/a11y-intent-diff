@@ -2,7 +2,7 @@
 
 Compara la intención de accesibilidad anotada en Figma con el árbol de accesibilidad real de cada componente en Storybook, usando Claude Code y MCP.
 
-Proyecto personal de aprendizaje. Plan completo: https://claude.ai/artifact/S6vi8fzbrjMActieC2hpEB
+Proyecto personal de aprendizaje. La fuente de verdad es `specs/`: constitución, spec, plan y tareas.
 
 ## Arranque
 
