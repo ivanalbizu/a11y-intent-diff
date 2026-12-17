@@ -620,7 +620,7 @@ Formato exacto de `report/<componente>.md` (`button`, `input-field`, `dialog`, `
 
 Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no cambian. Los demás candidatos están en `notes/phase4b-generalization.md`, «Conteo», «Lo aprendido».
 
-1. **Ampliar la regla que prohíbe leer la lista de verdad** (2026-12-17).
+1. **Ampliar la regla que prohíbe leer la lista de verdad** (2026-12-17). **Decidido el 2026-12-17: opción A, aplicada en `SKILL.md`.**
    - **Hoy:** `SKILL.md` prohíbe `notes/seeded-bugs.md`, `notes/phase1-findings.md` y el registro sellado. Otras notas repiten la lista con esperado, real, severidad, nivel o causa:
      - `phase4-core.md`: tabla de las 16.
      - `phase4-skill.md`: las 16, con severidad y nivel.
