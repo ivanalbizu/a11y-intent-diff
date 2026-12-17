@@ -13,6 +13,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 3. Como UI developer, quiero pedir a Claude «compara intención y realidad del componente X» y recibir un informe con las discrepancias clasificadas por severidad.
 4. Como UI developer, quiero que los fallos sembrados a propósito se detecten, para medir si el sistema es fiable.
 5. (Más adelante) Como UI developer, quiero validar el contraste de los tokens de color automáticamente.
+6. Como UI developer, quiero saber si el sistema detecta fallos que no se escribieron para él, para fiarme de él fuera del banco de pruebas.
 
 ## Criterios de aceptación
 
@@ -21,6 +22,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - [x] Cada falso positivo queda registrado y explicado. Tabs no tiene fallos sembrados: lo que se informe en Tabs aparte de sus discrepancias reales es un falso positivo.
 - [x] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
 - [x] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
+- [ ] Con un banco de fallos que la skill no conoce (fase 4b), la medición dice cuántos detecta, por qué pierde cada uno de los que pierde y cuántos falsos positivos da. Las 16 entradas de la lista de verdad siguen saliendo.
 
 ## Fuera de alcance (v1)
 
@@ -43,6 +45,10 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - **Enlace Figma ↔ story** (2026-12-16, fase 3): por id, no por nombre.
   - Componente: la instancia del frame da el node-id de su componente, que Code Connect (`sds/figma.config.json` y `*.figma.ts`) lleva al componente de código y a sus stories.
   - Story: su id va en la cabecera de su sección.
+- **Prueba de generalización** (2026-12-17, fase 4b): un segundo banco de fallos, ciego para la sesión que mide.
+  - Lo siembra otra sesión en la rama `seeded-bugs-2` de `sds/`. Su registro queda fuera del repo hasta después de medir.
+  - La skill y el núcleo no cambian durante la prueba: lo que salga se propone después, en la spec.
+  - Detalle en `plan.md`.
 
 ## [NEEDS CLARIFICATION]
 

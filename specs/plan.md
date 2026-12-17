@@ -584,6 +584,38 @@ Formato exacto de `report/<componente>.md` (`button`, `input-field`, `dialog`, `
 
 **Previsión frente a la lista de verdad:** S1–S5 y R1–R11 en los informes (R10 como candidata J y R9 como hueco H): 16 de 16. Falso positivo: `states:loading`, explicado. J pendiente: `description.announced`. Tabs: solo R6 y R7.
 
+## Prueba de generalización (fase 4b, 2026-12-17)
+
+**La sesión que mide no lee esta sección:** dice cómo se elige el banco, y saberlo orienta la búsqueda.
+
+- **Qué mide:** si la skill, sin cambios, detecta fallos que no se escribieron para ella. En la fase 4, los criterios y los ejemplos de la skill se escribieron después de leer la lista de verdad (`notes/phase4-skill.md`, «Lo aprendido en la medición limpia», punto 2).
+- **Quién sabe qué:**
+  - La sesión que siembra elige los fallos, los siembra, mide axe y escribe el registro. No genera informes.
+  - La sesión que mide es nueva. No ve el registro, ni `notes/`, ni esta sección. Ejecuta `/a11y-report todos` sin cambiar la skill.
+  - Una sola ejecución a la vez: dos sesiones en el mismo árbol se pisan (fase 4, punto 7).
+  - El usuario puede saberlo todo, porque no genera el informe.
+- **Reglas del banco:** las de la fase 2 (`spec.md`, «Banco de pruebas»), más estas:
+  - Entre 3 y 5 fallos (principio 7).
+  - Ninguno repite una categoría de la lista de verdad ni de los ejemplos de `SKILL.md` y `severity.md`.
+  - Mezcla de tipos:
+    - Al menos uno rompe una regla o un valor de intención que hoy cumple (D).
+    - En otro, decidir si hay discrepancia es J.
+    - Otro no tiene intención y axe no lo ve: prueba las candidatas.
+  - Al menos uno de componente y otro de instancia.
+  - Ninguno toca un elemento del que dependan las 16 entradas: así sirven de prueba de regresión.
+  - Solo cambia el código de `sds/`. `intent/` y `links/` no se tocan: la intención es la misma y no se gasta cuota de Figma.
+  - Los mensajes de commit son neutros (`seed: 2-<n>`). El detalle va solo en el registro.
+- **Registro:** `../a11y-intent-diff-sealed/seeded-bugs-2.md`, fuera del repo.
+  - Mismas columnas que la tabla de `notes/seeded-bugs.md`, con la severidad prevista según `severity.md`, más la tabla «Cómo reproducirlo».
+  - Se escribe antes de medir y no se cambia después. Si un fallo resulta mal sembrado, se anota aparte; la fila no se corrige.
+- **Cómo se cuenta:**
+  - **Detectado:** sale en «Discrepancias», «Huecos» o «Candidatas» con el elemento correcto. Severidad y nivel se comparan aparte.
+  - **Perdido:** no sale, o solo sale en «Sin datos» o «Notas». Cada perdido lleva su causa: el núcleo no lo comprueba, la skill no lo propone (criterio o lista de candidatas) o axe no lo ve.
+  - **Falso positivo:** una fila de esas tres secciones que no está ni en la lista de verdad ni en el registro. `states:loading` ya está explicado y no cuenta.
+  - **Regresión:** las 16 entradas salen con la severidad y el nivel de la fase 4.
+  - Tamaño y tiempo, como en la tarea 4 de la fase 4.
+- **Fuera de esta fase:** cambiar la skill o el núcleo. Lo que salga va como propuesta de spec, igual que las ambigüedades ya anotadas en `notes/phase4-skill.md` (orden de las filas, tamaño de `docs-show`).
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.
