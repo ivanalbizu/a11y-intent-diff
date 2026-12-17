@@ -61,7 +61,7 @@ Las fases 0, 1 y 2 no requieren código propio. Cada fase tiene un «hecho cuand
 
 La medición de la fase 4 es una calibración: los criterios de la skill se escribieron después de leer la lista de verdad. Esta fase mide la skill, sin cambiarla, con fallos que no conoce. El protocolo está en `plan.md`, «Prueba de generalización», y la sesión que mide no lo lee.
 
-- [ ] Sembrar el banco ciego: rama `seeded-bugs-2` de `sds/`, creada desde `seeded-bugs`, con un commit por fallo. El registro va fuera del repo, en `../a11y-intent-diff-sealed/seeded-bugs-2.md`, y se escribe antes de medir.
+- [x] Sembrar el banco ciego: rama `seeded-bugs-2` de `sds/`, creada desde `seeded-bugs`, con un commit por fallo. El registro va fuera del repo, en `../a11y-intent-diff-sealed/seeded-bugs-2.md`, y se escribe antes de medir. (2026-12-17. Lo aprendido al sembrar está en el registro y pasa a `notes/` en la tarea 4.)
 - [ ] Medir en una sesión nueva, que solo lee la constitución y esta fase: `/a11y-report todos` con `sds/` en `seeded-bugs-2`, sin cambiar la skill. Los informes van a la rama `phase4b-measure`.
 - [ ] Abrir el registro y contar: fallos detectados, perdidos con su causa, falsos positivos y regresión de las 16 entradas de la lista de verdad. Detalle en `notes/phase4b-generalization.md`.
 - [ ] Pasar el registro a `notes/seeded-bugs.md` y añadirlo a la regla de la skill que prohíbe leer la lista de verdad.
