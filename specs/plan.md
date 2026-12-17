@@ -616,6 +616,23 @@ Formato exacto de `report/<componente>.md` (`button`, `input-field`, `dialog`, `
   - Tamaño y tiempo, como en la tarea 4 de la fase 4.
 - **Fuera de esta fase:** cambiar la skill o el núcleo. Lo que salga va como propuesta de spec, igual que las ambigüedades ya anotadas en `notes/phase4-skill.md` (orden de las filas, tamaño de `docs-show`).
 
+### Propuestas que salen de la medición (tarea 5, sin aplicar)
+
+Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no cambian. Los demás candidatos están en `notes/phase4b-generalization.md`, «Conteo», «Lo aprendido».
+
+1. **Ampliar la regla que prohíbe leer la lista de verdad** (2026-12-17).
+   - **Hoy:** `SKILL.md` prohíbe `notes/seeded-bugs.md`, `notes/phase1-findings.md` y el registro sellado. Otras notas repiten la lista con esperado, real, severidad, nivel o causa:
+     - `phase4-core.md`: tabla de las 16.
+     - `phase4-skill.md`: las 16, con severidad y nivel.
+     - `phase4b-generalization.md`: los 4 del banco ciego y su conteo.
+     - `phase2-testbed.md`: por qué cambió el banco.
+
+     Solo el protocolo de medición impide leerlas; un uso normal de la skill, no.
+   - **Opción A (recomendada):** prohibir `notes/` entera. La skill no usa nada de ahí: `SKILL.md` y `severity.md` solo nombran `notes/` en esta regla. La regla queda más corta y no hay que tocarla cada vez que una nota nueva cite la lista.
+   - **Opción B:** añadir las cuatro notas a la lista actual. Es más precisa, pero hay que mantenerla con cada nota nueva.
+   - **En las dos:** el registro sellado sigue en la regla, porque está fuera de `notes/`.
+   - **Cómo se comprueba:** `grep -n 'notes/' .claude/skills/a11y-report/*.md` solo devuelve la regla.
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.
