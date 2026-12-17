@@ -1,5 +1,49 @@
 # Fase 4b: generalización
 
+## Siembra (tarea 1)
+
+2026-12-17. Copiado del registro sellado al contar (tarea 4). La tabla de fallos y la reproducción están en [seeded-bugs.md](seeded-bugs.md#banco-ciego-de-la-fase-4b). Lo que sigue se escribió antes de medir y no se ha corregido; el resultado está en «Conteo».
+
+### Cómo se cumplen las reglas del banco
+
+- **Entre 3 y 5:** 4.
+- **Mezcla de tipos:** D que hoy cumple, 2-2 (`activation.default`) y 2-3 (`focus.initial`); J, 2-4 (`dismiss.visibleButton:acción`, que en la fase 4 solo salió como «cumple»); sin intención y sin axe, 2-1.
+- **Niveles:** componente, 2-1 y 2-2; instancia, 2-3 y 2-4.
+- **Categorías nuevas:** ninguna está en la lista de verdad ni en los ejemplos de `SKILL.md` y `severity.md`.
+  - Interpretación: «ejemplo» es un caso concreto de la skill (agrupar, la tabla J, candidatas, las reglas de contexto). Las «Claves típicas» de `severity.md` (M4 nombra `focus.initial`) son la escala, no ejemplos calibrados con la lista.
+  - 2-2 ya se consideró y se descartó en la fase 2 (`notes/phase2-testbed.md`), para dejar Tabs limpio. No está en la lista de verdad. En la 4b los falsos positivos se cuentan en todos los componentes, así que Tabs ya no hace falta como control.
+  - 2-4 es de la familia «cerrar», como S3 (Escape) y R11 (clic fuera), pero mide otra cosa: qué botón cierra. Es la única clave J del núcleo que la lista no ejercita.
+- **No tocan lo que leen las 16 entradas.** Interpretación: un fallo «toca» una entrada si cambia algo que su detección lee.
+  - `compare` de los 4 componentes, después de sembrar: salen las 16 igual que en la fase 4.
+    - Button: `name.iconOnly` (S1), `states:pressed` (R9) y el falso positivo `states:loading`.
+    - Input field: `label.visible`, `name.from` y `name.notFrom` (S2), `autocomplete` (R8) y la J `description.announced`.
+    - Dialog: `name.from` (R1, R2), `dismiss:Escape` (S3), `dismiss:outside-click` (R11), `description.linked` (R3), `name` y `headings[0].text` (R4), `headings[0].level` (S4) y `focusOrder` (R5).
+    - Tabs: `name.required` y `name` (R6), `items` (R7).
+  - axe da las mismas tres (S1, S2 y S5). El manifest de Button no cambia: R10 (candidata `href`) sigue igual.
+  - **Riesgo anotado, 2-4 y S3:** la regla de contexto «`dismiss:Escape` es M2 si `dismiss:buttons` cumple» se sigue cumpliendo en Body Bleed, porque «Refund» cierra. Pero si la skill juzga que cerrar ejecutando la acción no cuenta como salida, puede subir S3 a A2 en esa story y partirlo en filas `a` y `b`. Si pasa, se cuenta como un cambio de contexto causado por 2-4, no como una regresión.
+
+### Previsión (antes de medir)
+
+| # | Qué hará el sistema | Por qué |
+| --- | --- | --- |
+| 2-1 | Perdido | No hay clave de foco visible en la intención, axe no comprueba el foco visible y la skill solo propone candidatas por `href`. Causa: núcleo (no comprueba el foco visible) y skill (lista cerrada de candidatas) |
+| 2-2 | Detectado, nivel instancia (no coincide) | `compare` lo da como instancia: Tabs tiene una sola story (límite conocido). La skill no cambia el nivel de `compare`; como mucho, una nota J. Severidad incierta: M2 o «sin datos» |
+| 2-3 | Detectado, instancia, M4 | D directo de `compare`, con un criterio que lo nombra |
+| 2-4 | Detectado si la skill separa la story | `compare` da la J como una fila de componente con un real por story. La skill tiene que juzgar story a story (regla 4: filas `a` y `b`) y ver que «Refund» es la acción. Severidad incierta: A2 o Media |
+
+### Medición del banco
+
+- `compare`: tabs, 7 s; dialog, 28 s; button e input-field, sin cambios frente a la fase 4.
+- Storybook 11.0.5 en http://localhost:6006, con `sds/` en `seeded-bugs-2`.
+
+### Lo aprendido al sembrar
+
+1. **Las claves que hoy cumplen son el mejor sitio para sembrar.** Rompen una comprobación que existe, y la lista de verdad no las ha ejercitado nunca.
+2. **La única J del núcleo que la lista no ejercita es `dismiss.visibleButton:acción`.** Las otras dos (`description.announced` y `keys.activate:rol`) ya tienen una entrada (pendiente y R10). Con más claves J, el banco podría medir mejor el juicio.
+3. **`compare` junta en una fila de componente una J con un real distinto por story.** Separarlas es trabajo de la skill.
+4. **La sonda de `focus.return` depende de que el disparador sea el mismo elemento** (leído en el código, `core/reality/capture.ts`, `prepare`; sin probar). Marca el nodo antes de abrir: si el disparador se desmonta y vuelve a montarse, da «sin datos» con la evidencia «links/ no define «trigger»», que engaña. Por eso no se sembró un fallo de foco de vuelta. Es una propuesta para el núcleo, para después de medir.
+5. **Un fallo de CSS no deja rastro en el árbol.** Ni `compare`, ni axe, ni el código de la story que ve la skill dicen nada del foco visible. Hace falta una comprobación visual (capturas con y sin foco), y eso es código, no juicio.
+
 ## Medición a ciegas (tarea 2)
 
 2026-12-17. `/a11y-report todos` en una sesión nueva. Informes en la rama `phase4b-measure`, commit `afd1d57`.
@@ -111,5 +155,5 @@ Las tres secciones que cuentan tienen 20 filas (1a y 1b por separado): 16 de la 
 2. **El nivel falla por regla, no por juicio.** En los dos casos la skill vio el nivel correcto, pero «no cambies el nivel de `compare`» lo deja en Notas, donde el conteo no lo recoge. Candidato para la tarea 5: que `compare` marque su nivel como provisional (una sola story, o J con un real por story) y que el informe muestre el nivel J junto al D.
 3. **`dismiss.visibleButton:acción` no tiene id en `severity.md`.** Esta vez A2 coincidió con el registro, pero fue interpretación. Candidato: nombrar la clave en A2 (sin salida que no ejecute la acción) y en M2.
 4. **La sonda del clic fuera sigue provocando «posible artefacto»** (3 de 3 ejecuciones). Candidato para el núcleo: que la evidencia diga si el punto cae dentro de la caja del panel y qué tamaño tiene el contenedor. Así la nota sobra.
-5. **El foco visible necesita código, no juicio:** capturas con y sin foco (registro, «Lo aprendido al sembrar», punto 5). Candidato para el núcleo o para la fase 5.
+5. **El foco visible necesita código, no juicio:** capturas con y sin foco («Siembra», «Lo aprendido al sembrar», punto 5). Candidato para el núcleo o para la fase 5.
 6. **El elemento de una J de cierre** debería ser el botón que tendría que cerrar («Cancel»), no el que cierra. Candidato para la tabla J de `SKILL.md`.

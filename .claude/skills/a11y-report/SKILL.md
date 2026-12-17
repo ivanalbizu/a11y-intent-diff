@@ -13,7 +13,7 @@ El código ya decidió lo determinista (D). Esta skill aporta el juicio (J): agr
 
 ## Reglas
 
-- **No leas la lista de verdad:** `notes/seeded-bugs.md` ni `notes/phase1-findings.md`. Es la vara con la que se mide este informe; si la leyeras, el informe la copiaría.
+- **No leas la lista de verdad:** `notes/seeded-bugs.md` (incluye el banco ciego de la fase 4b), `notes/phase1-findings.md` ni el registro sellado `../a11y-intent-diff-sealed/`. Es la vara con la que se mide este informe; si la leyeras, el informe la copiaría.
 - **Nunca borres ni inviertas un resultado D.** Puedes clasificarlo (por ejemplo, como hueco H) o añadir una nota J «posible artefacto», con el motivo y cómo comprobarlo.
 - **No inventes.** Lo que no está en la intención ni en el árbol es «sin datos».
 - **La severidad es J y siempre dice de dónde sale:** el id de [severity.md](severity.md).
