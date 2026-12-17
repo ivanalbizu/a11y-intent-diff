@@ -157,3 +157,9 @@ Las tres secciones que cuentan tienen 20 filas (1a y 1b por separado): 16 de la 
 4. **La sonda del clic fuera sigue provocando «posible artefacto»** (3 de 3 ejecuciones). Candidato para el núcleo: que la evidencia diga si el punto cae dentro de la caja del panel y qué tamaño tiene el contenedor. Así la nota sobra.
 5. **El foco visible necesita código, no juicio:** capturas con y sin foco («Siembra», «Lo aprendido al sembrar», punto 5). Candidato para el núcleo o para la fase 5.
 6. **El elemento de una J de cierre** debería ser el botón que tendría que cerrar («Cancel»), no el que cierra. Candidato para la tabla J de `SKILL.md`.
+
+## Propuestas (tarea 5)
+
+2026-12-17. Los candidatos de «Lo aprendido» del conteo, más el uso de `get_reality` con pasos en Tabs (decisión 3 de la tarea 2), están en `specs/plan.md`, «Propuestas que salen de la medición», con qué cambia y cómo se comprueba cada uno. La 1 (prohibir `notes/` en la skill) se aplicó; las demás esperan confirmación.
+
+- **Lo aprendido:** al pasar los candidatos a propuestas, la del clic fuera resultó más pequeña de lo que parecía. La sonda ya elige un punto fuera de la caja de la raíz (`core/compare/probes.ts`); solo falta decirlo en la evidencia, con el tamaño del elemento que recibe el clic.
