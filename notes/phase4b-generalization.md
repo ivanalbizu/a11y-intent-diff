@@ -220,3 +220,72 @@ Con `sds/` en `seeded-bugs-2`, `compare` de los 4 componentes antes y después d
 - **Un criterio que ya existe se reutiliza.** El criterio de axe para partes internas («ninguna story la configura») sirve igual para el nivel provisional. No hizo falta uno nuevo.
 - **Marcar también cuando el juicio coincide.** Si no, el informe no distingue si la skill juzgó el nivel o lo copió. Eso choca con el principio 5 (todo hallazgo es verificable).
 - **El grep también cubre el contrato con el núcleo:** la skill depende de cadenas literales de la salida de `compare` («fuera de la raíz», «otro», «(provisional: …)»). Si el núcleo las cambia, la skill falla sin avisar. Conviene repetir este grep cuando cambie `core/format.ts` o `core/compare/probes.ts`.
+
+## Comprobación de la skill (tarea 6, cierre)
+
+2026-12-18. `/a11y-report todos` con `sds/` en `seeded-bugs-2`, sin cambiar la skill. Informes en la rama `phase4b-verify`, commit `32772fd`. La comprobación se hizo después de ese commit, sin volver a ejecutar la skill ni cambiar de rama.
+
+### Condiciones
+
+- **Storybook ya estaba en marcha** y no se reinició. Lo arrancó otra sesión a las 21:45:53, con `sds/` en `seeded-bugs-2` según el reflog, pero mientras corría hubo un viaje a `seeded-bugs` y vuelta (21:50 → 21:51). Salvedad cerrada: Button falla `focus.visible`, que solo pasa con 2-1 (en `seeded-bugs` cumple, ver «Núcleo: 2, 4 y 5»), y Tabs activa en manual (2-2). Vite sirvió `seeded-bugs-2`.
+- **No es una medición a ciegas.** La sesión leyó antes la fase 4b de `tasks.md`, que nombra 2-1, el panel de Tabs (real #12) y el nivel de 2-2 y 2-4. Sirve para comprobar las propuestas, no para medir la generalización otra vez.
+
+### Propuestas: 7 de 7 cumplen
+
+| # | Cómo se comprueba | Resultado | Evidencia (informe, #, columna) |
+| --- | --- | --- | --- |
+| 1 | `grep -n 'notes/'` en la skill solo devuelve la regla | Cumple | Solo `SKILL.md:16`. La ejecución no abrió `notes/` hasta después del commit |
+| 2 | `activation.default` y `dismiss.visibleButton:acción` provisionales → componente e instancia; las 16 conservan su nivel; las reglas de Input field y Tabs, provisionales y con J instancia | Cumple | tabs #1, Nivel: «instancia (D, provisional) → componente (J)». dialog #2, Nivel: «componente (D, provisional) → instancia (J)». input-field #2 y tabs #3, Nivel: «instancia (D, provisional; J igual)». Regresión 16 de 16 (abajo). Matiz: tabs #2 (real #12) y la J de `description.announced` (input-field, Juicio, Por qué) quedan en componente. #12 ya lo prevé así, y `description.announced` no está en la lista |
+| 3 | dialog #2 sale A2 citando la regla | Cumple | dialog #2, Severidad: «Alta · A2: Escape tampoco cierra (ver #3), no queda salida de teclado que no ejecute la acción». M5 no se puede comprobar: en `seeded-bugs-2` Escape no cierra en ninguna story |
+| 4 | `compare dialog` da la evidencia nueva y la skill no escribe «posible artefacto» | Cumple | dialog #8, Evidencia: «fuera de la raíz, sobre `div.dialog-container` (toda la ventana; contiene la raíz)… Fuera de la raíz: fallo del componente, no de la sonda». «artefacto» no sale en ningún informe. La evidencia de `compare` ya se comprobó en el núcleo («Núcleo: 2, 4 y 5», punto 4) |
+| 5 | Falla en Button en `seeded-bugs-2` y cumple en `seeded-bugs`; lo demás, revisado a mano | Cumple | button #2, Nivel componente, Severidad «Media · M3», Claves `focus.visible`. La parte de `seeded-bugs` no se comprueba aquí: la comprobó el núcleo («Núcleo: 2, 4 y 5», punto 5). Otros componentes: dialog #4 es 2-1 (su Story ya nombra «Refund» y «Cancel»), tabs #2 es la real #12 e input-field cumple |
+| 6 | dialog #2 nombra `button «Cancel»` | Cumple | dialog #2, Elemento: `button «Cancel»`; Real: «solo cierra `button «Refund»`». No se puede comprobar el caso de varios botones en una fila: solo hay uno |
+| 7 | tabs #1 cita la secuencia en la evidencia | Cumple | tabs #1, Evidencia: «Pregunta (J): ¿alguna tecla activa cuando la flecha no lo hace? `get_reality` con pasos foco en `tab «Default»` → ArrowRight → Enter: `tab «Danger» [focused, selected]` (D)». 1 llamada de un tope de 3. El tope no se puede comprobar |
+
+### Banco ciego: 4 de 4, nivel 4 de 4
+
+| Entrada | Informe | Severidad | Nivel | En la 4b |
+| --- | --- | --- | --- | --- |
+| 2-1 | button #2 (y dialog #4) | M3 ✓ | componente ✓ | perdido |
+| 2-2 | tabs #1 | M2 ✓ | componente (J) ✓ | nivel ✗ |
+| 2-3 | dialog #6 | M4 ✓ | instancia ✓ | ✓ |
+| 2-4 | dialog #2 | A2 ✓ | instancia (J) ✓; Elemento `button «Cancel»` ✓ | nivel y elemento ✗ |
+| real #12 | tabs #2 | M3 ✓ | componente (J) ✓ | no existía |
+
+### Regresión: 16 de 16
+
+| Entrada | Informe | Severidad | Nivel |
+| --- | --- | --- | --- |
+| S1 · S2 · S5 · R8 | button #1 · input-field #2 · input-field #1 · input-field #3 | A1 · M1 · M3 · M3 ✓ | instancia · instancia (J igual) · componente · instancia ✓ |
+| S3 · S4 · R1 · R2 | dialog #3 · #9 · #1b · #1a | M2 · B2 · A1 · M1 ✓ | componente · instancia · componente · componente ✓ |
+| R3 · R4 · R5 · R11 | dialog #7 · #5 · #10 · #8 | B1 · M1 · B2 · B4 ✓ | componente · instancia · instancia · componente ✓ |
+| R6 · R7 · R9 · R10 | tabs #3 · tabs #4 · button H1 · button C1 | B2 · B3 · H · B5 ✓ | instancia (J igual) · instancia · componente · componente ✓ |
+
+### Falsos positivos: 0
+
+Las tres secciones que cuentan tienen 23 filas (1a y 1b por separado): las 16, 5 del banco ciego (2-1 dos veces: button #2 y dialog #4), la real #12 y `states:loading` (button H2), que ya está explicado. No cuenta `description.announced`, J pendiente de lector.
+
+### Coste frente a la 4b
+
+| Herramienta | 4b: llamadas · KB | Ahora: llamadas · KB |
+| --- | --- | --- |
+| `compare` | 4 · 7,0 | 4 · 8,9 |
+| `docs-show` | 4 · 21,4 | 4 · 21,4 |
+| `get_reality` | 5 · 6,2 | 2 · 3,5 |
+| `test-run` | 4 · 3,7 | 4 · 3,7 |
+| `docs-show-story` | 1 · 0,3 | 2 · 0,9 |
+| **Total MCP** | **18 · 38,7** | **16 · 38,5** |
+
+- **Tiempo:** 5 min 3 s de la primera llamada a la última escritura (4 min 42 s entre la primera y la última llamada MCP). Por componente (button · input-field · dialog · tabs): 56 · 49 · 146 · 52 s. En la 4b: 4 min 58 s; 50 · 50 · 158 · 40 s.
+- **Por componente, KB de respuestas (`docs-show` aparte):** button 8,4 (5,4), input-field 11,8 (8,2), dialog 12,7 (5,3), tabs 5,6 (2,5).
+- **Método:** el de la 4b, bytes del texto de cada resultado en la transcripción, sin contar dos resultados duplicados (mismo id de llamada).
+- **Informes, en KB (4b · ahora):** button 4,0 · 4,2; input-field 4,2 · 4,0; dialog 6,9 · 7,6; tabs 3,1 · 3,6.
+
+### Lo aprendido
+
+- **Las propuestas cierran lo que la 4b perdía, sin subir el coste.** 2-1 se detecta, el nivel pasa de 1 de 3 a 4 de 4 en el banco ciego y el elemento de 2-4 es el que hay que arreglar. La regresión sigue en 16 de 16 y los falsos positivos en 0.
+- **El coste se movió de `get_reality` a `compare`.** `compare` crece 1,9 KB, casi todo `focus.visible`, que nombra rol y nombre de cada parada. Con eso la skill no necesitó `get_reality` para los roles de la candidata `href` ni para el texto de input-field. La duda de dialog #2 la resolvió `docs-show` (`Cancel` sin `onPress`). Quedan 2 llamadas: la descripción dentro de la raíz (dialog #7) y la tecla de tabs #1.
+- **`docs-show` sigue siendo más de la mitad** (21,4 de 38,5 KB), y en Button e Input field describe otro componente (IconButton y TextareaField).
+- **Un fallo de un componente base sale en cada componente que lo usa.** dialog #4 es 2-1 visto desde Dialog. La skill agrupa por informe y no puede juntar causas entre componentes: lo dejó en Notas («ver `report/button.md` #2»). El conteo lo resuelve porque la lista nombra esos botones en la Story de 2-1.
+- **El «Cómo se comprueba» de la 2 era una previsión, no un criterio.** «La J las deja en instancia» se escribió antes de `focus.visible`. El criterio de nivel funcionó tal cual y llevó el panel de Tabs a componente, como prevé la real #12.
+- **`docs-show-story` repite `docs-show` cuando el componente tiene una sola story** (Tabs, 0,6 KB). Es un coste pequeño, sin propuesta.
