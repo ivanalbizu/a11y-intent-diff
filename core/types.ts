@@ -159,6 +159,8 @@ export interface LinkResult {
 export interface ProbeResult {
   /** true: meets; false: fails; null: not applicable or no data. */
   ok: boolean | null;
+  /** Element to report, when it is not the named node (focus.visible: the stops that fail). */
+  element?: string;
   actual: string;
   evidence: string;
 }
@@ -192,6 +194,8 @@ export interface Result {
   level: Level;
   /** Short story id, or "todas" when a component rule is reported once. */
   story: string;
+  /** Set when the stories cannot settle the level: why it is provisional. */
+  provisional?: string;
   status: Status;
   type: Kind;
   element: string;

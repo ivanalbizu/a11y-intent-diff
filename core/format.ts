@@ -56,7 +56,8 @@ export function comparisonText(component: string, stories: string[], results: Re
     if (!group.length) continue;
     lines.push('', LABEL[status]);
     for (const r of group) {
-      lines.push(`- ${r.key} · ${r.level}${r.story === 'todas' ? '' : ` (${r.story})`} · ${r.type} · ${r.element}`);
+      const level = r.provisional ? `${r.level} (provisional: ${r.provisional})` : r.level;
+      lines.push(`- ${r.key} · ${level}${r.story === 'todas' ? '' : ` [${r.story}]`} · ${r.type} · ${r.element}`);
       lines.push(`  esperado: ${r.expected} | real: ${r.actual}`);
       lines.push(`  evidencia: ${r.evidence}`);
     }

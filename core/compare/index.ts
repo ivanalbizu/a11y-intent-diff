@@ -1,6 +1,9 @@
 // compare(component, story?): captures each story, runs the checks and decides the level.
 // A component rule that fails in every story where it applies (two or more) is reported
 // once, at component level. Manifest rules are component level by nature.
+// The level of a failure or a J is provisional when the stories cannot settle it: a rule
+// seen in a single story, or a J with the same status everywhere but a different actual
+// value per story. The judgement skill may then name another level, next to this one.
 
 import { loadIntent, shortStory } from '../intent.ts';
 import { loadLinks } from '../links.ts';
@@ -18,6 +21,8 @@ export interface Comparison {
 }
 
 const ORDER: Status[] = ['falla', 'juicio', 'sin datos', 'cumple', 'no aplica'];
+/** Statuses whose level matters to the report. */
+const DECISIVE = new Set<Status>(['falla', 'juicio']);
 
 function aggregate(perStory: { story: string; checks: Check[] }[]): Result[] {
   const keys = [...new Set(perStory.flatMap((s) => s.checks.map((c) => c.key)))];
@@ -25,8 +30,8 @@ function aggregate(perStory: { story: string; checks: Check[] }[]): Result[] {
   for (const key of keys) {
     const group = perStory.flatMap((s) => s.checks.filter((c) => c.key === key).map((c) => ({ story: s.story, c })));
     const first = group[0].c.status;
+    const uniq = (f: (c: Check) => string) => [...new Set(group.map((g) => f(g.c)))];
     if (group.length >= 2 && group.every((g) => g.c.status === first)) {
-      const uniq = (f: (c: Check) => string) => [...new Set(group.map((g) => f(g.c)))];
       const perStoryText = (f: (c: Check) => string) =>
         uniq(f).length === 1 ? uniq(f)[0] : group.map((g) => `${g.story}: ${f(g.c)}`).join('; ');
       out.push({
@@ -36,9 +41,11 @@ function aggregate(perStory: { story: string; checks: Check[] }[]): Result[] {
         element: uniq((c) => c.element).join(' / '),
         actual: perStoryText((c) => c.actual),
         evidence: perStoryText((c) => c.evidence),
+        ...(first === 'juicio' && uniq((c) => c.actual).length > 1 ? { provisional: 'J con un real por story' } : {}),
       });
     } else {
-      for (const g of group) out.push({ ...g.c, level: 'instancia', story: g.story });
+      const single = group.length === 1 && DECISIVE.has(first);
+      for (const g of group) out.push({ ...g.c, level: 'instancia', story: g.story, ...(single ? { provisional: 'una sola story' } : {}) });
     }
   }
   return out;

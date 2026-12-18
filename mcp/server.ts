@@ -42,7 +42,7 @@ server.registerTool(
     description:
       'Accessibility tree of a Storybook story, cropped to the component, in a real browser: role, name, name source, description, ' +
       'states, inert background and focus sequence. Without steps it opens the story as links/ says (e.g. opens the dialog) and runs ' +
-      'the probes derived from the intent rules (dismissal, focus, keys). With steps it runs them after opening and returns that state, ' +
+      'the probes derived from the intent rules (dismissal, focus, keys), plus focus.visible (WCAG 2.4.7) on every Tab stop. With steps it runs them after opening and returns that state, ' +
       'without probes. Needs Storybook running on localhost:6006.',
     inputSchema: {
       story: z.string().describe('Full story id, e.g. sds-primitives-dialog--story-dialog.'),
@@ -67,7 +67,9 @@ server.registerTool(
     description:
       'Deterministic comparison of a component\'s intent with the reality of its stories. Failures, judgement items and missing data ' +
       'come with element, expected, actual and evidence; what passes or does not apply is listed by key only. Component rules that fail ' +
-      'in every story are reported once, at component level. No severity: that is judgement. Needs Storybook running on localhost:6006.',
+      'in every story are reported once, at component level. A level the stories cannot settle (a single story, or a J whose actual ' +
+      'value differs per story) is marked provisional, with the reason. focus.visible (WCAG 2.4.7) is checked on every story with no ' +
+      'intent key. No severity: that is judgement. Needs Storybook running on localhost:6006.',
     inputSchema: {
       component,
       story: z.string().optional().describe('Limit to one story (full or short id). Default: every story in the intent.'),

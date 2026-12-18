@@ -397,11 +397,14 @@ D: determinista, la decide el código. J: juicio, el código solo aporta evidenc
 | `activation.default: automatic` | Sonda | Sonda | D | — |
 | `activation.configurable` | Prop `keyboardActivation` en el manifest | Storybook MCP | D | — |
 | `panel.focus: if-no-interactive` | Sonda | Sonda | D | — |
+| `focus.visible` (sin clave de intención; desde la fase 4b) | En cada story, cada parada de Tab dentro de `root`: recorte con ±8 px de margen y estilos de foco (elemento, `::before`, `::after` y ancestros hasta `root`), sin foco y con foco por Tab. Falla si la captura es idéntica y ningún estilo cambia. Captura igual con estilos distintos, parada que ya tenía el foco y no lo suelta, o que se mueve: «sin datos» | Sonda | D | 2-1 |
 | Inst. `name` | Nombre de `root` = valor (espacios normalizados, mayúsculas exactas) | CDP | D | R4, R6 |
 | Inst. `headings` | Cada encabezado enlazado (ver b): mismo texto y mismo nivel | CDP + `links/` | D | S4 |
 | Inst. `focusOrder` | Paradas enlazadas, en el mismo orden relativo en la **primera vuelta** de Tab tras abrir. Sin esta regla, una secuencia circular cumpliría siempre | Sonda + `links/` | D | R5 |
 | Inst. `items`, `selected` | Nombres de las pestañas en orden y la seleccionada | CDP | D | R7 |
 | Inst. `type`, `autocomplete` | Atributos del DOM | DOM | D | R8 |
+
+**Nivel** (desde la fase 4b): un fallo o una J que no se puede atribuir con las stories sale con nivel provisional y el motivo: «una sola story» o «J con un real por story».
 
 **Previsión frente a la lista de verdad** (se cumplió en la primera medición; ver `notes/phase4-core.md`):
 
@@ -633,7 +636,7 @@ Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no ca
    - **En las dos:** el registro sellado sigue en la regla, porque está fuera de `notes/`.
    - **Cómo se comprueba:** `grep -n 'notes/' .claude/skills/a11y-report/*.md` solo devuelve la regla.
 
-2. **Nivel provisional en `compare` y nivel J en el informe** (2-2 y 2-4: nivel 1 de 3). **Aceptada el 2026-12-18, sin aplicar.**
+2. **Nivel provisional en `compare` y nivel J en el informe** (2-2 y 2-4: nivel 1 de 3). **Aceptada el 2026-12-18, sin aplicar.** **Núcleo aplicado el 2026-12-18; falta la skill.**
    - **Hoy:** `aggregate` (`core/compare/index.ts`) sube una regla a componente si da el mismo estado en 2 stories o más; si no, instancia. Dos casos salen mal:
      - Con una sola story, todo es instancia (2-2: el cambio está en `Tab.tsx`).
      - Una J que da `juicio` en todas las stories sale como componente, aunque el veredicto cambie por story (2-4: solo falla body-bleed).
@@ -648,12 +651,12 @@ Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no ca
    - **`severity.md`:** una regla de contexto nueva: «`dismiss.visibleButton:acción` es A2 si Escape tampoco cierra, porque no queda ninguna salida de teclado que no ejecute la acción». La clave se nombra en las claves típicas de A2.
    - **Pregunta abierta:** si Escape cierra, M2 no encaja del todo, porque no falta una vía de teclado sino un botón de cancelar visible. Opción: un criterio Media nuevo, «la única salida visible ejecuta la acción». Además, sin botón de cancelar y sin clic fuera, quien usa puntero solo sale ejecutando la acción, y ningún criterio cubre esa trampa (B4 supone que quedan otras vías de puntero).
    - **Cómo se comprueba:** dialog #2 en `seeded-bugs-2` sale A2 citando la regla, no una interpretación.
-4. **Evidencia de la sonda del clic fuera** (R11: «posible artefacto» en 3 de 3 ejecuciones). **Aceptada el 2026-12-18 con un cambio, sin aplicar:** la evidencia dice también la relación del elemento con la raíz («contiene la raíz», «fondo (hermano de la raíz)» u «otro»), y la regla de la skill pasa a ser «con el punto fuera de la raíz, el fallo es del componente; solo es posible artefacto si el elemento es “otro”». Sustituye a la regla opcional de abajo, que pedía distinguir el fondo por el tamaño.
+4. **Evidencia de la sonda del clic fuera** (R11: «posible artefacto» en 3 de 3 ejecuciones). **Aceptada el 2026-12-18 con un cambio, sin aplicar:** la evidencia dice también la relación del elemento con la raíz («contiene la raíz», «fondo (hermano de la raíz)» u «otro»), y la regla de la skill pasa a ser «con el punto fuera de la raíz, el fallo es del componente; solo es posible artefacto si el elemento es “otro”». Sustituye a la regla opcional de abajo, que pedía distinguir el fondo por el tamaño. **Núcleo aplicado el 2026-12-18** (el texto de la relación quedó «fondo: hermano de la raíz o de un ancestro», que es lo que se comprueba); **falta la skill.**
    - **Hoy:** la sonda (`core/compare/probes.ts`) ya elige una esquina fuera de la caja de la raíz, pero la evidencia solo dice «clic en (5, 5), sobre div.dialog-container». La skill no sabe que el punto está fuera del panel ni que ese contenedor ocupa toda la ventana, y lo trata como un posible fallo de la sonda. En SDS, ese contenedor es una de las dos causas reales.
    - **Núcleo:** la evidencia añade que el punto está fuera de la caja de la raíz y el tamaño del elemento que recibe el clic: «clic en (5, 5), fuera de la raíz, sobre div.dialog-container (1280×720, toda la ventana)».
    - **Skill (opcional):** «si el elemento que recibe el clic ocupa toda la ventana y no es el fondo del modal, la causa es del componente, no de la sonda».
    - **Cómo se comprueba:** `compare dialog` da la evidencia nueva, y una ejecución de la skill no escribe «posible artefacto» en el clic fuera.
-5. **Foco visible comprobado en código** (2-1, perdido). **Aceptada el 2026-12-18 con tres ajustes, sin aplicar:** (a) falla solo si las capturas son idénticas y además no cambia ningún estilo calculado (`outline`, `box-shadow` y los demás) del elemento ni de `::before` y `::after`; (b) recorte con unos 8 px de margen, animaciones desactivadas y el ratón fuera antes de capturar; (c) solo dice si el foco se ve, no si se ve bien (2.4.13, AAA, queda fuera). Va en el núcleo de la fase 4, aprovechando el recorrido con Tab de `focusSequence`, y la salida solo lista las paradas que fallan y el número de paradas comprobadas.
+5. **Foco visible comprobado en código** (2-1, perdido). **Aceptada el 2026-12-18 con tres ajustes, sin aplicar:** (a) falla solo si las capturas son idénticas y además no cambia ningún estilo calculado (`outline`, `box-shadow` y los demás) del elemento ni de `::before` y `::after`; (b) recorte con unos 8 px de margen, animaciones desactivadas y el ratón fuera antes de capturar; (c) solo dice si el foco se ve, no si se ve bien (2.4.13, AAA, queda fuera). Va en el núcleo de la fase 4, aprovechando el recorrido con Tab de `focusSequence`, y la salida solo lista las paradas que fallan y el número de paradas comprobadas. **Núcleo aplicado el 2026-12-18; falta la clave en `severity.md`.** Al aplicarla se añadieron tres casos: una parada con el foco al abrir se desenfoca antes de la captura de referencia (si el componente lo recupera, «sin datos»); un control visualmente oculto (menos de 4 px) usa el recorte de la raíz; una parada que se mueve al recibir el foco da «sin datos».
    - **Hoy:** nada lo detecta. La intención no tiene clave, axe no lo comprueba, la skill solo propone candidatas por `href` y un fallo de CSS no deja rastro en el árbol.
    - **Núcleo:** una regla de WCAG en código, como el contraste (principio 3). Para cada parada de foco de la story, una captura recortada con el foco puesto con Tab (`:focus-visible`) y otra sin foco. Si son idénticas, falla 2.4.7. Sale aparte de las claves de intención, como un resultado D sin intención (igual que una violación de axe).
    - **Severidad:** M3 (2.4.7 AA, el componente no da alternativa). Se añade a las claves típicas de M3.

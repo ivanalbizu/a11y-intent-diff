@@ -2,7 +2,7 @@
 // state starts from a fresh load plus the story's "open" steps.
 
 import type { Session } from '../reality/browser.ts';
-import { activeStop, axOf, prepare, type Ctx } from '../reality/capture.ts';
+import { activeStop, axOf, prepare, TABBABLE, type Ctx } from '../reality/capture.ts';
 import { mark, marked } from '../reality/steps.ts';
 import type { AXNode, FocusStop, ProbeResult, Reality } from '../types.ts';
 
@@ -53,12 +53,23 @@ async function probeDismiss(s: Session, ctx: Ctx, way: string): Promise<ProbeRes
       ([x, y]) => !box || x < box.x || x > box.x + box.width || y < box.y || y > box.y + box.height,
     );
     if (!pt) return { ok: null, actual: 'sin datos', evidence: 'la raíz ocupa toda la ventana: no hay «fuera»' };
-    const hit = await s.page.evaluate(([x, y]) => {
+    const hit = await s.page.evaluate(([x, y, rootSel]) => {
       const e = document.elementFromPoint(x, y);
-      return e ? e.tagName.toLowerCase() + (e.classList.length ? '.' + [...e.classList].join('.') : '') : 'nada';
-    }, pt);
+      if (!e) return 'nada';
+      const root = document.querySelector(rootSel);
+      const r = e.getBoundingClientRect();
+      const size = `${Math.round(r.width)}×${Math.round(r.height)}` +
+        (r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight ? ', toda la ventana' : '');
+      // Where the element sits with respect to root: a click on any of them is outside the panel.
+      const relation = !root ? 'sin raíz'
+        : e.contains(root) ? 'contiene la raíz'
+        : root.contains(e) ? 'dentro de la raíz'
+        : e.parentElement?.contains(root) ? 'fondo: hermano de la raíz o de un ancestro'
+        : 'otro';
+      return `${e.tagName.toLowerCase()}${e.classList.length ? '.' + [...e.classList].join('.') : ''} (${size}; ${relation})`;
+    }, [pt[0], pt[1], marked('root')] as const);
     await s.page.mouse.click(pt[0], pt[1]);
-    how = `clic en (${pt[0]}, ${pt[1]}), sobre ${hit}`;
+    how = `clic en (${pt[0]}, ${pt[1]}), ${box ? 'fuera de la raíz' : 'sin caja de la raíz'}, sobre ${hit}`;
   } else {
     return { ok: null, actual: 'sin datos', evidence: `vía «${way}» fuera del vocabulario v1` };
   }
@@ -212,6 +223,116 @@ async function probeTabs(s: Session, ctx: Ctx, rules: Record<string, unknown>): 
   return out;
 }
 
+// ---------- Focus visible (WCAG 2.4.7): a rule in code, with no intent key ----------
+
+/** Properties that can draw a focus indicator, read on the stop, its ::before and ::after, and its ancestors up to root. */
+const FOCUS_PROPS = [
+  'outline-style', 'outline-width', 'outline-color', 'outline-offset', 'box-shadow',
+  'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
+  'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+  'background-color', 'background-image', 'color', 'text-decoration-line', 'text-decoration-color',
+  'opacity', 'filter', 'transform',
+];
+const MARGIN = 8;
+
+interface Shot { png: Buffer; css: Record<string, string>; box: { x: number; y: number } }
+
+/** Crop of the stop with a margin (the whole root if the stop is visually hidden) and its focus-related styles. */
+async function shotOf(s: Session, i: number): Promise<Shot | null> {
+  const el = s.page.locator(`[data-a11y-diff-fv="${i}"]`);
+  const b = await el.boundingBox();
+  if (!b) return null;
+  const area = b.width < 4 || b.height < 4 ? ((await s.page.locator(marked('root')).boundingBox()) ?? b) : b;
+  const vp = s.page.viewportSize()!;
+  const x = Math.max(0, area.x - MARGIN), y = Math.max(0, area.y - MARGIN);
+  const width = Math.min(vp.width, area.x + area.width + MARGIN) - x, height = Math.min(vp.height, area.y + area.height + MARGIN) - y;
+  if (width <= 0 || height <= 0) return null;
+  const png = await s.page.screenshot({ clip: { x, y, width, height }, animations: 'disabled', caret: 'hide' });
+  const css = await el.evaluate((e, [props, rootSel]) => {
+    const out: Record<string, string> = {};
+    const read = (label: string, node: Element, pseudo?: string) => {
+      const cs = getComputedStyle(node, pseudo);
+      for (const p of props) out[`${label} ${p}`] = cs.getPropertyValue(p);
+    };
+    read('elemento', e);
+    read('::before', e, '::before');
+    read('::after', e, '::after');
+    const root = document.querySelector(rootSel);
+    let depth = 0;
+    for (let a = e.parentElement; a && root?.contains(a); a = a.parentElement) read(`ancestro ${++depth}`, a);
+    return out;
+  }, [FOCUS_PROPS, marked('root')] as const);
+  return { png, css, box: { x: b.x, y: b.y } };
+}
+
+/**
+ * Each Tab stop inside root, unfocused (state after opening) and focused with Tab.
+ * Fails only if the crop is pixel-identical and no focus-related style changes: a missed
+ * failure is better than a false one. Crop identical but styles changed: no data.
+ */
+async function probeFocusVisible(s: Session, ctx: Ctx): Promise<ProbeResult> {
+  await prepare(s, ctx);
+  const root = s.page.locator(marked('root'));
+  const rbox = await root.boundingBox();
+  const vp = s.page.viewportSize()!;
+  // Pointer away from root, so a hover style is not taken for a focus style.
+  const away = ([[1, 1], [vp.width - 1, 1], [1, vp.height - 1], [vp.width - 1, vp.height - 1]] as const).find(
+    ([x, y]) => !rbox || x < rbox.x || x > rbox.x + rbox.width || y < rbox.y || y > rbox.y + rbox.height,
+  ) ?? [1, 1];
+  await s.page.mouse.move(away[0], away[1]);
+  const { n, active: first } = await root.evaluate((r, sel) => {
+    const stops = [r, ...r.querySelectorAll(sel)].filter((e) =>
+      e.matches(sel) && !(e as HTMLButtonElement).disabled && e.getAttribute('tabindex') !== '-1' && e.checkVisibility());
+    stops.forEach((e, i) => e.setAttribute('data-a11y-diff-fv', String(i)));
+    return { n: stops.length, active: stops.indexOf(document.activeElement as Element) };
+  }, TABBABLE);
+  if (!n) return { ok: null, actual: 'no aplica', evidence: 'ninguna parada de Tab dentro del componente' };
+  // A stop focused on open has no unfocused crop: blur it, unless the component takes focus back (modal containment).
+  let active = first;
+  if (active >= 0) {
+    await s.page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await s.page.waitForTimeout(100);
+    active = await s.page.evaluate(() => Number(document.activeElement?.getAttribute('data-a11y-diff-fv') ?? -1));
+  }
+
+  const base: (Shot | null)[] = [];
+  for (let i = 0; i < n; i++) base.push(i === active ? null : await shotOf(s, i));
+
+  const seen = new Map<number, { label: string; verdict: 'cumple' | 'falla' | 'sin datos'; note?: string }>();
+  for (let k = 0; k < n + 2 && seen.size < n; k++) {
+    await s.page.keyboard.press('Tab');
+    await s.page.waitForTimeout(40);
+    const i = await s.page.evaluate(() => Number(document.activeElement?.getAttribute('data-a11y-diff-fv') ?? -1));
+    if (i < 0 || seen.has(i)) continue;
+    const label = describeStop(await activeStop(s));
+    const before = base[i];
+    if (!before) { seen.set(i, { label, verdict: 'sin datos', note: i === active ? 'ya tenía el foco al abrir' : 'fuera de la ventana' }); continue; }
+    const now = await shotOf(s, i);
+    if (!now) { seen.set(i, { label, verdict: 'sin datos', note: 'fuera de la ventana' }); continue; }
+    if (Math.abs(now.box.x - before.box.x) > 1 || Math.abs(now.box.y - before.box.y) > 1) {
+      seen.set(i, { label, verdict: 'sin datos', note: 'se movió al recibir el foco' });
+      continue;
+    }
+    const changed = Object.keys(now.css).filter((key) => now.css[key] !== before.css[key]);
+    if (!now.png.equals(before.png)) seen.set(i, { label, verdict: 'cumple' });
+    else if (changed.length) seen.set(i, { label, verdict: 'sin datos', note: `captura idéntica, pero cambia ${changed.slice(0, 3).join(', ')}` });
+    else seen.set(i, { label, verdict: 'falla' });
+  }
+
+  const all = [...seen.values()];
+  const fails = all.filter((v) => v.verdict === 'falla').map((v) => v.label);
+  const unknown = all.filter((v) => v.verdict === 'sin datos').map((v) => `${v.label} (${v.note})`);
+  if (!all.length) return { ok: null, actual: 'sin datos', evidence: `Tab × ${n + 2} no llega a ninguna de las ${n} paradas` };
+  return {
+    ok: fails.length ? false : unknown.length ? null : true,
+    actual: fails.length ? `sin cambio visible: ${fails.join(', ')}` : unknown.length ? 'sin datos' : 'el foco se ve en todas',
+    evidence: `Tab por ${all.length} de ${n} paradas` +
+      (fails.length ? `; en las que fallan, captura (±${MARGIN} px) idéntica y estilos de foco iguales` : '') +
+      (unknown.length ? `; sin datos: ${unknown.join('; ')}` : ''),
+    ...(fails.length ? { element: fails.join(', ') } : {}),
+  };
+}
+
 export async function runProbes(s: Session, ctx: Ctx, r: Reality): Promise<Record<string, ProbeResult>> {
   const rules = ctx.intent.rules;
   const out = focusProbes(r, rules);
@@ -220,5 +341,6 @@ export async function runProbes(s: Session, ctx: Ctx, r: Reality): Promise<Recor
   if (dismiss.includes('buttons') || 'dismiss.visibleButton' in rules || 'focus.return' in rules) Object.assign(out, await probeButtons(s, ctx));
   for (const key of asList(rules['keys.activate'])) out[`keys.activate:${key}`] = await probeActivate(s, ctx, key);
   if (['keys.move', 'keys.wrap', 'activation.default', 'panel.focus'].some((k) => k in rules)) Object.assign(out, await probeTabs(s, ctx, rules));
+  out['focus.visible'] = await probeFocusVisible(s, ctx);
   return out;
 }

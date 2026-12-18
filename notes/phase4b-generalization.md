@@ -163,3 +163,27 @@ Las tres secciones que cuentan tienen 20 filas (1a y 1b por separado): 16 de la 
 2026-12-17. Los candidatos de «Lo aprendido» del conteo, más el uso de `get_reality` con pasos en Tabs (decisión 3 de la tarea 2), están en `specs/plan.md`, «Propuestas que salen de la medición», con qué cambia y cómo se comprueba cada uno. La 1 (prohibir `notes/` en la skill) se aplicó; las demás esperan confirmación.
 
 - **Lo aprendido:** al pasar los candidatos a propuestas, la del clic fuera resultó más pequeña de lo que parecía. La sonda ya elige un punto fuera de la caja de la raíz (`core/compare/probes.ts`); solo falta decirlo en la evidencia, con el tamaño del elemento que recibe el clic.
+
+## Aplicación de las propuestas (tarea 6)
+
+2026-12-18. Aceptadas las propuestas 2 a 7 (ajustes en `specs/plan.md`). Primero el núcleo (2, 4 y 5); la skill (3, 6, 7 y su parte de 2 y 4) va después.
+
+### Núcleo: 2, 4 y 5
+
+Con `sds/` en `seeded-bugs-2`, `compare` de los 4 componentes antes y después del cambio. Control en `seeded-bugs`.
+
+- **2, nivel provisional.** Salen provisionales `activation.default` (Tabs, «una sola story») y `dismiss.visibleButton:acción` (Dialog, «J con un real por story»), como pedía la propuesta. También todas las reglas que fallan o son J en Input field y Tabs, que tienen una sola story.
+- **4, clic fuera.** La evidencia de R11 dice ahora: «clic en (5, 5), fuera de la raíz, sobre div.dialog-container (1280×720, toda la ventana; contiene la raíz)».
+- **5, foco visible.**
+  - `seeded-bugs-2`: falla Button a nivel de componente (2-1) y también los botones de Dialog, porque 2-1 está en `button.css` y afecta a todo Button de SDS (el registro ya lo decía).
+  - `seeded-bugs`: Button, Dialog e Input field cumplen. No hay falsos positivos donde el anillo existe.
+  - **Hallazgo nuevo, revisado a mano:** el panel de Tabs falla en las dos ramas. `.tab-panel` tiene `outline: none` y ninguna regla `[data-focus-visible]` (`sds/src/ui/primitives/Tab/tab.css`), y React Aria le da `tabindex=0` porque no tiene nada interactivo. Viene de SDS, no de un fallo sembrado, y no está en la lista de verdad.
+- **Regresión:** fuera de `focus.visible` y de las marcas de provisional, las líneas de resultado (clave, nivel y elemento) son idénticas a la referencia en los 4 componentes.
+- **Tamaño:** las respuestas de `compare` de los 4 componentes pasan de 6.997 a 8.887 bytes. Casi todo son las filas nuevas de `focus.visible` que fallan.
+
+### Lo aprendido
+
+- **Un estado inicial con foco no sirve de referencia.** `story-button-icon-only` abre con el botón enfocado: sin quitarle el foco, la referencia y la captura con foco eran la misma y salía «sin datos». Ahora se desenfoca antes. En un modal, React Aria devuelve el foco (contención), así que el campo «Amount» de `story-dialog-controlled` sigue en «sin datos», como debe.
+- **Un fallo sembrado en un componente base aparece en todos los que lo usan.** `focus.visible` no sabe de causas: la skill tendrá que agrupar los fallos de Dialog con los de Button (regla 4 de agrupación).
+- **La comprobación ya ha encontrado un fallo real fuera de la lista** (el panel de Tabs). Es el primer resultado del núcleo que no sale de un fallo conocido.
+- El formato de texto de `compare` pone la story entre corchetes (`[story-tabs]`) en lugar de paréntesis, para no chocar con «(provisional: …)».

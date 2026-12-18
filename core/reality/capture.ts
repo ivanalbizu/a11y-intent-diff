@@ -225,11 +225,15 @@ export async function focusSequence(s: Session, presses: number) {
   return { initial, sequence };
 }
 
+/** Candidates for a Tab stop; callers drop disabled, tabindex=-1 and hidden ones. */
+export const TABBABLE = 'a[href], button, input:not([type=hidden]), select, textarea, [tabindex]';
+
 const tabbableCount = (s: Session) =>
-  s.page.locator(marked('root')).evaluate((root) =>
-    [...root.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, [tabindex]')].filter(
+  s.page.locator(marked('root')).evaluate((root, sel) =>
+    [...root.querySelectorAll(sel)].filter(
       (e) => !(e as HTMLButtonElement).disabled && e.getAttribute('tabindex') !== '-1' && e.checkVisibility(),
     ).length,
+    TABBABLE,
   );
 
 // ---------- Linking intent elements to tree nodes (links/ first, then accessible name) ----------

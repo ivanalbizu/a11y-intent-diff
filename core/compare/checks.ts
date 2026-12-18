@@ -32,7 +32,7 @@ const noData = (key: string, element: string, expected: string, evidence: string
 function fromProbe(key: string, element: string, expected: string, p: ProbeResult | undefined, r: Reality): Check {
   if (!p) return noData(key, element, expected, r.errors[0] ?? 'la sonda no se ejecutó');
   const st: Status = p.ok === null ? (p.actual === 'no aplica' ? 'no aplica' : 'sin datos') : p.ok ? 'cumple' : 'falla';
-  return check(key, 'D', element, expected, p.ok, p.actual, p.evidence, st);
+  return check(key, 'D', p.element ?? element, expected, p.ok, p.actual, p.evidence, st);
 }
 
 // ---------- Component rules, per story ----------
@@ -167,6 +167,8 @@ export function checkRules(intent: Intent, r: Reality): Check[] {
         out.push(noData(key, el, String(v), 'clave fuera del vocabulario v1'));
     }
   }
+  // WCAG rule checked in code for every story, with no intent key (like an axe violation).
+  if (p['focus.visible']) out.push(fromProbe('focus.visible', el, 'el foco se ve al llegar con Tab (WCAG 2.4.7)', p['focus.visible'], r));
   return out;
 }
 
