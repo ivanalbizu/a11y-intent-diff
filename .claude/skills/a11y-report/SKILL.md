@@ -15,6 +15,7 @@ El código ya decidió lo determinista (D). Esta skill aporta el juicio (J): agr
 
 - **No leas la lista de verdad ni nada de `notes/`:** la lista está en `notes/seeded-bugs.md` y varias notas la repiten. Tampoco el registro sellado `../a11y-intent-diff-sealed/`. Es la vara con la que se mide este informe; si la leyeras, el informe la copiaría.
 - **Nunca borres ni inviertas un resultado D.** Puedes clasificarlo (por ejemplo, como hueco H) o añadir una nota J «posible artefacto», con el motivo y cómo comprobarlo.
+  - **Clic fuera** (`dismiss:outside-click`): si la evidencia dice «fuera de la raíz», el fallo es del componente, no de la sonda. Solo es «posible artefacto» si el elemento que recibe el clic es «otro».
 - **No inventes.** Lo que no está en la intención ni en el árbol es «sin datos».
 - **La severidad es J y siempre dice de dónde sale:** el id de [severity.md](severity.md).
 - **Solo escribes en `report/`.** No toques `core/`, `links/`, `intent/` ni `sds/`. No llames al MCP de Figma.
@@ -28,14 +29,15 @@ El código ya decidió lo determinista (D). Esta skill aporta el juicio (J): agr
 4. **Manifest.** `docs-show <doc>`, donde `<doc>` es el id de la story hasta `--` (`sds-primitives-buttons`). Anota:
    - qué componente describe el doc (primera línea, `# …`). Si no es el de la intención, es un límite de la evidencia: va en Notas.
    - si tiene alguna prop de la lista de candidatas (ver «Candidatas»).
-5. **Evidencia extra, solo si un criterio la necesita.** `get_reality(story)` para: el rol del nodo con nombre de cada story (candidatas) y si un texto está dentro de la raíz (`description.linked`, B1). `docs-show-story` para ver si una story configura una parte interna (atribución de axe).
+5. **Evidencia extra, solo si un criterio la necesita.** `get_reality(story)` para: el rol del nodo con nombre de cada story (candidatas), si un texto está dentro de la raíz (`description.linked`, B1) y, con `steps`, una tecla o un clic que decida entre dos criterios de severidad (por ejemplo, si Enter activa cuando la flecha no lo hace). `docs-show-story` para ver si una story configura una parte interna (atribución de axe y nivel provisional).
+   - **Con `steps`:** solo si ningún resultado de `compare` responde ya la duda. Una llamada por duda y como mucho 3 por componente; al llegar al tope, la severidad queda «sin datos» con el motivo. La secuencia va en la evidencia, que separa la pregunta (J) de la respuesta del árbol (D).
 6. **Juicio:** agrupa, atribuye, juzga los J, busca candidatas y asigna severidad (secciones siguientes).
 7. **Escribe** `report/<c>.md` con el formato exacto de abajo. Sobrescribe el anterior.
 8. **Responde** con el resumen del informe (una línea por causa) y la ruta. No vuelques el informe entero.
 
 ## Agrupar por causa
 
-Unidad: (nivel, story, elemento del árbol). Aplica las reglas en orden:
+Unidad: (nivel, story, elemento del árbol); con nivel provisional, el nivel J (ver «Atribuir»). Aplica las reglas en orden:
 
 1. **Misma causa:** mismo nivel, misma story y mismo elemento, y la evidencia apunta a lo mismo que falta o sobra (un solo arreglo las resuelve todas). Ejemplos: `label.visible` + `name.from` + `name.notFrom` + axe `label-title-only` en un campo sin `<label>`; `name.required` + `name` en un `tablist` sin nombre; `name.iconOnly` + axe `button-name`.
 2. **Mismo elemento y distinto atributo: causas distintas.** El nivel de un encabezado y su texto no se juntan: se arreglan distinto.
@@ -47,7 +49,11 @@ El resumen cuenta causas. Cada fila lista en «Claves (tipo)» todo lo que agrup
 
 ## Atribuir: componente o instancia
 
-- **`compare`:** el nivel que da el código (D). No lo cambies; si dudas, nota J. Límite conocido: `compare` solo sube una regla a componente si falla en 2 stories o más; con una sola story todo sale como instancia.
+- **`compare`:** el nivel que da el código (D). No lo cambies; si dudas, nota J.
+- **`compare` con nivel provisional** («(provisional: una sola story)» o «(provisional: J con un real por story)»): las stories no bastan para decidirlo y lo juzgas tú (J). El D no se borra.
+  - **Criterio:** con una sola story, el de axe (abajo): componente si lo que falla no depende de ningún arg ni prop que la story configure (`docs-show-story`); si depende, instancia. Con una J con un real por story, manda tu veredicto en cada story: si falla en todas, componente; si solo en algunas, instancia en esas.
+  - **Columna Nivel:** si juzgas otro, los dos: «instancia (D, provisional) → componente (J)». Si coincide: «instancia (D, provisional; J igual)». El motivo de la J va en Evidencia.
+  - **Orden, agrupación y Story** siguen el nivel J.
 - **axe:** componente si la violación está en el mismo elemento en todas las stories del componente, o si (J) el elemento es una parte interna que la story no configura (`docs-show-story`: ningún arg ni prop la toca). Si no, instancia. Escribe en la evidencia por qué.
 - **Candidatas del manifest:** componente: la prop es del componente.
 
@@ -56,7 +62,7 @@ El resumen cuenta causas. Cada fila lista en «Claves (tipo)» todo lo que agrup
 | Clave | Qué haces | Veredicto |
 | --- | --- | --- |
 | `description.announced` | No puedes escuchar. Real: «sin datos (lector)», más lo que da el árbol. Escribe cómo verificarlo: Orca (el usuario lo lanza con `--debug`), Tab hasta el campo, anotar la línea `SPEECH OUTPUT`; NVDA de respaldo | Pendiente. Severidad si se confirma que no se oye: B1 |
-| `dismiss.visibleButton:acción` | Clasifica por su nombre cada botón visible que cierra: cancelar o cerrar («Cancel», «Close», «Dismiss…») o ejecutar la acción (verbo de la tarea: «Refund», «Delete», «Save»…) | Cumple si en cada story cierra al menos uno del primer tipo. Si no, falla y pasa a Discrepancias (tipo J) |
+| `dismiss.visibleButton:acción` | Clasifica por su nombre cada botón visible que cierra: cancelar o cerrar («Cancel», «Close», «Dismiss…») o ejecutar la acción (verbo de la tarea: «Refund», «Delete», «Save»…) | Cumple si en cada story cierra al menos uno del primer tipo. Si no, falla y pasa a Discrepancias (tipo J). Elemento: el botón visible de cancelar o cerrar que no cierra (`button «Cancel»`); si hay varios, todos, separados por comas, en una sola fila; si no hay ninguno, «ninguno: falta un botón de cancelar». En Real, los que sí cierran |
 | `keys.activate` en un `link` | ¿Es un botón o un enlace? Mira el nombre y el contexto | J, con el motivo |
 | Otra clave J | Lee su evidencia y decide con criterio explícito; si no puedes, «sin datos» | — |
 
@@ -132,7 +138,7 @@ Todas las secciones aparecen siempre; si una está vacía, escribe «Ninguno.».
 Convenciones:
 
 - **Numeración:** discrepancias `1`, `2`… (con `1a`, `1b` por la regla 4); huecos `H1`…; candidatas `C1`…
-- **Orden de Discrepancias:** Alta, Media y Baja; dentro de cada una, componente antes que instancia. Una causa con filas `a`/`b` va donde la coloca su fila más grave.
+- **Orden de Discrepancias:** Alta, Media y Baja; dentro de cada una, componente antes que instancia (con nivel provisional, el J). Una causa con filas `a`/`b` va donde la coloca su fila más grave.
 - **Story** de un resultado de componente: «todas (n)», o las stories que comparten ese real (regla 4).
 - **Severidad:** «<nivel> · <id>», más el motivo de contexto si lo hay («Media · M2: Cancel cierra»).
 - **Claves (tipo):** cada clave de `compare` o regla de axe con su tipo: `name.iconOnly` (D), axe `button-name` (D), prop `href` (J).
@@ -142,4 +148,5 @@ Convenciones:
 
 - Cada resultado de `compare` que falla o es J está en alguna fila (discrepancia, hueco o juicio). Cada violación de axe, también.
 - Cada fila tiene story, elemento, esperado, real, severidad con id y evidencia. Lo que falta: «sin datos».
+- Cada nivel provisional de `compare` lleva su nivel J en la columna Nivel.
 - No has usado nada de la lista de verdad.

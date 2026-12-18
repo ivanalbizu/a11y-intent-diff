@@ -166,7 +166,7 @@ Las tres secciones que cuentan tienen 20 filas (1a y 1b por separado): 16 de la 
 
 ## Aplicación de las propuestas (tarea 6)
 
-2026-12-18. Aceptadas las propuestas 2 a 7 (ajustes en `specs/plan.md`). Primero el núcleo (2, 4 y 5); la skill (3, 6, 7 y su parte de 2 y 4) va después.
+2026-12-18. Aceptadas las propuestas 2 a 7 (ajustes en `specs/plan.md`). Primero el núcleo (2, 4 y 5) y después la skill (3, 6, 7 y su parte de 2, 4 y 5). Falta comprobar la skill con una ejecución.
 
 ### Núcleo: 2, 4 y 5
 
@@ -187,3 +187,36 @@ Con `sds/` en `seeded-bugs-2`, `compare` de los 4 componentes antes y después d
 - **Un fallo sembrado en un componente base aparece en todos los que lo usan.** `focus.visible` no sabe de causas: la skill tendrá que agrupar los fallos de Dialog con los de Button (regla 4 de agrupación).
 - **La comprobación ya ha encontrado un fallo real fuera de la lista** (el panel de Tabs). Es el primer resultado del núcleo que no sale de un fallo conocido.
 - El formato de texto de `compare` pone la story entre corchetes (`[story-tabs]`) en lugar de paréntesis, para no chocar con «(provisional: …)».
+
+### Skill: 2 a 7
+
+- **Lista de verdad:** el panel de Tabs entra en `notes/seeded-bugs.md` como real #12 (componente, determinista, M3 prevista). Sin eso, la medición siguiente lo contaría como falso positivo. La regresión sigue midiendo las 16 de la fase 4.
+- **Qué cambia:**
+  - **`SKILL.md`:**
+    - nivel provisional (criterio, columna Nivel, orden y agrupación con el J, y una línea en «Antes de escribir»);
+    - regla del clic fuera, debajo de la de no borrar un D;
+    - elemento de `dismiss.visibleButton:acción` en la tabla J;
+    - `get_reality` con `steps` en el paso 5, con sus dos límites.
+  - **`severity.md`:**
+    - `dismiss.visibleButton:acción` en A2 y regla de contexto (A2 sin Escape, M5 con Escape);
+    - M5 nuevo, con «—» en WCAG;
+    - `focus.visible` y 2.4.7 en M3.
+  - **`plan.md`:** el diseño de la skill (apartados a–e) recoge los cambios con «desde la fase 4b», como hizo el núcleo en su apartado e. «Cómo se cuenta» añade que, con nivel provisional, cuenta el J.
+- **Tres detalles de la propuesta 2 que el texto aceptado no fijaba,** decididos antes de aplicar (en `plan.md`, propuesta 2):
+  - con qué criterio juzga la skill el nivel: el de axe con una sola story; el veredicto de cada story con una J con un real por story;
+  - qué muestra Nivel si la J coincide: «instancia (D, provisional; J igual)»;
+  - qué nivel usan orden, agrupación y Story: el J.
+- **Comprobado con grep, sin ejecutar la skill:**
+  - `notes/` solo sale en la regla (propuesta 1).
+  - Cada propuesta tiene su texto en la skill.
+  - Los textos que la skill busca en la salida existen en el núcleo, tal cual: «una sola story», «J con un real por story», «fuera de la raíz», «otro».
+  - Las claves también: `focus.visible`, `dismiss:outside-click`, `dismiss.visibleButton:acción`.
+  - El texto antiguo «Límite conocido» ya no está en `SKILL.md`.
+- **Falta:** el «Cómo se comprueba» de cada propuesta necesita una ejecución de `/a11y-report todos` en `seeded-bugs-2`, en una sesión nueva.
+
+### Lo aprendido al aplicar la skill
+
+- **Una propuesta aceptada puede dejar huecos al bajar al texto.** «La skill juzga otro nivel» parecía completo. Al escribirlo faltaba con qué criterio, qué mostrar si coincide y qué nivel ordena. Sin el criterio, el «Cómo se comprueba» de la 2 habría dependido otra vez de una interpretación, que es justo lo que la 4b quería quitar.
+- **Un criterio que ya existe se reutiliza.** El criterio de axe para partes internas («ninguna story la configura») sirve igual para el nivel provisional. No hizo falta uno nuevo.
+- **Marcar también cuando el juicio coincide.** Si no, el informe no distingue si la skill juzgó el nivel o lo copió. Eso choca con el principio 5 (todo hallazgo es verificable).
+- **El grep también cubre el contrato con el núcleo:** la skill depende de cadenas literales de la salida de `compare` («fuera de la raíz», «otro», «(provisional: …)»). Si el núcleo las cambia, la skill falla sin avisar. Conviene repetir este grep cuando cambie `core/format.ts` o `core/compare/probes.ts`.

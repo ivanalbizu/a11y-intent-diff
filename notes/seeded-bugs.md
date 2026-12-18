@@ -1,6 +1,6 @@
 # Banco de fallos sembrados
 
-Lista de verdad para medir el sistema: los 5 fallos sembrados en la rama `seeded-bugs` de `sds/` y las 11 discrepancias reales que SDS ya trae (fase 4, 16 entradas), más los 4 fallos del [banco ciego de la fase 4b](#banco-ciego-de-la-fase-4b), en la rama `seeded-bugs-2` (20 entradas). Revisada el 2026-12-16 frente a [los hallazgos de la fase 1](phase1-findings.md); motivos de los cambios en [phase2-testbed.md](phase2-testbed.md).
+Lista de verdad para medir el sistema: los 5 fallos sembrados en la rama `seeded-bugs` de `sds/` y las 11 discrepancias reales que SDS ya trae (fase 4, 16 entradas), más los 4 fallos del [banco ciego de la fase 4b](#banco-ciego-de-la-fase-4b), en la rama `seeded-bugs-2` (20 entradas), y la real #12, encontrada al aplicar las propuestas de la 4b (21 entradas; la regresión sigue midiendo las 16 de la fase 4). Revisada el 2026-12-16 frente a [los hallazgos de la fase 1](phase1-findings.md); motivos de los cambios en [phase2-testbed.md](phase2-testbed.md).
 
 - **Rama:** `seeded-bugs`, creada desde `a11y-intent-diff` (`fd56707`, SDS con Storybook 11), con un commit por fallo. `sds/` está fuera del git del proyecto: para rehacer el banco, aplica los cambios de [Cómo reproducirlo](#cómo-reproducirlo).
 - **Nivel:** dónde está el fallo. *Componente* (afecta a todos sus usos) o *instancia* (una story concreta).
@@ -51,8 +51,11 @@ Detalle, severidad y evidencia en [phase1-findings.md](phase1-findings.md). Sigu
 | 9 | Button | Sin estado pulsado (`aria-pressed`). No es un fallo de código: la intención pide algo que SDS no ofrece | Componente | Determinista | No |
 | 10 | Button | Con `href` es un enlace: solo Enter | Componente | Juicio | No |
 | 11 | Dialog (las 3) | Un clic fuera no cierra el diálogo | Componente | Determinista | No |
+| 12 | Tabs | El panel no muestra el foco al llegar con Tab | Componente | Determinista | No |
 
 **#11, encontrada en la fase 2** al leer `DialogModal` para sembrar el #3. Intención: «Cierre: Escape, clic fuera y botones». Evidencia: con el diálogo abierto, un clic en (5, 5) lo deja abierto (probado en Dialog y Controlled; Body Bleed usa el mismo `DialogModal`). Hay dos causas en el componente: `DialogModal` saca `isDismissable` de las props y no se lo pasa a `RACModalOverlay` (`Dialog.tsx:111`), y `.dialog-container` ocupa toda la ventana (1280×720), así que no queda ninguna zona «fuera». Severidad baja: cierran los botones y, en la rama base, Escape.
+
+**#12, encontrada en la fase 4b** (2026-12-18) por la comprobación `focus.visible` del núcleo (propuesta 5) y revisada a mano. Sin intención: WCAG 2.4.7 AA. El `tabpanel` no tiene nada interactivo y React Aria le da `tabindex=0`, así que es una parada de Tab. `.tab-panel` tiene `outline: none` y ninguna regla `[data-focus-visible]` (`src/ui/primitives/Tab/tab.css`), y la captura es idéntica con y sin foco. Viene de SDS: falla en `seeded-bugs` y en `seeded-bugs-2`. axe no lo ve (0 violaciones en Tabs en la medición de la 4b). Severidad prevista: Media · M3 (2.4.7 AA; el componente no da alternativa). Nivel: componente, porque el CSS es del componente y la story no lo configura; `compare` lo da como instancia provisional, porque Tabs tiene una sola story.
 
 ## Banco ciego de la fase 4b
 
