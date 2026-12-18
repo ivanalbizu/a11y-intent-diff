@@ -633,7 +633,7 @@ Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no ca
    - **En las dos:** el registro sellado sigue en la regla, porque está fuera de `notes/`.
    - **Cómo se comprueba:** `grep -n 'notes/' .claude/skills/a11y-report/*.md` solo devuelve la regla.
 
-2. **Nivel provisional en `compare` y nivel J en el informe** (2-2 y 2-4: nivel 1 de 3).
+2. **Nivel provisional en `compare` y nivel J en el informe** (2-2 y 2-4: nivel 1 de 3). **Aceptada el 2026-12-18, sin aplicar.**
    - **Hoy:** `aggregate` (`core/compare/index.ts`) sube una regla a componente si da el mismo estado en 2 stories o más; si no, instancia. Dos casos salen mal:
      - Con una sola story, todo es instancia (2-2: el cambio está en `Tab.tsx`).
      - Una J que da `juicio` en todas las stories sale como componente, aunque el veredicto cambie por story (2-4: solo falla body-bleed).
@@ -643,28 +643,28 @@ Cada propuesta espera confirmación; hasta entonces, la skill y el núcleo no ca
    - **Skill:** si el nivel D es provisional y la skill juzga otro, la columna Nivel muestra los dos («instancia (D, provisional) → componente (J)»), con el motivo en Evidencia. El D no se borra.
    - **Conteo** («Cómo se cuenta»): con nivel provisional, cuenta el J.
    - **Cómo se comprueba:** en `seeded-bugs-2`, `activation.default` (Tabs) y `dismiss.visibleButton:acción` (Dialog) salen provisionales, y la skill da componente e instancia. Las 16 entradas conservan su nivel. Las reglas de Input field y Tabs también salen provisionales, y la J las deja en instancia.
-3. **Severidad de `dismiss.visibleButton:acción`** (2-4).
+3. **Severidad de `dismiss.visibleButton:acción`** (2-4). **Aceptada el 2026-12-18 con la regla A2 y el criterio M5 nuevo (la opción de la pregunta abierta), sin aplicar.**
    - **Hoy:** la tabla J de `SKILL.md` manda el fallo a Discrepancias, pero `severity.md` no tiene criterio para él. En la 4b salió A2 porque «salir» se leyó como salir sin ejecutar la acción. Coincidió con el registro, pero fue una interpretación.
    - **`severity.md`:** una regla de contexto nueva: «`dismiss.visibleButton:acción` es A2 si Escape tampoco cierra, porque no queda ninguna salida de teclado que no ejecute la acción». La clave se nombra en las claves típicas de A2.
    - **Pregunta abierta:** si Escape cierra, M2 no encaja del todo, porque no falta una vía de teclado sino un botón de cancelar visible. Opción: un criterio Media nuevo, «la única salida visible ejecuta la acción». Además, sin botón de cancelar y sin clic fuera, quien usa puntero solo sale ejecutando la acción, y ningún criterio cubre esa trampa (B4 supone que quedan otras vías de puntero).
    - **Cómo se comprueba:** dialog #2 en `seeded-bugs-2` sale A2 citando la regla, no una interpretación.
-4. **Evidencia de la sonda del clic fuera** (R11: «posible artefacto» en 3 de 3 ejecuciones).
+4. **Evidencia de la sonda del clic fuera** (R11: «posible artefacto» en 3 de 3 ejecuciones). **Aceptada el 2026-12-18 con un cambio, sin aplicar:** la evidencia dice también la relación del elemento con la raíz («contiene la raíz», «fondo (hermano de la raíz)» u «otro»), y la regla de la skill pasa a ser «con el punto fuera de la raíz, el fallo es del componente; solo es posible artefacto si el elemento es “otro”». Sustituye a la regla opcional de abajo, que pedía distinguir el fondo por el tamaño.
    - **Hoy:** la sonda (`core/compare/probes.ts`) ya elige una esquina fuera de la caja de la raíz, pero la evidencia solo dice «clic en (5, 5), sobre div.dialog-container». La skill no sabe que el punto está fuera del panel ni que ese contenedor ocupa toda la ventana, y lo trata como un posible fallo de la sonda. En SDS, ese contenedor es una de las dos causas reales.
    - **Núcleo:** la evidencia añade que el punto está fuera de la caja de la raíz y el tamaño del elemento que recibe el clic: «clic en (5, 5), fuera de la raíz, sobre div.dialog-container (1280×720, toda la ventana)».
    - **Skill (opcional):** «si el elemento que recibe el clic ocupa toda la ventana y no es el fondo del modal, la causa es del componente, no de la sonda».
    - **Cómo se comprueba:** `compare dialog` da la evidencia nueva, y una ejecución de la skill no escribe «posible artefacto» en el clic fuera.
-5. **Foco visible comprobado en código** (2-1, perdido).
+5. **Foco visible comprobado en código** (2-1, perdido). **Aceptada el 2026-12-18 con tres ajustes, sin aplicar:** (a) falla solo si las capturas son idénticas y además no cambia ningún estilo calculado (`outline`, `box-shadow` y los demás) del elemento ni de `::before` y `::after`; (b) recorte con unos 8 px de margen, animaciones desactivadas y el ratón fuera antes de capturar; (c) solo dice si el foco se ve, no si se ve bien (2.4.13, AAA, queda fuera). Va en el núcleo de la fase 4, aprovechando el recorrido con Tab de `focusSequence`, y la salida solo lista las paradas que fallan y el número de paradas comprobadas.
    - **Hoy:** nada lo detecta. La intención no tiene clave, axe no lo comprueba, la skill solo propone candidatas por `href` y un fallo de CSS no deja rastro en el árbol.
    - **Núcleo:** una regla de WCAG en código, como el contraste (principio 3). Para cada parada de foco de la story, una captura recortada con el foco puesto con Tab (`:focus-visible`) y otra sin foco. Si son idénticas, falla 2.4.7. Sale aparte de las claves de intención, como un resultado D sin intención (igual que una violación de axe).
    - **Severidad:** M3 (2.4.7 AA, el componente no da alternativa). Se añade a las claves típicas de M3.
    - **Riesgo:** falsos positivos si el anillo se pinta fuera del recorte (en un contenedor) o si hay animaciones. Mitigación: comparar también los estilos calculados (`outline`, `box-shadow`) del elemento y de sus pseudo-elementos.
    - **Dónde, a decidir:** en `get_reality` y `compare` (fase 4), o junto al contraste de tokens en la fase 5.
    - **Cómo se comprueba:** falla en Button en `seeded-bugs-2` (2-1) y cumple en Button en `seeded-bugs`. Lo que salga en otros componentes se revisa a mano antes de darlo por bueno.
-6. **Elemento de un fallo de `dismiss.visibleButton:acción`** (2-4).
+6. **Elemento de un fallo de `dismiss.visibleButton:acción`** (2-4). **Aceptada el 2026-12-18 con un detalle, sin aplicar:** si hay varios botones visibles de cancelar o cerrar que no cierran, Elemento los nombra todos, separados por comas, en una sola fila (una causa).
    - **Hoy:** la tabla J no dice qué elemento poner. En la 4b, la columna nombró «Refund», el síntoma (el único que cierra), y «Cancel», lo que hay que arreglar, quedó en Real y en Evidencia.
    - **`SKILL.md`** (tabla J): «Si falla, Elemento es el botón visible de cancelar o cerrar que no cierra (`button «Cancel»`). Si no hay ninguno: «ninguno: falta un botón de cancelar». En Real van los que sí cierran.»
    - **Cómo se comprueba:** dialog #2 en `seeded-bugs-2` nombra `button «Cancel»`.
-7. **`get_reality` con pasos para decidir la severidad** (tabs #1).
+7. **`get_reality` con pasos para decidir la severidad** (tabs #1). **Aceptada el 2026-12-18 con dos límites, sin aplicar:** (a) solo se llama si ningún resultado de `compare` responde ya la duda; (b) como mucho 3 llamadas por componente, y al llegar al tope la severidad queda «sin datos» con el motivo. La evidencia separa la pregunta (J) de la respuesta del árbol (D).
    - **Hoy:** el paso 5 de `SKILL.md` solo nombra `get_reality` para los roles (candidatas) y para ver si un texto está en la raíz. En la 4b, la severidad de `activation.default` dependía de si Enter activa la pestaña (M2 o A2), y se comprobó con `get_reality` y pasos, fuera de esa lista. Coincidió con el registro.
    - **`SKILL.md`** (paso 5): «y, con `steps`, una tecla o un clic que decida entre dos criterios de severidad (por ejemplo, si Enter activa cuando la flecha no lo hace). Una llamada por duda, y la secuencia va en la evidencia.»
    - **Coste:** una llamada más por duda (en la 4b, una).
