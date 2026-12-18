@@ -9,4 +9,4 @@ Principios que ninguna fase puede saltarse. Si una tarea choca con uno de ellos,
 5. **Todo hallazgo es verificable.** Cada discrepancia incluye evidencia: elemento, valor esperado y valor real. Se contrasta con el árbol de accesibilidad o con un lector de pantalla.
 6. **Datos aislados.** Solo datos públicos o de prueba. Nunca archivos de la empresa con cuentas personales.
 7. **Incrementos pequeños.** Cada fase termina con algo que se puede enseñar en 5 minutos y tiene un «hecho cuando» claro.
-8. **Solo lectura en Figma** hasta la fase opcional. Nada escribe en el canvas.
+8. **Solo lectura en Figma fuera de la fase 5.** En la fase 5 se puede escribir en el canvas, con tres límites: solo en la copia de SDS de los borradores, solo en una página propia o en capas con el prefijo `a11y-diff/`, sin tocar los componentes, y anunciando cada escritura antes de hacerla.

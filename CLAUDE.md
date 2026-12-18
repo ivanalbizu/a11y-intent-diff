@@ -18,7 +18,7 @@ Proyecto personal de aprendizaje. Compara la **intención de accesibilidad** ano
 - **Separa lo determinista de lo que requiere juicio**, y di explícitamente cuál es cuál.
 - **No inventes.** Si algo no está en la intención o en el árbol, escribe «sin datos».
 - **Solo datos públicos o de prueba.** Nunca código ni diseños de la empresa.
-- **No escribas en el canvas de Figma.**
+- **No escribas en el canvas de Figma** salvo en la fase 5, con los límites del principio 8 de la constitución.
 
 ## Entorno
 
