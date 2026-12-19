@@ -49,3 +49,26 @@ Diseño en [plan.md](../specs/plan.md), «Fase 5: marcar discrepancias en el can
   - dialog #10 y tabs #2 pierden «docs-show…» y «Nivel J…».
   - input-field #1 pierde «la story solo le…».
 - **Lo que no arregla:** dialog #2 sigue acabando en «docs-show: en esa story <Button…». Ese trozo tiene 31 caracteres. Al proponer el ajuste se dijo que arreglaba las cuatro terminaciones colgando, y no era así. Con 32 se quitaría también este, pero sería ajustar el umbral a un caso, y no se cambió.
+
+## Subtarea 3: `figma-marks/` en solo lectura (2026-12-19)
+
+Plugin aparte del exportador (`a11y-diff-marks`, id `a11y-diff-marks-dev`). El manifest no tiene red (`allowedDomains: ["none"]`) y usa la API privada para leer `figma.fileKey`. Carga `marks/<rama>.json` con un selector de archivo, o pegando el JSON. Por cada componente comprueba la forma del JSON, el archivo (`fileKey` frente a `figma.file`), el frame (id, tipo y nombre), la página activa y que el frame sea de primer nivel. Después enseña el anuncio: capas nuevas con sus nombres, posición y capas `a11y-diff/<c>` que quitaría antes. No escribe nada.
+
+### Cómo se comprobó sin Figma
+
+- **`code.js` con un `figma` falso** (script en el scratchpad, fuera del repo). Cualquier escritura en un nodo lanza un error y no hay funciones `create*`. Se probaron 9 casos sin ningún intento de escritura:
+  - Todo correcto: Button 7 capas (2 discrepancias, 2 huecos y 1 candidata), Dialog 13, Input field 5 y Tabs 6. Dialog va en x = borde derecho más lejano entre el frame y sus dos hermanas + 80.
+  - Otro archivo y `fileKey` ilegible: se niega en los cuatro componentes.
+  - Otra página activa: «abre esa página».
+  - Frame renombrado: se niega solo en ese componente.
+  - Frame dentro de una sección: la columna va a la sección.
+  - Marcas previas: cuenta 3 (el contenedor y sus descendientes con prefijo) y no confunde `a11y-diff/dialogo` con `a11y-diff/dialog`.
+  - JSON de otro formato y componente sin frame: error claro.
+- **`ui.html` en Chromium sin interfaz** (Playwright). El selector de archivo envía el JSON (`check`), el anuncio se pinta («4 de 4 listos… No se ha escrito nada») y un JSON mal pegado o un error se muestran en el estado. axe 4.14.1 detectó que faltaba un `<main>` (landmark-one-main, region). Se añadió y ahora no hay violaciones.
+- **grep de llamadas que modifican el documento** en `code.js` (`create*`, `appendChild`, `remove()`, asignaciones a `name`, `x`, `y`, `characters`, `loadFontAsync`…): ninguna.
+
+### Lo aprendido
+
+- **Las hermanas se buscan por nombre**, como en el exportador. Si el frame está renombrado o dentro de una sección y sus hermanas no, la posición solo tiene en cuenta el frame. El anuncio dice qué hermanas usó.
+- **«Capas que quitaría» cuenta solo los nodos con prefijo.** Un texto sin prefijo dentro de una tarjeta se va con ella, pero no entra en la cuenta. Esto coincide con el recuento del plan («cuenta los nodos con el prefijo»). En la subtarea 5 hay que decidir si los textos de las tarjetas llevan prefijo, porque eso cambia el recuento.
+- **La subtarea 4 necesita Windows.** En Linux no hay app de escritorio que importe un plugin desde su manifest (fase 3). Hay que copiar `figma-marks/` y `marks/phase4b-verify.json` a la partición compartida (`/mnt/Datos`), como se hizo con el exportador.

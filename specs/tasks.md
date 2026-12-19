@@ -76,7 +76,7 @@ La medición de la fase 4 es una calibración: los criterios de la skill se escr
 - [ ] Marcar las discrepancias en el canvas de Figma. Diseño en `plan.md`, «Fase 5: marcar discrepancias en el canvas». *Aceptada el 2026-12-19.*
   - [x] 1. `core/cli.ts marks` (`npm run marks -- --ref <rama>`): lee `report/*.md` e `intent/*.json` de la rama con `git show` y escribe `marks/<rama>.json`. Comprueba los conteos contra «Resumen»; si no cuadran, no escribe. Añade `marks/` a `.gitignore`. Sin Figma.
   - [x] 2. Ejecutarlo sobre `phase4b-verify` y revisar la salida: 19 causas en 20 filas, 2 huecos, 1 candidata y 1 J pendiente, con la evidencia recortada y la fuente. Probar un informe alterado (falla sin escribir). Sin Figma.
-  - [ ] 3. `figma-marks/` sin escritura: manifest sin red, cargar el JSON, comprobar el archivo (`fileKey`), el frame (id y nombre) y la página, y enseñar el anuncio. Todavía no escribe nada.
+  - [x] 3. `figma-marks/` sin escritura: manifest sin red, cargar el JSON, comprobar el archivo (`fileKey`), el frame (id y nombre) y la página, y enseñar el anuncio. Todavía no escribe nada.
   - [ ] 4. En Figma, con pasos guiados y capturas: importar el plugin y ver el anuncio de Dialog (archivo correcto, frame `3014:276`, 13 capas nuevas). No se escribe nada.
   - [ ] 5. Código de borrar y escribir: «Borrar marcas» (anuncio con el número, solo el prefijo, recuento a 0) y «Escribir <Componente>» (contenedor, cabecera y tarjetas, huella antes y después, recuento). El borrado está listo antes de la primera escritura.
   - [ ] 6. Primera escritura, anunciada antes en el chat: Dialog. Captura, borrar, volver a escribir (sale lo mismo) y comprobar la huella.
