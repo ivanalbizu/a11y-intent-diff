@@ -14,3 +14,38 @@ Diseño en [plan.md](../specs/plan.md), «Fase 5: marcar discrepancias en el can
 - **La comprobación estricta detecta informes de otro formato.** Los informes de `main` (fase 4) escriben «Ninguna. …» en «Candidatas», y el formato fijado después pide «Ninguno». `npm run marks -- --ref main` falla con 3 problemas y no escribe nada. `phase4b-measure` y `phase4b-verify` pasan.
 - **Evidencia corta:** el recorte respeta las palabras, así que a veces se queda bastante por debajo de 140. Dialog #2 queda en 119, porque la palabra siguiente era larga. El máximo en `phase4b-verify` es 137.
 - **Seguridad del argumento:** la rama solo admite `[A-Za-z0-9._/-]`, no puede empezar por `-` y se pasa a `git` con `execFile` (sin shell). Si la rama no existe, el error lo dice.
+
+## Subtarea 2: revisar la salida de `marks` (2026-12-19)
+
+`marks/phase4b-verify.json` (`32772fd`): 23 filas (20 discrepancias en 19 causas, 2 huecos y 1 candidata) y 1 J pendiente, como en la previsión del plan.
+
+### Determinista (D)
+
+- **Campo a campo, con un script aparte** (fuera del repo). Busca cada fila por `| <#> |` en el texto del informe, sin el parser de `marks`. Los 23 campos son iguales al informe sin comillas invertidas. Los ids y su orden coinciden con las tablas, y el frame, el archivo y el componente, con `intent/`. También coinciden la cabecera («Generado», «Resumen», sin datos, cumplen y no aplican) y el J pendiente. No queda ninguna comilla invertida.
+- **Evidencia:** 13 de 23 se recortan. Ninguna pasa de 140 caracteres (máximo 137), todas son un prefijo del original y ninguna corta una palabra.
+- **Informe alterado:** se hicieron commits sueltos con `git commit-tree`, sin rama y sin tocar el árbol de trabajo, cada uno con un `report/dialog.md` cambiado. Los cuatro fallan con `exit 1` y no escriben nada. `marks/phase4b-verify.json` conserva el mismo hash.
+  - Una fila menos (#9): causas 9 frente a 10, Baja 3 frente a 4.
+  - Severidad cambiada (#7 de Baja a Media, el total sigue igual): Media 5 frente a 4, Baja 3 frente a 4. Esto solo lo detecta la comprobación por severidad.
+  - `#` repetido (#10 → 9): «el # «9» se repite».
+  - Una columna de más (#8): «fila «8» con 10 columnas».
+- La regla de la severidad más alta por causa la pone a prueba el propio Dialog (1a Media + 1b Alta = causa Alta): sin esa regla, el conteo no cuadraría.
+
+### Juicio (J): ¿la evidencia corta conserva lo que decide?
+
+- En las 13 recortadas se mantiene el dato D principal (lo que dice `compare` o axe). Se pierden sobre todo los motivos del nivel («Nivel J…») y las causas en `docs-show`.
+- **Dos tarjetas pierden un fragmento importante, pero la tarjeta lo sigue diciendo:**
+  - tabs #1 pierde la respuesta de `get_reality` (Enter activa) y la evidencia termina en la pregunta. La respuesta está en Severidad: «Media · M2: Enter activa la pestaña enfocada».
+  - dialog #2 pierde «Cancel no tiene onPress». Real dice «solo cierra button «Refund»».
+- **Defectos menores:**
+  - Tres evidencias terminan en una etiqueta colgando: dialog #2 «docs-show: en esa story <Button…», dialog #10 «docs-show…» y tabs #2 «Nivel J…».
+  - Una termina en «.…»: dialog #8.
+- **Recortar siempre al final de una frase no compensa** (simulado, sin aplicar). Quita las etiquetas colgando, pero pierde datos: dialog #5 se queda sin `elementType="h2"`, input-field #2 sin la violación de axe y C1 baja a 91 caracteres.
+
+### Ajuste del recorte (decidido y aplicado el 2026-12-19)
+
+- **Regla:** si el último trozo de frase (después de «. » o «; ») tiene menos de 30 caracteres, se quita, y delante de «…» no queda puntuación.
+- **Cambian 4 de 23 evidencias y nada más del JSON:**
+  - dialog #8 ya no acaba en «.…».
+  - dialog #10 y tabs #2 pierden «docs-show…» y «Nivel J…».
+  - input-field #1 pierde «la story solo le…».
+- **Lo que no arregla:** dialog #2 sigue acabando en «docs-show: en esa story <Button…». Ese trozo tiene 31 caracteres. Al proponer el ajuste se dijo que arreglaba las cuatro terminaciones colgando, y no era así. Con 32 se quitaría también este, pero sería ajustar el umbral a un caso, y no se cambió.

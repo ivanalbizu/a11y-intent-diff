@@ -11,6 +11,7 @@ import { PROJECT } from './intent.ts';
 
 const FORMAT = 'a11y-diff-marks/1';
 const EVIDENCE_MAX = 140;
+const TAIL_MIN = 30;
 const NO_DATA = 'sin datos';
 
 export type MarkKind = 'discrepancy' | 'gap' | 'candidate';
@@ -97,13 +98,20 @@ async function git(...args: string[]): Promise<string> {
 /** Any field for the canvas: no Markdown backticks (they would show as is), spaces collapsed. */
 export const plain = (text: string) => text.replace(/`/g, '').replace(/\s+/g, ' ').trim();
 
-/** Evidence for a card: plain, at most `max` characters, cut between words, with «…». */
+/**
+ * Evidence for a card: plain, at most `max` characters, cut between words, with «…».
+ * A last sentence fragment (after «. » or «; ») shorter than TAIL_MIN, such as «docs-show:»
+ * or «Nivel J», says nothing on its own and is dropped. No punctuation is left before «…».
+ */
 export function shorten(text: string, max = EVIDENCE_MAX): string {
   const p = plain(text);
   if (p.length <= max) return p;
   const cut = p.slice(0, max - 1);
   const space = cut.lastIndexOf(' ');
-  return (space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:·]+$/, '') + '…';
+  let kept = space > 0 ? cut.slice(0, space) : cut;
+  const end = Math.max(kept.lastIndexOf('. '), kept.lastIndexOf('; '));
+  if (end >= 0 && kept.length - (end + 2) < TAIL_MIN) kept = kept.slice(0, end + 1);
+  return kept.replace(/[\s,;:·.]+$/, '') + '…';
 }
 
 /** Lines of each «## » section; the lines before the first one go under ''. */
