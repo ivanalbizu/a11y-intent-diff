@@ -689,8 +689,9 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 ### a. De dónde salen los datos y cómo llegan al plugin
 
 - **Fuente:** `report/<componente>.md` de la rama `phase4b-verify` (commit `32772fd`), los cuatro componentes (pregunta abierta 2). Se leen con `git show <rama>:report/<c>.md`, sin fusionar la rama ni cambiar de rama. El frame y el archivo de Figma salen de `intent/<c>.json` de la misma rama: `figma.frame.id` (Dialog: `3014:276`) y `figma.file`. `intent/` es igual en `main` y en `phase4b-verify`.
-- **Paso determinista (D), en el núcleo:** `npm run marks -- --ref phase4b-verify` (`core/cli.ts marks`) analiza las tablas del informe y escribe `marks/<rama>.json` (formato `a11y-diff-marks/1`): por componente, archivo, frame, cabecera (rama, commit, fecha, sds y los conteos de «Resumen») y filas (`#`, clase, nivel, story, elemento, esperado, real, severidad, evidencia corta y claves con su tipo). Comprueba que el número de filas de cada sección cuadra con «Resumen» y que los `#` no se repiten. Si algo falla, no escribe nada.
-- **Evidencia corta:** la columna Evidencia recortada a 140 caracteres como mucho, sin partir palabras, con «…» y sin las comillas invertidas de Markdown. Cada tarjeta añade «Fuente: report/<c>.md #<n> @ <rama>», que lleva a la evidencia completa (principio 5). El resto de campos va tal cual.
+- **Paso determinista (D), en el núcleo:** `npm run marks -- --ref phase4b-verify` (`core/cli.ts marks`) analiza las tablas del informe y escribe `marks/<rama>.json` (formato `a11y-diff-marks/1`): por componente, archivo, frame, cabecera (rama, commit, fecha, sds y los conteos de «Resumen») y filas (`#`, clase, nivel, story, elemento, esperado, real, severidad, evidencia corta y claves con su tipo). Comprueba que cada sección cuadra con «Resumen» y que los `#` no se repiten. «Resumen» cuenta causas, no filas: 1a y 1b son la causa 1, y cada causa cuenta con la severidad más alta de sus filas. Si algo falla, no escribe nada.
+- **Evidencia corta:** la columna Evidencia recortada a 140 caracteres como mucho, sin partir palabras y con «…». Cada tarjeta añade «Fuente: report/<c>.md #<n> @ <rama>», que lleva a la evidencia completa (principio 5). El resto de campos va completo.
+- **Sin comillas invertidas** (decidido el 2026-12-19): se quitan las de Markdown de todos los campos, porque en el canvas se verían tal cual. Solo cambia la presentación, no el contenido.
 - **Llegada al plugin, sin la API de Figma:** el plugin no tiene red (`allowedDomains: ["none"]`, como el de la fase 3). Se elige `marks/<rama>.json` con un selector de archivo en su ventana (con pegar en un cuadro de texto como alternativa). Ni API REST ni MCP oficial de Figma.
 
 ### b. Qué se escribe
@@ -699,7 +700,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 - **Dónde:** en la página `A11y intent`, que creaste tú en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho. Se coloca 80 px a la derecha del borde más a la derecha del frame y de sus dos capas hermanas (Include y `| A11y intent`), alineado arriba.
 - **Dentro del contenedor:**
   - `a11y-diff/<componente>/cabecera`: componente, informe, rama y commit, fecha, rama de `sds/`, la línea de «Resumen» y la leyenda D/J.
-  - Una tarjeta por discrepancia, `a11y-diff/<componente>/#<n>` (por ejemplo `a11y-diff/dialog/#1a`), en el orden del informe. Lleva `#` · severidad · nivel en la primera línea y debajo story, elemento, esperado, real, evidencia corta, claves (tipo) y fuente.
+  - Una tarjeta por fila de «Discrepancias», `a11y-diff/<componente>/#<n>` (por ejemplo `a11y-diff/dialog/#1a`), en el orden del informe. Una causa con varias filas (1a y 1b) tiene varias tarjetas, porque cada fila tiene su story, su real y su severidad (decidido el 2026-12-19). Lleva `#` · severidad · nivel en la primera línea y debajo story, elemento, esperado, real, evidencia corta, claves (tipo) y fuente.
 - **Severidad:** el texto siempre la dice. El color de fondo solo la refuerza: Alta rojo claro, Media naranja claro, Baja amarillo claro. Texto oscuro con contraste AA.
 - **Elementos dentro del frame:** sin flechas ni marcas sobre el elemento. No existe un enlace entre el elemento del árbol y su nodo de Figma (solo las paradas de foco de Include apuntan a algo). Ponerlas sería inventar: la tarjeta nombra el elemento como el informe.
 
@@ -722,18 +723,18 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 - **J pendientes:** no llevan tarjeta, porque no son hallazgos y no tienen veredicto. Van en la cabecera, una línea cada uno: clave, elemento y lo que falta para cerrarlo (por ejemplo, `description.announced`: falta oírlo con Orca).
 - **«Sin datos» y «Cumple o no aplica»:** en la cabecera, solo el conteo.
 - **Previsión para `phase4b-verify`:**
-  - 19 discrepancias: button 2, dialog 10, input-field 3, tabs 4.
-  - 2 huecos (button) y 1 candidata (button), es decir, 22 tarjetas más 4 cabeceras.
+  - 19 causas en 20 filas: button 2, dialog 10 causas en 11 filas (1a y 1b), input-field 3, tabs 4.
+  - 2 huecos (button) y 1 candidata (button), es decir, 23 tarjetas más 4 cabeceras.
   - 1 J pendiente (input-field).
 
 ### e. Hecho cuando y cómo se comprueba
 
-**Hecho cuando** (se enseña en 5 minutos): en la copia de SDS de los borradores, página `A11y intent`, junto al frame Dialog hay una columna `a11y-diff/dialog` con la cabecera y 10 tarjetas (2 Alta · 4 Media · 4 Baja), y los otros tres componentes están marcados igual. Para la demo: abrir el plugin, cargar el JSON, leer el anuncio, escribir Dialog, enseñar la tarjeta #2 junto a su fila de `report/dialog.md` y borrar todo. La página queda como antes.
+**Hecho cuando** (se enseña en 5 minutos): en la copia de SDS de los borradores, página `A11y intent`, junto al frame Dialog hay una columna `a11y-diff/dialog` con la cabecera y 11 tarjetas (10 causas: 2 Alta · 4 Media · 4 Baja), y los otros tres componentes están marcados igual. Para la demo: abrir el plugin, cargar el JSON, leer el anuncio, escribir Dialog, enseñar la tarjeta #2 junto a su fila de `report/dialog.md` y borrar todo. La página queda como antes.
 
 **Cómo se comprueba:**
 
-1. **D, sin Figma:** `marks/phase4b-verify.json` tiene 19 + 2 + 1 filas y 1 J pendiente, y cada conteo coincide con el «Resumen» de su informe. Una ejecución con un informe alterado (una fila menos) falla y no escribe.
-2. **D, en el plugin:** después de escribir, el plugin cuenta los nodos con el prefijo (Dialog: 1 contenedor, 1 cabecera y 10 tarjetas) y compara las huellas antes y después. Después de borrar: 0 nodos y la misma huella que antes de la primera escritura.
+1. **D, sin Figma:** `marks/phase4b-verify.json` tiene 20 + 2 + 1 filas (19 causas) y 1 J pendiente, y cada conteo coincide con el «Resumen» de su informe. Una ejecución con un informe alterado (una fila menos) falla y no escribe.
+2. **D, en el plugin:** después de escribir, el plugin cuenta los nodos con el prefijo (Dialog: 1 contenedor, 1 cabecera y 11 tarjetas) y compara las huellas antes y después. Después de borrar: 0 nodos y la misma huella que antes de la primera escritura.
 3. **D, exportador intacto:** volver a exportar Dialog con el plugin de la fase 3 da un JSON igual a `intent/dialog.json` salvo `exportedAt`.
 4. **D, código:** un grep en `figma-marks/code.js` solo encuentra las llamadas que modifican el documento de la tabla de arriba.
 5. **Visual (lo miras tú):** captura de la página con las columnas junto a sus frames y los componentes sin cambios.

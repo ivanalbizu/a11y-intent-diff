@@ -4,3 +4,4 @@ sds/
 .env
 *.log
 .DS_Store
+marks/

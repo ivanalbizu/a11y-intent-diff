@@ -11,6 +11,7 @@
     "intent": "node core/cli.ts intent",
     "reality": "node core/cli.ts reality",
     "compare": "node core/cli.ts compare",
+    "marks": "node core/cli.ts marks",
     "typecheck": "tsc --noEmit",
     "mcp": "node mcp/server.ts"
   },

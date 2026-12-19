@@ -2,14 +2,16 @@
 //   node core/cli.ts intent  <component> [story]
 //   node core/cli.ts reality <story> [--write] [--steps '<yaml list of steps>']
 //   node core/cli.ts compare <component> [story] [--json] [--write]
+//   node core/cli.ts marks --ref <branch>
 
 import { parse } from 'yaml';
 import { compareComponent, getIntent, getReality } from './api.ts';
+import { buildMarks } from './marks.ts';
 
 const argv = process.argv.slice(2);
 const flag = (f: string) => argv.includes(f);
 const option = (f: string) => (argv.includes(f) ? argv[argv.indexOf(f) + 1] : undefined);
-const positional = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--steps');
+const positional = argv.filter((a, i) => !a.startsWith('--') && !['--steps', '--ref'].includes(argv[i - 1]));
 const [cmd, ...args] = positional;
 
 async function main(): Promise<string> {
@@ -25,8 +27,13 @@ async function main(): Promise<string> {
     case 'compare':
       if (!args[0]) throw new Error('Uso: npm run compare -- <componente> [story] [--json] [--write]');
       return compareComponent(args[0], args[1], { json: flag('--json'), write: flag('--write') });
+    case 'marks': {
+      const ref = option('--ref');
+      if (!ref) throw new Error('Uso: npm run marks -- --ref <rama>');
+      return buildMarks(ref);
+    }
     default:
-      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story]');
+      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story] · marks --ref <rama>');
   }
 }
 
