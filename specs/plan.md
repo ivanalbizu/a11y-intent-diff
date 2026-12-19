@@ -682,6 +682,72 @@ Las 2 a 7 se aceptaron el 2026-12-18 y se aplicaron en la tarea 6, en el núcleo
    - **Coste:** una llamada más por duda (en la 4b, una).
    - **Cómo se comprueba:** tabs #1 en `seeded-bugs-2` cita la secuencia en la evidencia, como en la 4b.
 
+## Fase 5: marcar discrepancias en el canvas (aceptada el 2026-12-19)
+
+Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al frame de su componente, en la copia de SDS de los borradores. **No añade juicio:** copia lo que dice el informe. Cada tarjeta conserva el tipo (D o J) de sus claves.
+
+### a. De dónde salen los datos y cómo llegan al plugin
+
+- **Fuente:** `report/<componente>.md` de la rama `phase4b-verify` (commit `32772fd`), los cuatro componentes (pregunta abierta 2). Se leen con `git show <rama>:report/<c>.md`, sin fusionar la rama ni cambiar de rama. El frame y el archivo de Figma salen de `intent/<c>.json` de la misma rama: `figma.frame.id` (Dialog: `3014:276`) y `figma.file`. `intent/` es igual en `main` y en `phase4b-verify`.
+- **Paso determinista (D), en el núcleo:** `npm run marks -- --ref phase4b-verify` (`core/cli.ts marks`) analiza las tablas del informe y escribe `marks/<rama>.json` (formato `a11y-diff-marks/1`): por componente, archivo, frame, cabecera (rama, commit, fecha, sds y los conteos de «Resumen») y filas (`#`, clase, nivel, story, elemento, esperado, real, severidad, evidencia corta y claves con su tipo). Comprueba que el número de filas de cada sección cuadra con «Resumen» y que los `#` no se repiten. Si algo falla, no escribe nada.
+- **Evidencia corta:** la columna Evidencia recortada a 140 caracteres como mucho, sin partir palabras, con «…» y sin las comillas invertidas de Markdown. Cada tarjeta añade «Fuente: report/<c>.md #<n> @ <rama>», que lleva a la evidencia completa (principio 5). El resto de campos va tal cual.
+- **Llegada al plugin, sin la API de Figma:** el plugin no tiene red (`allowedDomains: ["none"]`, como el de la fase 3). Se elige `marks/<rama>.json` con un selector de archivo en su ventana (con pegar en un cuadro de texto como alternativa). Ni API REST ni MCP oficial de Figma.
+
+### b. Qué se escribe
+
+- **Plugin nuevo** `figma-marks/` (`a11y-diff-marks`), aparte del exportador (pregunta abierta 1). Tiene tres acciones: cargar, escribir las marcas de un componente y borrar las marcas.
+- **Dónde:** en la página `A11y intent`, que creaste tú en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho. Se coloca 80 px a la derecha del borde más a la derecha del frame y de sus dos capas hermanas (Include y `| A11y intent`), alineado arriba.
+- **Dentro del contenedor:**
+  - `a11y-diff/<componente>/cabecera`: componente, informe, rama y commit, fecha, rama de `sds/`, la línea de «Resumen» y la leyenda D/J.
+  - Una tarjeta por discrepancia, `a11y-diff/<componente>/#<n>` (por ejemplo `a11y-diff/dialog/#1a`), en el orden del informe. Lleva `#` · severidad · nivel en la primera línea y debajo story, elemento, esperado, real, evidencia corta, claves (tipo) y fuente.
+- **Severidad:** el texto siempre la dice. El color de fondo solo la refuerza: Alta rojo claro, Media naranja claro, Baja amarillo claro. Texto oscuro con contraste AA.
+- **Elementos dentro del frame:** sin flechas ni marcas sobre el elemento. No existe un enlace entre el elemento del árbol y su nodo de Figma (solo las paradas de foco de Include apuntan a algo). Ponerlas sería inventar: la tarjeta nombra el elemento como el informe.
+
+### c. Límites del principio 8 y cómo se deshace
+
+| Límite | Cómo se cumple |
+| --- | --- |
+| Solo en la copia de SDS de los borradores | El plugin compara `figma.fileKey` con el `figma.file` del JSON. Si no coinciden, no escribe nada (la API privada ya está activada en el exportador). |
+| Página propia o prefijo `a11y-diff/` | Se cumplen los dos: página `A11y intent` y todas las capas con el prefijo. Si la página activa no es la del frame, se niega. |
+| Sin tocar los componentes | El código solo llama a `createFrame` y `createText` para nodos nuevos, a `appendChild` de esos nodos a la página y a `remove()` sobre nodos con el prefijo. Antes y después de escribir y de borrar, guarda una huella (id, nombre, tipo, x, y, ancho y alto) del frame, de su subárbol y de sus dos capas hermanas. Si no es idéntica, avisa. |
+| Anunciar cada escritura | Primero el plugin enseña el anuncio: archivo, página, frame (nombre e id), número de capas nuevas y de capas `a11y-diff/<componente>` que reemplaza. Solo escribe al pulsar «Escribir <Componente>», un componente cada vez. Antes de cada pulsación, Claude repite el anuncio en el chat. |
+
+- **Deshacer:** «Borrar marcas» busca en la página activa los nodos cuyo nombre empieza por `a11y-diff/` y anuncia cuántos son. Al confirmar, los quita: al quitar un contenedor se van sus tarjetas. Después comprueba que quedan 0 y que la huella no ha cambiado. Volver a escribir un componente primero quita su contenedor, así que repetir da el mismo resultado. Este botón existe antes de la primera escritura.
+- **Interferencia con el exportador:** el exportador lee hijos del frame y hermanas con nombre exacto. `a11y-diff/…` no coincide con ninguno. Se comprueba volviendo a exportar.
+
+### d. Huecos, candidatas y J pendientes
+
+- **Huecos (H):** una tarjeta por hueco, `a11y-diff/<c>/H<n>`, gris, con «Hueco · sin severidad». Para diseño es un aviso: la intención pide algo que el componente no ofrece.
+- **Candidatas:** una tarjeta por candidata, `a11y-diff/<c>/C<n>`, con borde discontinuo y la etiqueta «Candidata (J) · sin intención». La severidad va condicionada, como en el informe, y debajo la pregunta abierta. Es justo lo que diseño tiene que decidir.
+- **J pendientes:** no llevan tarjeta, porque no son hallazgos y no tienen veredicto. Van en la cabecera, una línea cada uno: clave, elemento y lo que falta para cerrarlo (por ejemplo, `description.announced`: falta oírlo con Orca).
+- **«Sin datos» y «Cumple o no aplica»:** en la cabecera, solo el conteo.
+- **Previsión para `phase4b-verify`:**
+  - 19 discrepancias: button 2, dialog 10, input-field 3, tabs 4.
+  - 2 huecos (button) y 1 candidata (button), es decir, 22 tarjetas más 4 cabeceras.
+  - 1 J pendiente (input-field).
+
+### e. Hecho cuando y cómo se comprueba
+
+**Hecho cuando** (se enseña en 5 minutos): en la copia de SDS de los borradores, página `A11y intent`, junto al frame Dialog hay una columna `a11y-diff/dialog` con la cabecera y 10 tarjetas (2 Alta · 4 Media · 4 Baja), y los otros tres componentes están marcados igual. Para la demo: abrir el plugin, cargar el JSON, leer el anuncio, escribir Dialog, enseñar la tarjeta #2 junto a su fila de `report/dialog.md` y borrar todo. La página queda como antes.
+
+**Cómo se comprueba:**
+
+1. **D, sin Figma:** `marks/phase4b-verify.json` tiene 19 + 2 + 1 filas y 1 J pendiente, y cada conteo coincide con el «Resumen» de su informe. Una ejecución con un informe alterado (una fila menos) falla y no escribe.
+2. **D, en el plugin:** después de escribir, el plugin cuenta los nodos con el prefijo (Dialog: 1 contenedor, 1 cabecera y 10 tarjetas) y compara las huellas antes y después. Después de borrar: 0 nodos y la misma huella que antes de la primera escritura.
+3. **D, exportador intacto:** volver a exportar Dialog con el plugin de la fase 3 da un JSON igual a `intent/dialog.json` salvo `exportedAt`.
+4. **D, código:** un grep en `figma-marks/code.js` solo encuentra las llamadas que modifican el documento de la tabla de arriba.
+5. **Visual (lo miras tú):** captura de la página con las columnas junto a sus frames y los componentes sin cambios.
+
+### f. Preguntas abiertas
+
+**Decididas el 2026-12-19: las cinco con la opción recomendada.**
+
+1. **¿Mismo plugin con otro comando o uno nuevo?** Recomendada: **uno nuevo** (`figma-marks/`). El exportador se usa fuera de la fase 5 y debe seguir siendo de solo lectura y fácil de comprobar. Coste: una importación más en Figma.
+2. **¿Qué rama de informes se marca?** Recomendada: **`phase4b-verify`** (`32772fd`). Son los informes más recientes, ya con las propuestas 2 a 7, y los únicos con todas las clases (D y J, H, C y J pendiente). Alternativa: `main` (fase 4, `seeded-bugs`). Son más antiguos y no tienen huecos ni candidatas.
+3. **¿Cómo llega el JSON al plugin?** Recomendada: **selector de archivo** en la ventana del plugin, con pegar como alternativa. Descartada: servidor en localhost, porque obliga a abrir la red en el manifest.
+4. **¿Huecos y candidatas con tarjeta propia?** Recomendada: **sí**, con etiqueta y estilo distintos, y los J pendientes solo en la cabecera. Alternativa: solo discrepancias, con todo lo demás en la cabecera.
+5. **¿Se versiona `marks/`?** Recomendada: **no**. Va a `.gitignore` porque sale de la rama con un comando. Se versionan el script y el plugin.
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.
