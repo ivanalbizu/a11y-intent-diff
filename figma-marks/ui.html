@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>a11y-diff-marks</title>
 <style>
   body { font: 12px/1.4 system-ui, sans-serif; margin: 12px; color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff); }
   h1 { font-size: 13px; margin: 0 0 4px; }
@@ -7,16 +12,19 @@
   button[disabled] { cursor: default; opacity: .5; }
   .note { color: var(--figma-color-text-secondary, #555); }
   .error, .problem { color: #c62828; }
-  .ready { color: #1b5e20; }
+  .ready, .done { color: #1b5e20; }
   ul { padding-left: 18px; margin: 4px 0; }
   textarea { width: 100%; height: 120px; font: 11px/1.3 ui-monospace, monospace; box-sizing: border-box; }
   .announce { border-left: 3px solid currentColor; padding: 4px 8px; margin: 6px 0; }
+  .result { border: 1px solid currentColor; padding: 6px 8px; margin: 8px 0; }
+  .result:focus { outline: 2px solid #0d6efd; outline-offset: 2px; }
   code { font: 11px ui-monospace, monospace; }
 </style>
-
+</head>
+<body>
 <main>
 <h1>a11y-diff-marks</h1>
-<p class="note">Solo lectura (subtarea 3): comprueba y anuncia lo que escribiría. Todavía no escribe nada.</p>
+<p class="note">Solo escribe capas <code>a11y-diff/</code>, y solo al pulsar «Escribir…» o «Borrar…» después de leer el anuncio.</p>
 <p id="page">Página activa: —</p>
 
 <p>
@@ -30,13 +38,19 @@
   <button id="usePaste">Comprobar lo pegado</button>
 </details>
 <button id="again" disabled>Volver a comprobar</button>
+<button id="count">Borrar marcas…</button>
 
 <p id="status" role="status"></p>
+<div id="result"></div>
 <div id="out"></div>
 </main>
 
 <script>
   var current = null;
+  var lastAnnounce = null;
+  var busy = false;
+  // After a write or a delete the plugin checks again; the outcome stays in the status instead of «N de 4 listos».
+  var keepStatus = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, text, cls) {
@@ -46,16 +60,45 @@
     return e;
   }
 
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
   function setStatus(text, cls) {
     $('status').textContent = text;
     $('status').className = cls || '';
+  }
+
+  function post(msg) {
+    parent.postMessage({ pluginMessage: msg }, '*');
+  }
+
+  function setBusy(on) {
+    if (on === busy) return;
+    busy = on;
+    Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) {
+      if (on) { b.dataset.was = b.disabled ? '1' : ''; b.disabled = true; }
+      else { b.disabled = b.dataset.was === '1'; }
+    });
+  }
+
+  /** A result box that keeps the outcome of the last write or delete in view, and takes the focus. */
+  function showResult(title, lines, ok) {
+    var box = $('result');
+    box.innerHTML = '';
+    var div = el('div', undefined, 'result ' + (ok ? 'done' : 'error'));
+    div.tabIndex = -1;
+    div.appendChild(el('strong', title));
+    var ul = el('ul');
+    lines.forEach(function (l) { ul.appendChild(el('li', l)); });
+    div.appendChild(ul);
+    box.appendChild(div);
+    div.focus();
   }
 
   function send(marks) {
     current = marks;
     $('again').disabled = false;
     setStatus('Comprobando…');
-    parent.postMessage({ pluginMessage: { type: 'check', marks: marks } }, '*');
+    post({ type: 'check', marks: marks });
   }
 
   function parseAndSend(text, origin) {
@@ -77,37 +120,51 @@
   };
   $('usePaste').onclick = function () { parseAndSend($('paste').value, 'Lo pegado'); };
   $('again').onclick = function () { if (current) send(current); };
+  $('count').onclick = function () { setStatus('Contando las marcas…'); post({ type: 'count' }); };
+
+  function printText(p) { return 'huella de la página sin marcas: ' + p.hash + ' (' + p.nodes + ' nodos)'; }
 
   /** The sentence Claude repeats in the chat before each write (plan.md, principle 8). */
   function sentence(a) {
     var p = a.position;
-    return 'Escribiría ' + a.layers.length + ' capas nuevas (' + a.layers[0] + ') en ' + a.parent +
-      ' «' + a.page + '», a la derecha del frame «' + a.frame.name + '» (' + a.frame.id + '), en x=' + p.x + ', y=' + p.y +
-      (a.replaces ? ', y antes quitaría ' + a.replaces + ' capas ' + a.layers[0] + ' que ya existen.' : '. No hay capas ' + a.layers[0] + ' que quitar.');
+    return 'Escribiría ' + plural(a.layers.length, 'capa nueva', 'capas nuevas') + ' (' + a.nodes + ' nodos con sus textos, todos ' + a.layers[0] + '…) en ' + a.parent +
+      ' «' + a.page + '», en la franja de marcas a la altura del frame «' + a.frame.name + '» (' + a.frame.id + '), en x=' + p.x + ', y=' + p.y +
+      (a.replaces ? ', y antes quitaría ' + plural(a.replaces, 'nodo', 'nodos') + ' ' + a.layers[0] + ' que ya existen.' : '. No hay nodos ' + a.layers[0] + ' que quitar.');
   }
 
   function render(r) {
+    lastAnnounce = r;
     var out = $('out');
     out.innerHTML = '';
     out.appendChild(el('p', 'Informes: ' + r.ref + ' @ ' + r.commit + ' · generado ' + r.generatedAt));
-    out.appendChild(el('p', 'Archivo abierto: ' + r.file + ' · página «' + r.page + '»'));
+    out.appendChild(el('p', 'Archivo abierto: ' + r.file + ' · página «' + r.page + '» · ' + printText(r.print)));
     var ready = 0;
-    r.items.forEach(function (a) {
+    r.items.forEach(function (a, index) {
       var ok = !a.problems.length;
       if (ok) ready += 1;
       out.appendChild(el('h2', a.component + ': ' + (ok ? 'listo para anunciar' : 'no se puede (' + a.problems.length + ')'), ok ? 'ready' : 'problem'));
       var ul = el('ul');
       a.problems.forEach(function (p) { ul.appendChild(el('li', p, 'problem')); });
       ul.appendChild(el('li', 'Frame «' + a.frame.name + '» (' + a.frame.id + ') · informe ' + a.report));
-      ul.appendChild(el('li', 'Capas nuevas: ' + a.layers.length + ' = contenedor + cabecera + ' + (a.layers.length - 2) + ' tarjetas (' +
-        a.kinds.discrepancy + ' discrepancias · ' + a.kinds.gap + ' huecos · ' + a.kinds.candidate + ' candidatas). J pendientes en la cabecera: ' + a.pending));
+      ul.appendChild(el('li', 'Capas nuevas: ' + a.layers.length + ' = contenedor + cabecera + ' + plural(a.layers.length - 2, 'tarjeta', 'tarjetas') + ' (' +
+        plural(a.kinds.discrepancy, 'discrepancia', 'discrepancias') + ' · ' + plural(a.kinds.gap, 'hueco', 'huecos') + ' · ' + plural(a.kinds.candidate, 'candidata', 'candidatas') +
+        '), más un texto en cada una salvo el contenedor: ' + a.nodes + ' nodos. J pendientes en la cabecera: ' + a.pending));
       if (a.position) {
         ul.appendChild(el('li', 'Dónde: ' + a.parent + ' «' + a.page + '», x=' + a.position.x + ', y=' + a.position.y +
-          ' (80 px a la derecha de: ' + ['frame'].concat(a.position.siblings).join(', ') + ')'));
-        ul.appendChild(el('li', 'Capas ' + a.layers[0] + ' que ya existen y se quitarían antes: ' + a.replaces));
+          ' (franja de marcas: puesto ' + a.position.slot + ' de ' + a.position.slots + ', borde ' + a.position.edge + ' + 80; altura del frame)'));
+        ul.appendChild(el('li', 'Nodos ' + a.layers[0] + ' que ya existen y se quitarían antes: ' + a.replaces));
       }
       out.appendChild(ul);
-      if (ok) out.appendChild(el('p', sentence(a), 'announce'));
+      if (ok) {
+        out.appendChild(el('p', sentence(a), 'announce'));
+        var b = el('button', 'Escribir ' + a.component);
+        b.onclick = function () {
+          setBusy(true);
+          setStatus('Escribiendo ' + a.component + '…');
+          post({ type: 'write', marks: current, index: index, expect: { x: a.position.x, y: a.position.y, layers: a.layers.length, nodes: a.nodes, replaces: a.replaces } });
+        };
+        out.appendChild(b);
+      }
       var d = el('details');
       d.appendChild(el('summary', 'Nombres de las ' + a.layers.length + ' capas'));
       var names = el('ul');
@@ -115,17 +172,75 @@
       d.appendChild(names);
       out.appendChild(d);
     });
-    setStatus(ready + ' de ' + r.items.length + ' componentes listos para anunciar. No se ha escrito nada.', ready === r.items.length ? '' : 'error');
+    if (keepStatus) keepStatus = false;
+    else setStatus(ready + ' de ' + r.items.length + ' componentes listos para anunciar.', ready === r.items.length ? '' : 'error');
+  }
+
+  function renderCount(c) {
+    var lines = [
+      'Página «' + c.page + '»: ' + plural(c.total, 'nodo', 'nodos') + ' ' + 'a11y-diff/.',
+      'Contenedores que quitaría: ' + (c.containers.length ? c.containers.join(', ') : 'ninguno') + '. Sus tarjetas y textos se van con ellos.',
+      'Antes de borrar, ' + printText(c.print) + '.'
+    ];
+    if (c.nested.length) lines.push('No toco ' + plural(c.nested.length, 'nodo', 'nodos') + ' con el prefijo dentro de capas que no son mías: ' + c.nested.join(', ') + '.');
+    showResult('Borrar marcas: anuncio', lines, true);
+    if (c.total) {
+      var b = el('button', 'Borrar ' + plural(c.total, 'nodo', 'nodos'));
+      b.onclick = function () {
+        setBusy(true);
+        setStatus('Borrando…');
+        post({ type: 'clear', expect: c.total });
+      };
+      $('result').firstChild.appendChild(b);
+      setStatus('Anuncio: quitaría ' + plural(c.total, 'nodo', 'nodos') + '. No se ha borrado nada todavía.');
+    } else {
+      setStatus('No hay marcas a11y-diff/ en esta página. No hay nada que borrar.');
+    }
+  }
+
+  function printLines(p) {
+    var lines = [p.same ? 'Huella igual antes y después: ' + p.after + ' (' + p.nodes + ' nodos).' : 'LA HUELLA HA CAMBIADO: ' + p.before + ' → ' + p.after + '.'];
+    p.diffs.forEach(function (d) { lines.push(d); });
+    return lines;
+  }
+
+  function renderWritten(w) {
+    var ok = w.written === w.expected && w.print.same;
+    showResult((ok ? 'Escrito ' : 'Escrito con problemas: ') + w.component, [
+      'Nodos ' + 'a11y-diff/' + w.slug + ': ' + w.written + ' de ' + w.expected + ' esperados (' + w.layers + ' capas y sus textos).',
+      'Quitados antes: ' + w.removed + '.',
+      'Columna en x=' + w.position.x + ', y=' + w.position.y + '.'
+    ].concat(printLines(w.print)), ok);
+    setStatus(ok ? 'Escrito ' + w.component + ': ' + w.written + ' de ' + w.expected + ' nodos, huella igual.' : 'Escrito ' + w.component + ', pero algo no cuadra: mira el resultado.', ok ? '' : 'error');
+    if (current) { keepStatus = true; post({ type: 'check', marks: current }); }
+  }
+
+  function renderCleared(c) {
+    var ok = c.remaining === 0 && c.print.same;
+    var lines = ['Quitados: ' + c.removed + '. Quedan: ' + c.remaining + '.'].concat(printLines(c.print));
+    if (c.nested.length) lines.push('Quedan con el prefijo dentro de otras capas: ' + c.nested.join(', ') + '.');
+    showResult(ok ? 'Marcas borradas' : 'Borrado con problemas', lines, ok);
+    setStatus(ok ? 'Marcas borradas: quedan 0.' : 'Borrado, pero algo no cuadra: mira el resultado.', ok ? '' : 'error');
+    if (current) { keepStatus = true; post({ type: 'check', marks: current }); }
   }
 
   window.onmessage = function (event) {
     var msg = event.data && event.data.pluginMessage;
     if (!msg) return;
-    if (msg.type === 'page') $('page').textContent = 'Página activa: «' + msg.page + '»';
-    if (msg.type === 'error') {
-      setStatus(msg.message, 'error');
-      $('out').innerHTML = '';
+    if (msg.type === 'page') {
+      $('page').textContent = 'Página activa: «' + msg.page + '»';
+      if (current && !busy) send(current);
     }
-    if (msg.type === 'announce') render(msg.result);
+    if (msg.type === 'error') {
+      setBusy(false);
+      setStatus(msg.message, 'error');
+      showResult('No hecho', [msg.message], false);
+    }
+    if (msg.type === 'announce') { setBusy(false); render(msg.result); }
+    if (msg.type === 'counted') { setBusy(false); renderCount(msg.result); }
+    if (msg.type === 'written') { setBusy(false); renderWritten(msg.result); }
+    if (msg.type === 'cleared') { setBusy(false); renderCleared(msg.result); }
   };
 </script>
+</body>
+</html>

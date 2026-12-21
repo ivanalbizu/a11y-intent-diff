@@ -88,4 +88,54 @@ En Windows, con la app de escritorio: plugin importado desde `D:\figma-marks\man
 
 - **La regla de posición mira solo al propio componente, y en este lienzo no basta.** Las columnas de Input field (2014–2374) y Tabs (2347–2707) se solapan 27 px a la misma altura, y la de Input field cae encima del grupo de Tabs, cuyo borde derecho está en 2267. Por lo que se ve en la captura de la fase 3, la de Button (1519–1879) probablemente tapa el frame de Dialog. No rompe el principio 8 (no toca nada sin prefijo), pero la comprobación visual (punto 5) fallaría. Hace falta decidir la regla antes de escribir (subtarea 5).
 - **Errata del anuncio:** «1 candidatas» (Button). El plural tiene que depender del número; se corrige en la subtarea 5.
-- **Decidido el 2026-12-21:** las columnas van en una franja a la derecha de todo el lienzo, con un hueco por componente (plan.md, b, «Franja de marcas»). Coste aceptado: Button queda lejos de su frame; su cabecera dice a qué frame corresponde. Se aplica en la subtarea 5.
+- **Decidido el 2026-12-21:** las columnas van en una franja a la derecha de todo el lienzo, con un puesto por componente (plan.md, b, «Franja de marcas»). Coste aceptado: Button queda lejos de su frame; su cabecera dice a qué frame corresponde. Se aplica en la subtarea 5.
+
+## Subtarea 5: borrar y escribir (2026-12-21)
+
+`figma-marks/` ya escribe y borra. Lo hace siempre con un botón y después de un anuncio. En Figma todavía no se ha escrito nada: eso es la subtarea 6.
+
+### Qué hace
+
+- **«Escribir <Componente>»** vuelve a comprobar todo y compara con lo anunciado (x, y, capas, nodos y lo que quitaría). Si algo ha cambiado, no escribe.
+  - Carga Inter Regular y Bold antes de tocar nada.
+  - Quita la columna anterior del componente.
+  - Crea el contenedor, la cabecera y las tarjetas, cada una con su texto. Todo lleva el prefijo (`a11y-diff/dialog/#1a/texto`).
+  - Al final cuenta los nodos y compara la huella.
+- **«Borrar marcas…»** primero anuncia cuántos nodos hay y qué contenedores quitaría. Solo borra al pulsar «Borrar N nodos», y solo si siguen siendo N. Después vuelve a contar.
+- **Huella:** toda la página salvo las marcas, resumida en un hash. Es un solo valor que debe ser el mismo antes de escribir, después de escribir y después de borrar (punto 2 de «Cómo se comprueba»).
+- **Franja:** el anuncio dice el puesto («puesto 1 de 4, borde 2747 + 80»). También comprueba que la columna no se cruza con nada sin prefijo. No se llama «hueco» porque en los informes un hueco es una fila H.
+- **Tarjetas:**
+  - La primera línea va en negrita: `#1a · Media · M1: … · componente`. Huecos: `H1 · Hueco · sin severidad`. Candidatas: `C1 · Candidata (J) · sin intención`, con «Severidad si se confirma» y la pregunta abierta.
+  - Colores: Alta `#FDE0DE`, Media `#FFE6C7`, Baja `#FFF4BF`, hueco `#EBEBEB`, y candidata blanca con borde discontinuo. El texto es `#1A1A1A`, con un contraste de 14:1 o más en todos los fondos.
+  - La cabecera lleva el informe, la rama y el commit, `sds/`, «Resumen», «Sin datos», «Cumple» y «No aplica», los J pendientes completos y la leyenda D/J.
+
+### Cómo se comprobó sin Figma
+
+- **Figma simulado, 47 casos y todos bien.** Cualquier asignación, `remove()`, `resize` o traslado sobre un nodo que ya existía cuenta como violación. También reproduce reglas de Figma que dependen del orden: una fuente sin cargar o «FILL» fuera de auto layout dan error.
+  - **Anuncio:** Dialog 2827,0 · Tabs 3267,927 · Input field 3707,927 · Button 4147,0.
+  - **Escribir:**
+    - Dialog da 25 de 25 nodos (13 frames y 12 textos), en el orden del informe.
+    - Reescribirlo quita 25 y vuelve a escribir 25.
+    - Los cuatro componentes suman 58 nodos (25 + 13 + 9 + 11), cada uno en su puesto.
+  - **Borrar:** quita los 58 y quedan 0. La huella final es igual a la de antes de la primera escritura. Ninguna violación en todo el ciclo.
+  - **No escribe nada si:**
+    - el archivo es otro o no se lee su clave;
+    - el frame está en otra página;
+    - el anuncio está viejo (otra x u otro número de capas que quitar) o no hay anuncio;
+    - falta la fuente;
+    - se pide borrar un número distinto del anunciado.
+  - **Fallo a mitad** (al crear un texto, o al meterlo en su tarjeta): no queda nada. Este segundo caso falló antes del arreglo, porque `a11y-diff/dialog/#1b/texto` se quedaba suelto en la página.
+  - **Sección:** la columna va dentro de la sección.
+  - **Frame renombrado:** solo falla ese componente, y los puestos de los demás no se mueven.
+  - **Marca dentro de un componente:** se cuenta y se avisa, pero no se toca.
+- **La ventana en Chromium, conectada al plugin simulado: 15 casos y todos bien.** Se cargó el JSON, se escribió Dialog, se contó, se borró y se volvió a contar sin marcas. axe no encontró violaciones ni con el anuncio ni con el anuncio de borrar. El foco va al resultado.
+- **grep:** `createFrame`, `createText`, `appendChild`, `resize`, `setRangeFontName` y `remove()` solo aparecen en el bloque `WRITES` (líneas 325–381). Las asignaciones son solo a `f.` y `t.`, los nodos recién creados. `remove()` solo está en `removeMark`, que se niega sin el prefijo.
+
+### Lo aprendido
+
+- **Un nodo nuevo nace en la página activa.** `createFrame` y `createText` lo meten en `figma.currentPage` hasta que `appendChild` lo mueve. Si algo falla entre esos dos pasos, quitar la columna no basta: hay que buscar también nodos sueltos con el prefijo en la página.
+- **Escribir lo anunciado, no lo que toque en ese momento.** La ventana manda junto a la orden lo que anunció. El plugin lo recalcula y, si no coincide, no escribe. Así lo que Claude repite en el chat es lo que se escribe.
+- **El estado tiene que decir el resultado.** Después de escribir o borrar, la nueva comprobación pisaba el estado con «4 de 4 listos». El resultado queda ahora en el estado y en un recuadro que recibe el foco.
+- **Una respuesta no debe llamarse como la petición.** En Figma, la ventana y el plugin usan dos canales distintos. En la prueba de punta a punta comparten `window`, y `count` en los dos sentidos creaba un bucle. La respuesta pasa a llamarse `counted`.
+- **`ui.html` es ahora un documento completo** (`<html lang="es">` y `<title>`), para que un lector de pantalla lo pronuncie en español. axe lo marcaba (html-has-lang, document-title).
+- **Lo que el simulado no puede decir:** la altura real del auto layout, si Inter está disponible en la app de Windows y cómo se ven las tarjetas en el lienzo. Eso lo dirá la subtarea 6.
