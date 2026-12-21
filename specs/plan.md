@@ -684,7 +684,7 @@ Las 2 a 7 se aceptaron el 2026-12-18 y se aplicaron en la tarea 6, en el núcleo
 
 ## Fase 5: marcar discrepancias en el canvas (aceptada el 2026-12-19)
 
-Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al frame de su componente, en la copia de SDS de los borradores. **No añade juicio:** copia lo que dice el informe. Cada tarjeta conserva el tipo (D o J) de sus claves.
+Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, a la altura del frame de su componente, en la copia de SDS de los borradores. **No añade juicio:** copia lo que dice el informe. Cada tarjeta conserva el tipo (D o J) de sus claves.
 
 ### a. De dónde salen los datos y cómo llegan al plugin
 
@@ -697,7 +697,13 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 ### b. Qué se escribe
 
 - **Plugin nuevo** `figma-marks/` (`a11y-diff-marks`), aparte del exportador (pregunta abierta 1). Tiene tres acciones: cargar, escribir las marcas de un componente y borrar las marcas.
-- **Dónde:** en la página `A11y intent`, que creaste tú en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho. Se coloca 80 px a la derecha del borde más a la derecha del frame y de sus dos capas hermanas (Include y `| A11y intent`), alineado arriba.
+- **Dónde:** en la página `A11y intent`, que creaste tú en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho.
+- **Franja de marcas** (decidido el 2026-12-21, tras la subtarea 4): las columnas van en una franja a la derecha de todo el lienzo, no junto a cada frame. La regla anterior (80 px a la derecha del propio frame y sus hermanas) hacía que las columnas taparan a los vecinos: la de Input field pisaba el grupo de Tabs y la columna de Tabs.
+  - **Borde de la franja:** el borde más a la derecha de los hijos del padre del frame (la página o la sección) cuyo nombre no empieza por `a11y-diff/`, más 80 px. Las marcas ya escritas no cuentan, así que escribir los componentes de uno en uno no mueve nada.
+  - **Un hueco por componente**, de 360 + 80 px. Los huecos se reparten entre los componentes del JSON cuyo frame está en ese padre, ordenados por el borde derecho de su grupo (el frame y sus hermanas Include y `| A11y intent`), de derecha a izquierda; si empatan, por nombre. El primer hueco es para el componente más cercano a la franja.
+  - **Altura:** la `y` del frame, alineada arriba.
+  - **Comprobación en el anuncio:** la banda horizontal de la columna (x, x + 360) no se cruza con ningún nodo sin prefijo del mismo padre. Si se cruza, no se puede escribir ese componente.
+  - **Previsión en la copia de SDS** (borde 2747, el grupo de Dialog): Dialog x=2827, Tabs x=3267, Input field x=3707 y Button x=4147. Dialog y Button en y=0; Input field y Tabs en y=927.
 - **Dentro del contenedor:**
   - `a11y-diff/<componente>/cabecera`: componente, informe, rama y commit, fecha, rama de `sds/`, la línea de «Resumen» y la leyenda D/J.
   - Una tarjeta por fila de «Discrepancias», `a11y-diff/<componente>/#<n>` (por ejemplo `a11y-diff/dialog/#1a`), en el orden del informe. Una causa con varias filas (1a y 1b) tiene varias tarjetas, porque cada fila tiene su story, su real y su severidad (decidido el 2026-12-19). Lleva `#` · severidad · nivel en la primera línea y debajo story, elemento, esperado, real, evidencia corta, claves (tipo) y fuente.
@@ -729,7 +735,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 
 ### e. Hecho cuando y cómo se comprueba
 
-**Hecho cuando** (se enseña en 5 minutos): en la copia de SDS de los borradores, página `A11y intent`, junto al frame Dialog hay una columna `a11y-diff/dialog` con la cabecera y 11 tarjetas (10 causas: 2 Alta · 4 Media · 4 Baja), y los otros tres componentes están marcados igual. Para la demo: abrir el plugin, cargar el JSON, leer el anuncio, escribir Dialog, enseñar la tarjeta #2 junto a su fila de `report/dialog.md` y borrar todo. La página queda como antes.
+**Hecho cuando** (se enseña en 5 minutos): en la copia de SDS de los borradores, página `A11y intent`, en la franja de marcas y a la altura del frame Dialog hay una columna `a11y-diff/dialog` con la cabecera y 11 tarjetas (10 causas: 2 Alta · 4 Media · 4 Baja), y los otros tres componentes están marcados igual. Para la demo: abrir el plugin, cargar el JSON, leer el anuncio, escribir Dialog, enseñar la tarjeta #2 junto a su fila de `report/dialog.md` y borrar todo. La página queda como antes.
 
 **Cómo se comprueba:**
 
@@ -737,7 +743,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, junto al f
 2. **D, en el plugin:** después de escribir, el plugin cuenta los nodos con el prefijo (Dialog: 1 contenedor, 1 cabecera y 11 tarjetas) y compara las huellas antes y después. Después de borrar: 0 nodos y la misma huella que antes de la primera escritura.
 3. **D, exportador intacto:** volver a exportar Dialog con el plugin de la fase 3 da un JSON igual a `intent/dialog.json` salvo `exportedAt`.
 4. **D, código:** un grep en `figma-marks/code.js` solo encuentra las llamadas que modifican el documento de la tabla de arriba.
-5. **Visual (lo miras tú):** captura de la página con las columnas junto a sus frames y los componentes sin cambios.
+5. **Visual (lo miras tú):** captura de la página con las columnas en la franja, cada una a la altura de su frame, sin tapar nada, y los componentes sin cambios.
 
 ### f. Preguntas abiertas
 

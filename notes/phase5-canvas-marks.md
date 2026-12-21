@@ -72,3 +72,20 @@ Plugin aparte del exportador (`a11y-diff-marks`, id `a11y-diff-marks-dev`). El m
 - **Las hermanas se buscan por nombre**, como en el exportador. Si el frame está renombrado o dentro de una sección y sus hermanas no, la posición solo tiene en cuenta el frame. El anuncio dice qué hermanas usó.
 - **«Capas que quitaría» cuenta solo los nodos con prefijo.** Un texto sin prefijo dentro de una tarjeta se va con ella, pero no entra en la cuenta. Esto coincide con el recuento del plan («cuenta los nodos con el prefijo»). En la subtarea 5 hay que decidir si los textos de las tarjetas llevan prefijo, porque eso cambia el recuento.
 - **La subtarea 4 necesita Windows.** En Linux no hay app de escritorio que importe un plugin desde su manifest (fase 3). Hay que copiar `figma-marks/` y `marks/phase4b-verify.json` a la partición compartida (`/mnt/Datos`), como se hizo con el exportador.
+
+## Subtarea 4: el anuncio en Figma (2026-12-21)
+
+En Windows, con la app de escritorio: plugin importado desde `D:\figma-marks\manifest.json` y `D:\marks\phase4b-verify.json` cargado con el selector. Seis capturas (no versionadas, en la partición compartida).
+
+### Qué se vio
+
+- **«4 de 4 componentes listos para anunciar. No se ha escrito nada.»** La clave del archivo coincide con la de la intención (`FMe5iWslxSfRnhgJNjcCXw`) y la página activa es `A11y intent`.
+- **Dialog:** frame `3014:276`, 13 capas (contenedor + cabecera + 11 tarjetas, de `#1a` a `#10`), x=2827, y=0, hermanas usadas: el frame, `Dialog | Accessibility Layer | Web` y `Dialog | A11y intent`. Nada que quitar.
+- **Los demás:** Button 7 capas en x=1519, y=0; Input field 5 en x=2014, y=927; Tabs 6 en x=2347, y=927. Input field y Tabs no tienen capa Include, solo el texto `| A11y intent`.
+- **Panel de capas:** ninguna capa `a11y-diff/`. Los nombres de capa coinciden con los de la fase 3.
+
+### Lo aprendido
+
+- **La regla de posición mira solo al propio componente, y en este lienzo no basta.** Las columnas de Input field (2014–2374) y Tabs (2347–2707) se solapan 27 px a la misma altura, y la de Input field cae encima del grupo de Tabs, cuyo borde derecho está en 2267. Por lo que se ve en la captura de la fase 3, la de Button (1519–1879) probablemente tapa el frame de Dialog. No rompe el principio 8 (no toca nada sin prefijo), pero la comprobación visual (punto 5) fallaría. Hace falta decidir la regla antes de escribir (subtarea 5).
+- **Errata del anuncio:** «1 candidatas» (Button). El plural tiene que depender del número; se corrige en la subtarea 5.
+- **Decidido el 2026-12-21:** las columnas van en una franja a la derecha de todo el lienzo, con un hueco por componente (plan.md, b, «Franja de marcas»). Coste aceptado: Button queda lejos de su frame; su cabecera dice a qué frame corresponde. Se aplica en la subtarea 5.
