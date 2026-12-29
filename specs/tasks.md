@@ -72,7 +72,14 @@ La medición de la fase 4 es una calibración: los criterios de la skill se escr
 
 ## Fase 5: Opcional
 
-- [ ] Validar el contraste de los tokens a partir de las variables de Figma.
+- [ ] Validar el contraste de los tokens a partir de las variables de Figma. Diseño en `plan.md`, «Fase 5: contraste de los tokens». *Aceptada el 2026-12-29.*
+  - [x] 1. Resolver las preguntas abiertas y aplicar el cambio de `spec.md` (plan.md, e). *Hecho cuando* la historia 5 deja de estar aplazada y el criterio nuevo está escrito. *Hecho el 2026-12-29.*
+  - [x] 2. Leer `tokens.json`: resolver alias y modos y calcular el contraste, con pruebas (`node --test`). *Hecho cuando* se resuelven los 136 tokens en claro y oscuro. *Se comprueba* con `#767676` sobre blanco (4,54), negro sobre blanco (21), un color con transparencia y un alias roto, que da «sin datos». *Hecho el 2026-12-29: `core/tokens.ts`, `npm run tokens` y `npm test` (7 pruebas).*
+  - [x] 3. Comparar Figma con `theme.css`. *Hecho cuando* da 0 diferencias. *Se comprueba* cambiando un color en una copia: tiene que nombrar el token y los dos valores. *Hecho el 2026-12-29: al cambiar una primitiva nombra los 4 tokens semánticos que la usan, por modo.*
+  - [x] 4. Parejas `on-X`, tabla de superficies y `report/tokens/contrast.md`. *Hecho cuando* salen las 5 parejas de plan.md, a. *Se comprueba* que `npm run marks` sigue ignorando la subcarpeta. *Hecho el 2026-12-29: las 5, y `marks` da lo mismo que antes.*
+  - [x] 5. Contrastar con el navegador: axe en las stories de Button Danger y Tag. *Hecho cuando* al menos una pareja da la misma cifra en los dos sitios (previsión: 3,74 en Button Danger). Si no coincide, se explica antes de seguir. *Hecho el 2026-12-29: 3,74 y 2,77 en los dos sitios, con los mismos colores.*
+  - [ ] 6. En Figma, con pasos guiados y capturas: exportar las variables de la copia de SDS con el plugin que trae `sds/scripts/tokens/` y compararlas con `tokens.json`. No escribe en el canvas. *Hecho cuando* se sabe qué ha cambiado, o que no ha cambiado nada, y las notas explican el camino de la variable al CSS.
+  - [ ] 7. Notas en `notes/phase5-token-contrast.md`: qué ve esta comprobación, qué ve axe y qué no ve ninguna.
 - [x] Marcar las discrepancias en el canvas de Figma. Diseño en `plan.md`, «Fase 5: marcar discrepancias en el canvas». *Aceptada el 2026-12-19.*
   - [x] 1. `core/cli.ts marks` (`npm run marks -- --ref <rama>`): lee `report/*.md` e `intent/*.json` de la rama con `git show` y escribe `marks/<rama>.json`. Comprueba los conteos contra «Resumen»; si no cuadran, no escribe. Añade `marks/` a `.gitignore`. Sin Figma.
   - [x] 2. Ejecutarlo sobre `phase4b-verify` y revisar la salida: 19 causas en 20 filas, 2 huecos, 1 candidata y 1 J pendiente, con la evidencia recortada y la fuente. Probar un informe alterado (falla sin escribir). Sin Figma.
@@ -83,4 +90,4 @@ La medición de la fase 4 es una calibración: los criterios de la skill se escr
   - [x] 7. Button, Input field y Tabs, uno a uno, cada uno anunciado. Decidido el 2026-12-29, se aplica en esta subtarea, antes de escribir: en `figma-marks/ui.html`, la frase gris pasa de `--figma-color-text-secondary` a `--figma-color-text`, porque en Figma da 4,0:1 y AA pide 4,5:1. Se comprueba midiendo el color en una captura de Windows. *Hecho el 2026-12-29: Button 13, Input field 9 y Tabs 11 nodos, cada uno en su puesto y con la misma huella; la frase da 17,4:1 en la captura.*
   - [x] 8. Comprobar «hecho cuando» y «cómo se comprueba» (puntos 1 a 5): volver a exportar Dialog sin cambios, borrar todo y ver 0 capas con el prefijo. *Hecho el 2026-12-29: los cinco puntos se cumplen. El JSON de Dialog solo cambia en `exportedAt`; borrados 58 nodos, quedan 0, y la huella es la de antes de la primera escritura (`9680c295`). La página queda sin marcas.*
   - [x] 9. Notas en `notes/phase5-canvas-marks.md` y `figma-marks/` y `marks/` en «Estructura» de `CLAUDE.md`. *Hecho el 2026-12-29.*
-- [ ] Pasar la parte determinista a CI.
+- [ ] Pasar la parte determinista a CI. *Aplazada el 2026-12-29:* con `sds/` fijado solo vigilaría el comparador, que ya se comprueba en local, y enseña poco de MCP o de accesibilidad (principio 1). Retomarla si el núcleo cambia a menudo, si colabora alguien más o si se quiere enseñar el repo con CI. Diseño, mediciones y subtareas en `plan.md`, «Fase 5: parte determinista en CI».

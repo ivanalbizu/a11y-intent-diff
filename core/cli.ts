@@ -3,10 +3,12 @@
 //   node core/cli.ts reality <story> [--write] [--steps '<yaml list of steps>']
 //   node core/cli.ts compare <component> [story] [--json] [--write]
 //   node core/cli.ts marks --ref <branch>
+//   node core/cli.ts tokens [--write]
 
 import { parse } from 'yaml';
 import { compareComponent, getIntent, getReality } from './api.ts';
 import { buildMarks } from './marks.ts';
+import { tokenContrast } from './tokens.ts';
 
 const argv = process.argv.slice(2);
 const flag = (f: string) => argv.includes(f);
@@ -32,8 +34,10 @@ async function main(): Promise<string> {
       if (!ref) throw new Error('Uso: npm run marks -- --ref <rama>');
       return buildMarks(ref);
     }
+    case 'tokens':
+      return tokenContrast({ write: flag('--write') });
     default:
-      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story] · marks --ref <rama>');
+      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story] · marks --ref <rama> · tokens [--write]');
   }
 }
 

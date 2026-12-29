@@ -38,11 +38,11 @@ notes/      hallazgos, banco de fallos y referencias
 intent/     intención exportada de Figma (fase 3)
 figma-plugin/  plugin de exportación de la intención (fase 3, solo lectura)
 figma-marks/   plugin que escribe y borra las marcas a11y-diff/ en el canvas (fase 5)
-core/       núcleo TypeScript: intent, reality y compare (fase 4)
+core/       núcleo TypeScript: intent, reality y compare (fase 4); tokens, contraste de color (fase 5)
 mcp/        servidor MCP fino sobre el núcleo (fase 4)
 links/      dónde mirar en el árbol y cómo abrir cada story (local, no es intención)
 reality/    snapshots del árbol de accesibilidad
-report/     informes de discrepancias
+report/     informes de discrepancias; report/tokens/, contraste de los tokens
 marks/      marcas para el canvas, generadas con npm run marks (fuera de git)
 sds/        proyecto de pruebas (fuera de git)
 ```

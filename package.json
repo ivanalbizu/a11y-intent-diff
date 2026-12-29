@@ -12,6 +12,8 @@
     "reality": "node core/cli.ts reality",
     "compare": "node core/cli.ts compare",
     "marks": "node core/cli.ts marks",
+    "tokens": "node core/cli.ts tokens",
+    "test": "node --test \"core/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "mcp": "node mcp/server.ts"
   },

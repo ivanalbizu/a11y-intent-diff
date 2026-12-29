@@ -12,7 +12,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 2. Como UI developer, quiero obtener el árbol de accesibilidad real de una story, para compararlo con la intención.
 3. Como UI developer, quiero pedir a Claude «compara intención y realidad del componente X» y recibir un informe con las discrepancias clasificadas por severidad.
 4. Como UI developer, quiero que los fallos sembrados a propósito se detecten, para medir si el sistema es fiable.
-5. (Más adelante) Como UI developer, quiero validar el contraste de los tokens de color automáticamente.
+5. Como UI developer, quiero validar el contraste de los tokens de color automáticamente.
 6. Como UI developer, quiero saber si el sistema detecta fallos que no se escribieron para él, para fiarme de él fuera del banco de pruebas.
 
 ## Criterios de aceptación
@@ -23,6 +23,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - [x] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
 - [x] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
 - [ ] Con un banco de fallos que la skill no conoce (fase 4b), la medición dice cuántos detecta, por qué pierde cada uno de los que pierde y cuántos falsos positivos da. Las 16 entradas de la lista de verdad siguen saliendo.
+- [x] El contraste de las parejas `on-X` se calcula desde las variables de Figma, en cada modo, y al menos un fallo coincide con lo que mide axe en el navegador.
 
 ## Fuera de alcance (v1)
 

@@ -755,6 +755,233 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, a la altur
 4. **¿Huecos y candidatas con tarjeta propia?** Recomendada: **sí**, con etiqueta y estilo distintos, y los J pendientes solo en la cabecera. Alternativa: solo discrepancias, con todo lo demás en la cabecera.
 5. **¿Se versiona `marks/`?** Recomendada: **no**. Va a `.gitignore` porque sale de la rama con un comando. Se versionan el script y el plugin.
 
+## Fase 5: parte determinista en CI (propuesta y aplazada el 2026-12-29)
+
+**Aplazada:** no se implementa. El motivo y cuándo retomarla están en `tasks.md`. Las cinco preguntas siguen abiertas y las cifras son de ese día.
+
+GitHub Actions repite lo que ya decide el código y avisa si algo cambia. No juzga y no llama a ningún LLM.
+
+**Qué protege.** El código de `sds/` va fijado a un commit, así que en CI solo cambian el núcleo, `intent/`, `links/`, los informes y las dependencias. Es una prueba de regresión del comparador, no una vigilancia de SDS.
+
+**Medido el 2026-12-29 en local, para esta propuesta:**
+
+| Qué | Resultado |
+| --- | --- |
+| `typecheck` | Pasa |
+| `marks` sobre `phase4b-verify` | Pasa |
+| `marks` sobre `main` | **Falla**: los informes de Dialog, Input field y Tabs son de la fase 4 y su sección «Candidatas» no tiene ni tabla ni «Ninguno» |
+| `compare` × 5 con `seeded-bugs-2` | 51 resultados: 23 fallan, 2 de juicio, 22 cumplen, 4 no aplican, 0 sin datos. Estado y valor real idénticos las cinco veces. Solo varía un id aleatorio de React Aria en la `evidence` de `name.from` de Dialog |
+| Los 4 componentes a la vez | 33–35 s, con Storybook ya en marcha |
+| `seeded-bugs` → `seeded-bugs-2` | 4 fallos nuevos: `focus.visible` en Button y en Dialog, `focus.initial` en `story-dialog-controlled` y `activation.default` en Tabs |
+| axe con `test-run` del Storybook MCP | 3 violaciones en 2 stories (`button-name`, `color-contrast`, `label-title-only`). La ejecución sale como «passed»: son avisos |
+
+### a. Cambio en `spec.md`
+
+No aplicado: mientras esté aplazada, CI sigue fuera de alcance.
+
+- **«Fuera de alcance (v1)»:** quitar «Integración continua (CI)» y poner «Juicio en CI: ni LLM, ni severidad, ni informes generados. CI solo repite lo determinista».
+- **«Criterios de aceptación»:** añadir «CI falla si aparece, desaparece o cambia una discrepancia determinista respecto a la línea base, y el mensaje dice cuál. Las conocidas no la rompen».
+- **«Decisiones»:** añadir «CI (fase 5): GitHub Actions, sin secretos, sin Figma y sin LLM. Detalle en `plan.md`».
+- **De paso:** «Escribir en Figma» sigue en «Fuera de alcance» aunque la fase 5 ya lo hizo. Cambiarlo por «Escribir en Figma fuera de los límites del principio 8».
+
+La constitución no cambia. Todo lo que hace CI se puede ejecutar igual en local, con los mismos comandos (principio 2).
+
+### b. Qué se comprueba
+
+Todo es determinista (D). Son dos trabajos separados, para que un fallo de Storybook no tape uno del primero.
+
+**Trabajo `static`: sin navegador ni `sds/`**
+
+| Comprobación | Hoy | Falta |
+| --- | --- | --- |
+| Tipos | `npm run typecheck` | — |
+| Formato de `intent/` | `loadIntent` solo mira el campo `format` | Esquema con `zod` (ya es dependencia): estructura, claves y valores del vocabulario v1, stories sin repetir |
+| Formato de `links/` | `loadLinks` rechaza las claves no permitidas | Ejecutarlo sobre todos los archivos |
+| Cruce `intent/` ↔ `links/` | No existe | Cada story y cada node-id de `links/` existe en la intención del mismo componente |
+| Conteos de los informes | `npm run marks -- --ref HEAD` | Que los informes de `main` pasen (pregunta 4) |
+| Un informe alterado falla | Se probó a mano | Prueba con `node --test`, sin dependencias nuevas |
+
+Límite: `marks` detecta conteos que no cuadran, no un texto cambiado que los deje igual.
+
+**Trabajo `storybook`: con navegador y `sds/`**
+
+| Comprobación | Cómo |
+| --- | --- |
+| `compare` de los 4 componentes | Contra la línea base (d) |
+| axe en las 7 stories | Contra la misma línea base (pregunta 5) |
+
+Tiene que ser `storybook dev`, no un build estático: `states`, `heading.level` y `activation.configurable` salen del Storybook MCP, que solo responde en dev.
+
+### c. De dónde saca CI el código de `sds/`
+
+Las tres ramas son lineales sobre `05525f7`, que es público (`main` de `figma/sds`), y la licencia es MIT.
+
+| Opción | Coste | A favor | En contra |
+| --- | --- | --- | --- |
+| **1. Fork público con las ramas (recomendada)** | Crear el fork y subir las ramas una vez | CI lo descarga por SHA y sin secretos. Este repo no crece | Otro repo público que mantener. Si se borra, CI se para |
+| 2. Parches en este repo | 16 parches, 361 kB (casi todo `package-lock.json`) y rehacerlos con cada cambio | Nada más que publicar. Comprobado: aplicados sobre `05525f7` dan el mismo árbol que `seeded-bugs-2` | Ruido en el repo. Depende de que `figma/sds` conserve ese commit |
+| 3. Ramas de `sds/` dentro de este repo | Un push | Un solo repo | Mezcla dos historias sin relación y confunde al clonar |
+| 4. Copiar el código de `sds/` aquí | Un commit grande | Lo más simple para CI | Rompe «`sds/` fuera de git» y duplica código de Figma |
+| 5. Subir un Storybook ya construido | Un archivo por versión | Arranca antes | Sin Storybook MCP: tres claves pasan a «sin datos». Descartada |
+
+El repo y el SHA se guardan en `baseline/sds.json`. Cambiar de versión de SDS es un commit que se ve.
+
+### d. Cuándo falla
+
+**Línea base:** `baseline/<componente>.json`, versionada. Guarda cada resultado de `compare` (clave, nivel, story, tipo, estado, elemento, esperado y real) y cada violación de axe (story, regla y número de elementos). No guarda `evidence`, y sustituye los ids `react-aria…` por un texto fijo.
+
+«En la línea base» significa **conocida**, no aceptable: la severidad y el motivo siguen en `report/`.
+
+| Qué pasa | Resultado |
+| --- | --- |
+| Discrepancia conocida, igual | Verde |
+| Discrepancia nueva | **Rojo**: «NUEVA», con clave, story, esperado y real |
+| Discrepancia que desaparece | **Rojo**: «DESAPARECE» (pregunta 3) |
+| Misma discrepancia con otro valor real | **Rojo**: «CAMBIA», con el antes y el después |
+| Un resultado pasa a «sin datos» o deja de salir | **Rojo**: no cuenta como arreglado |
+| Cambia el valor real de una J o de algo que cumple | Aviso en el resumen, sin romper |
+| Storybook no responde o una captura da error | **Rojo distinto**: «no se ha podido medir» |
+
+- **Códigos de salida:** 0 igual, 1 hay diferencias, 2 no se ha podido medir. Así un fallo del entorno no parece un hallazgo.
+- **Cambio de nivel:** si una regla deja de fallar en todas las stories, `compare` la separa por instancias. El mensaje agrupa por clave para que se lea como un solo cambio.
+- **Actualizar la línea base** es siempre a mano y en local, con `npm run baseline -- --update`, y se revisa en el diff del commit. CI nunca la escribe.
+- **Al cambiar una discrepancia**, el mensaje recuerda que el informe puede estar anticuado y que se rehace con la skill.
+
+### e. Qué queda fuera por ser juicio (J)
+
+CI no lo hace y no lo da por revisado:
+
+- Asignar severidad, agrupar por causa y atribuir a componente o instancia lo que sale con nivel provisional.
+- Resolver los resultados `juicio`. Hoy son 2: qué botón de Dialog cierra sin ejecutar la acción, y si la descripción de Input field se oye (esto último, con lector de pantalla).
+- Decidir entre botón y enlace (`keys.activate:rol`).
+- Proponer candidatas sin intención, como R10, y decidir si algo es un falso positivo.
+- Escribir o corregir `report/*.md`. CI solo comprueba que sus conteos cuadran.
+- Decidir si una diferencia es buena o mala: CI la enseña y la decisión es de una persona.
+
+### f. Flujo de GitHub Actions
+
+- `.github/workflows/ci.yml`, en cada push y a mano (`workflow_dispatch`). Permisos: `contents: read`. Sin secretos.
+- El repo es público, así que los runners estándar son gratis. Runner fijado en `ubuntu-24.04`, Node de `.nvmrc`, `npm ci` en los dos proyectos.
+- Acciones: `actions/checkout@v7` y `actions/setup-node@v7`, las últimas a día de hoy. Ninguna de terceros.
+- El resumen del trabajo enseña solo las diferencias, no el JSON.
+- Sin comprobar todavía: que un runner dé los mismos resultados que este ordenador. Se ve en la subtarea 9.
+
+### g. Hecho cuando
+
+1. Los dos trabajos salen en verde en `main` con las discrepancias conocidas.
+2. Cada prueba en rojo de las subtareas 5 y 10 falla en el paso previsto y con el mensaje previsto.
+3. Ningún paso usa secretos, Figma ni un LLM.
+
+### h. Preguntas abiertas
+
+1. **¿De dónde saca CI el código de `sds/`?** Recomendada: **fork público**, fijado por SHA. Alternativa si no quieres otro repo: los parches.
+2. **¿Contra qué rama compara?** Recomendada: **solo `seeded-bugs-2`**. Se apoya en las otras dos y tiene los dos bancos de fallos. Alternativa: las tres, con tres líneas base y el triple de ejecuciones; añade un control sin fallos sembrados.
+3. **¿Una discrepancia que desaparece rompe CI?** Recomendada: **sí**. Con `sds/` fijado, nada se arregla solo: o cambió la intención o el núcleo dejó de detectar. Alternativa: solo un aviso.
+4. **¿Qué informes quedan en `main`?** Recomendada: **traer los 4 de `phase4b-verify`**. Pasan `marks` y son de la misma rama que la línea base; los de la fase 4 quedan en el historial. Alternativa: añadir «Ninguno.» a los 3 que fallan, y dejar en `main` informes de `seeded-bugs`.
+5. **¿Cómo se ejecuta axe?** Recomendada: **`axe-core` desde el núcleo**, tras los pasos `open` de `links/`. Da datos estructurados y ve Dialog abierto. Coste: una dependencia, y puede sacar violaciones que los informes no recogen. Alternativa: `test-run` del Storybook MCP, sin dependencia nueva, pero hay que interpretar un texto pensado para agentes y Dialog se prueba sin abrir.
+
+### i. Subtareas
+
+Cada push, incluidos los de prueba, se pide antes. Si solo se quiere algo pequeño, bastan de la 2 a la 5.
+
+**Sin navegador**
+
+1. Resolver las preguntas abiertas y aplicar el cambio de `spec.md` (plan.md, a). *Hecho cuando* `spec.md` ya no excluye CI y excluye el juicio en CI. *Se comprueba* leyendo el diff.
+2. `npm run check`: valida `intent/` y `links/` y cruza los dos. *Hecho cuando* los 4 componentes pasan y cada error dice archivo y clave. *Se comprueba* con una clave mal escrita, un valor fuera del vocabulario y un node-id inexistente: los tres fallan.
+3. `npm test` con `node --test`: las tres pruebas de la subtarea 2 y el informe alterado (un conteo cambiado, una fila borrada y una sección que falta). *Hecho cuando* pasan sin red ni Storybook. *Se comprueba* quitando a mano la comprobación de conteos: la prueba tiene que fallar.
+4. Dejar en `main` informes que pasen `marks` (pregunta 4). *Hecho cuando* `npm run marks -- --ref HEAD` pasa. *Se comprueba* con ese comando: en `phase4b-verify` da 19 causas, 2 huecos, 1 candidata y 1 J pendiente.
+5. `.github/workflows/ci.yml` con el trabajo `static`. Antes del primer push, revisar qué se publica: `main` lleva 16 commits sin subir y cualquier rama nueva los incluye. *Hecho cuando* sale en verde en GitHub. *Se comprueba* con dos ramas de prueba en rojo: una clave mal escrita en `intent/dialog.json` falla en `check`, y un conteo cambiado en `report/dialog.md` falla en `marks`; las dos nombran el archivo.
+
+**Con Storybook**
+
+6. `npm run baseline -- --check | --update`: guarda y compara los resultados de `compare`, con salida 0, 1 o 2. *Hecho cuando* dos pasadas seguidas dan 0. *Se comprueba* con pruebas sin navegador de cada fila de la tabla de plan.md, d, y con Storybook parado: sale 2, no 1.
+7. axe en la misma línea base (pregunta 5). *Hecho cuando* `--check` incluye axe en las 7 stories. *Se comprueba* que siguen saliendo `button-name`, `color-contrast` y `label-title-only`, y se anota lo que aparezca nuevo con Dialog abierto.
+8. Publicar el código de `sds/` (pregunta 1) y fijar repo y SHA en `baseline/sds.json`. *Hecho cuando* una copia limpia en ese SHA tiene el mismo árbol que la rama local. *Se comprueba* comparando `git rev-parse <commit>^{tree}` en las dos.
+9. Trabajo `storybook` en CI: instala, arranca Storybook, espera a que responda y ejecuta `baseline --check`. *Hecho cuando* sale en verde en tres ejecuciones seguidas con la línea base hecha en local. *Se comprueba* en el resumen de cada una; si el runner da otro resultado, se investiga antes de tocar la línea base.
+10. Prueba de que falla por el motivo correcto, en ramas de prueba. *Hecho cuando* las tres dan lo previsto y ninguna llega a `main`:
+   - SHA de `seeded-bugs` con la línea base de `seeded-bugs-2`: rojo, salida 1, «DESAPARECE» en 4 (`focus.visible` en Button y en Dialog, `focus.initial` en `story-dialog-controlled`, `activation.default` en Tabs).
+   - Al revés, SHA de `seeded-bugs-2` con la línea base de `seeded-bugs`: rojo, salida 1, «NUEVA» en esas mismas 4.
+   - Sin arrancar Storybook: rojo, salida 2, «no se ha podido medir» y ninguna discrepancia.
+11. Notas en `notes/phase5-ci.md`, `baseline/` y `.github/` en «Estructura» de `CLAUDE.md`, y marcar el criterio nuevo de `spec.md`. *Hecho cuando* se cumplen los tres puntos de plan.md, g.
+
+## Fase 5: contraste de los tokens (aceptada el 2026-12-29)
+
+Calcula el contraste de los tokens de color antes de que lleguen a un componente. Todo es determinista (D): sin LLM, sin navegador y sin llamar a Figma.
+
+### a. De dónde salen los datos
+
+`sds/scripts/tokens/tokens.json` son las variables de Figma ya exportadas, con sus alias y sus modos. De ahí, `app.mjs` genera `src/theme.css`:
+
+```
+Variables de Figma → tokens.json → app.mjs → theme.css → componentes
+                     (aquí se mide)          (se comprueba que coincide)
+```
+
+El JSON se puede sacar con la API REST o con un plugin, y SDS trae los dos caminos. El plugin no gasta cuota.
+
+**Medido el 2026-12-29 con un cálculo desechable, fuera del repo:**
+
+| Qué | Resultado |
+| --- | --- |
+| Tokens de color semánticos | 136, con tres modos: `sds_light`, `sds_dark` y `brand_b_light` |
+| Figma frente a `theme.css` | 0 diferencias en claro y en oscuro |
+| `brand_b_light` | No llega a `theme.css`, y `background-brand-default` apunta a una primitiva «Brand B» que no está en el archivo |
+| Parejas `on-X`, claro | 4 de 60 no llegan al mínimo |
+| Parejas `on-X`, oscuro | 1 de 60 |
+| Control de la fórmula | `#767676` sobre blanco da 4,54 y negro sobre blanco, 21 |
+
+| Pareja que falla | Modo | Real | Mínimo |
+| --- | --- | --- | --- |
+| `text-danger-on-danger` / `background-danger-default` | Claro | 3,74 | 4,5 |
+| `text-positive-on-positive` / `background-positive-default` | Claro | 2,77 | 4,5 |
+| `text-positive-on-positive` / `background-positive-hover` | Claro | 3,53 | 4,5 |
+| `icon-positive-on-positive` / `background-positive-default` | Claro | 2,77 | 3 |
+| `text-brand-on-brand-secondary` / `background-brand-secondary-hover` | Oscuro | 4,22 | 4,5 |
+
+Son fallos que SDS ya trae, no sembrados. La primera pareja la usa `ButtonDanger`, y las de `default` de danger y positive, también `Tag`.
+
+### b. Qué parejas se comprueban
+
+- **Parejas `on-X`: fallan o cumplen.** El nombre dice sobre qué fondo van: `text-danger-on-danger` sobre `background-danger-default` y su `hover`; igual con `secondary` y `tertiary`. Son 60: 30 de texto y 30 de icono.
+- **Texto sobre superficies: solo informa.** De `text-default-tertiary` el nombre no dice sobre qué fondo va. Cruzarlo con todos daría 23 «fallos» de 54 en claro, muchos de combinaciones que quizá nadie usa. Sale como tabla: qué texto se puede poner sobre qué superficie (pregunta 1).
+- **Fuera:** los tokens `disabled`, porque WCAG exime a los controles inactivos; los bordes, porque saber si hacen falta para identificar el control es juicio (J); y `utilities`.
+
+**Mínimos:** 4,5 para texto (1.4.3) y 3 para iconos (1.4.11). El token no sabe el tamaño de la letra, así que no se aplica el 3 del texto grande: el informe lo avisa. La transparencia se mezcla con el fondo antes de calcular, y las cifras se recortan, nunca se redondean hacia arriba.
+
+### c. Lo que esto no detecta
+
+Un token correcto mal usado. S5 es justo eso: la descripción de un campo activo usa `text-disabled-default` (2,09). Los tokens por sí solos no lo ven, y axe en el navegador sí. Por eso son complementarios: aquí se ve el sistema entero, también lo que ninguna story pinta; axe ve el uso real.
+
+### d. Salida
+
+- `core/tokens.ts` y `npm run tokens`: resumen compacto en la terminal. Con `--write`, `report/tokens/contrast.md`.
+- Va en una subcarpeta porque `marks` lee todos los `report/*.md` y este informe tiene otro formato.
+- Cada fallo lleva pareja, modo, colores, alias de origen (`Red.100` sobre `Red.500`), valor real y mínimo.
+- Un alias que no se resuelve es «sin datos», con su nombre. No se inventa un color.
+- Sin severidad: es juicio.
+- Sin dependencias nuevas: la fórmula de WCAG son unas pocas líneas y entenderla es parte de la tarea.
+
+### e. Cambio en `spec.md`
+
+Aplicado el 2026-12-29.
+
+- **Historia 5:** quitar «(Más adelante)».
+- **«Criterios de aceptación»:** añadir «El contraste de las parejas `on-X` se calcula desde las variables de Figma, en cada modo, y al menos un fallo coincide con lo que mide axe en el navegador».
+
+### f. Hecho cuando
+
+1. `npm run tokens` da las 5 parejas de la tabla y ninguna más en claro y oscuro.
+2. Figma y `theme.css` coinciden, y si se cambia un color en una copia, lo dice.
+3. axe mide lo mismo en una story que use una pareja que falla.
+
+### g. Preguntas abiertas
+
+**Decididas el 2026-12-29: las tres con la opción recomendada.**
+
+1. **¿Texto sobre superficies: informa o falla?** Recomendada: **solo informa**, porque no hay intención que diga qué combinaciones valen. Alternativa: decidir a mano la lista de combinaciones permitidas y entonces sí fallen.
+2. **¿Se mide `brand_b_light`?** Recomendada: **sí, aparte**, marcado como «no llega al CSS» y sin sumarlo a los fallos.
+3. **¿Se incluye el paso por Figma (subtarea 6)?** Recomendada: **sí**. No hace falta para el resultado, pero enseña el camino completo de la variable al CSS (principio 1). Va al final para no bloquear el resto, y no usa el MCP ni la API.
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.
