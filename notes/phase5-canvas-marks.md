@@ -180,7 +180,7 @@ La huella no responde a esto, porque deja fuera las marcas. Se comprobó con las
   - Decidido el 2026-12-29, se aplica en la subtarea 7: usar `--figma-color-text`, el color del resto de la ventana (17,4:1).
 - **Una clave no se copia de una captura.** En la ventana, la `I` mayúscula y la `l` minúscula se ven iguales. La nota de la subtarea 4 y el anuncio del chat llevaban la clave mal. La buena es la de `intent/`, `FMe5iWsIxSfRnhgJNjcCXw`, y la nota ya está corregida. No afectó a la escritura, porque el plugin compara con el JSON.
 
-## Subtarea 7: Button, Input field y Tabs (en curso)
+## Subtarea 7: Button, Input field y Tabs (2026-12-29)
 
 ### Antes de escribir (2026-12-29)
 
@@ -198,3 +198,36 @@ La huella no responde a esto, porque deja fuera las marcas. Se comprobó con las
   - El exportador da el mismo JSON con las 58 marcas que sin ellas, salvo `exportedAt`. El Dialog simulado se construyó a partir de `intent/dialog.json`, así que la prueba de verdad es la de Figma.
   - El borrado quita 58 y deja 0, con la misma huella. No hace falta cargar el JSON para borrar.
 - **Las frases de las instrucciones salen del ensayo,** no se copian a mano. Un script comprueba que cada una es la que enseña la ventana, para que no se repita lo de la `I` y la `l`.
+
+### Qué se vio en Figma (2026-12-29)
+
+Trece capturas, `dialog.json` y `notas.txt` (no versionados, en la partición compartida), de las subtareas 7 y 8.
+
+| Paso | Nodos `a11y-diff/` | Huella de la página sin marcas |
+| --- | --- | --- |
+| Escribir Button | 13 de 13 en x=4147, y=0 | `9680c295` (258 nodos) |
+| Escribir Input field | 9 de 9 en x=3707, y=927 | `9680c295` (258 nodos) |
+| Escribir Tabs | 11 de 11 en x=3267, y=927 | `9680c295` (258 nodos) |
+| Anuncio de borrar | 58, en los cuatro contenedores | `9680c295` (258 nodos) |
+| Borrar 58 nodos | quitados 58, quedan 0 | `9680c295` (258 nodos) |
+
+- **D, contraste de la ventana:** la primera frase sale en `#1A1A1A`, 17,4:1. Antes daba 4,0:1.
+- **Visual, textos:** las 12 tarjetas y las 3 cabeceras, leídas en las capturas, coinciden con lo que arma `code.js` a partir del JSON. No se corta nada.
+- **Visual, estilos nuevos:** los huecos salen en gris y la candidata en blanco con borde discontinuo. Dialog no tenía ninguno de los dos.
+
+## Subtarea 8: comprobación final (2026-12-29)
+
+Los cinco puntos de «Cómo se comprueba» de [plan.md](../specs/plan.md):
+
+1. **D, JSON:** 20 filas de discrepancia (19 causas), 2 huecos, 1 candidata y 1 J pendiente. Generado otra vez, es igual al usado en Figma salvo `generatedAt`. Con una fila menos en `report/dialog.md` (la #9), `marks` falla con 2 problemas y no escribe.
+2. **D, plugin:** nodos esperados en las cuatro columnas. Después de borrar quedan 0, con la huella de antes de la primera escritura.
+3. **D, exportador:** exportado con las 58 marcas puestas, `dialog.json` solo se diferencia de `intent/dialog.json` en `exportedAt`.
+4. **D, código:** `createFrame`, `createText`, `appendChild`, `resize`, `setRangeFontName`, `remove()` y las asignaciones a nodos solo aparecen en el bloque `WRITES` de `code.js`.
+5. **Visual:** las cuatro columnas están en la franja y no tapan nada. Dialog, Input field y Tabs se ven a la altura de su columna. El frame de Button queda fuera de las capturas con marcas: su altura (y=0) sale del anuncio, no de una imagen.
+
+**«Hecho cuando»:** se han hecho en Figma todos los pasos de la demo. La página está ahora sin marcas; el plugin las vuelve a escribir.
+
+### Lo aprendido
+
+- **Una prueba que falla no basta: hay que mirar por qué falla.** El primer intento con el informe alterado dio `exit 1` sin mensaje, porque la rama de los informes es anterior al comando `marks`. El fallo no tenía que ver con la fila quitada. Desde `main`, el error dice qué conteo no cuadra.
+- **La hora de Windows parece ir una hora atrasada** (inferido: las capturas tienen una hora anterior a la de las instrucciones que siguen). `exportedAt` puede llevar ese desfase. No afecta a ninguna comprobación.
