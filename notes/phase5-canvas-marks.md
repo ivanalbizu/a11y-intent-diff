@@ -79,7 +79,7 @@ En Windows, con la app de escritorio: plugin importado desde `D:\figma-marks\man
 
 ### Qué se vio
 
-- **«4 de 4 componentes listos para anunciar. No se ha escrito nada.»** La clave del archivo coincide con la de la intención (`FMe5iWslxSfRnhgJNjcCXw`) y la página activa es `A11y intent`.
+- **«4 de 4 componentes listos para anunciar. No se ha escrito nada.»** La clave del archivo coincide con la de la intención (`FMe5iWsIxSfRnhgJNjcCXw`) y la página activa es `A11y intent`.
 - **Dialog:** frame `3014:276`, 13 capas (contenedor + cabecera + 11 tarjetas, de `#1a` a `#10`), x=2827, y=0, hermanas usadas: el frame, `Dialog | Accessibility Layer | Web` y `Dialog | A11y intent`. Nada que quitar.
 - **Los demás:** Button 7 capas en x=1519, y=0; Input field 5 en x=2014, y=927; Tabs 6 en x=2347, y=927. Input field y Tabs no tienen capa Include, solo el texto `| A11y intent`.
 - **Panel de capas:** ninguna capa `a11y-diff/`. Los nombres de capa coinciden con los de la fase 3.
@@ -139,3 +139,43 @@ En Windows, con la app de escritorio: plugin importado desde `D:\figma-marks\man
 - **Una respuesta no debe llamarse como la petición.** En Figma, la ventana y el plugin usan dos canales distintos. En la prueba de punta a punta comparten `window`, y `count` en los dos sentidos creaba un bucle. La respuesta pasa a llamarse `counted`.
 - **`ui.html` es ahora un documento completo** (`<html lang="es">` y `<title>`), para que un lector de pantalla lo pronuncie en español. axe lo marcaba (html-has-lang, document-title).
 - **Lo que el simulado no puede decir:** la altura real del auto layout, si Inter está disponible en la app de Windows y cómo se ven las tarjetas en el lienzo. Eso lo dirá la subtarea 6.
+
+## Subtarea 6: primera escritura, Dialog (2026-12-29)
+
+En Windows, con la app de escritorio y el plugin del commit `58da707`. El plugin y el JSON de la partición compartida son iguales a los del repo, byte a byte. El anuncio estaba en el chat desde el 2026-12-21 y la ventana mostró la misma frase. Doce capturas y `notas.txt` (no versionadas, en la partición compartida).
+
+### Qué se vio
+
+| Paso | Nodos `a11y-diff/` | Huella de la página sin marcas |
+| --- | --- | --- |
+| Antes de escribir | 0 | `9680c295` (258 nodos) |
+| Escribir Dialog | 25 de 25 en x=2827, y=0; quitados antes, 0 | `9680c295` (258 nodos) |
+| Anuncio de borrar | 25, en el contenedor `a11y-diff/dialog` | `9680c295` (258 nodos) |
+| Borrar 25 nodos | quitados 25, quedan 0 | `9680c295` (258 nodos) |
+| Volver a escribir Dialog | 25 de 25 en x=2827, y=0; quitados antes, 0 | `9680c295` (258 nodos) |
+
+- **Panel de capas:** con la columna escrita, los 25 nodos en el orden del informe, de `cabecera` a `#10`, cada capa con su texto. Después de borrar, las mismas 10 capas que en la subtarea 4 y en el mismo orden.
+- **Lienzo:** la columna queda 80 px a la derecha del panel de Include y no tapa nada.
+- **Dialog se queda escrito** para la subtarea 7. `9680c295` es la huella que tiene que salir al borrar todo en la subtarea 8.
+- **Falta una captura,** la del anuncio antes de la segunda escritura. No hace falta repetirla: el plugin no escribe si la posición, las capas, los nodos o lo que quitaría no coinciden con lo anunciado, y el resultado de la segunda escritura es el mismo que el de la primera.
+
+### ¿Sale lo mismo al volver a escribir?
+
+La huella no responde a esto, porque deja fuera las marcas. Se comprobó con las capturas:
+
+- **D, con un script que mide los píxeles** (fuera del repo):
+  - Las dos columnas tienen 11 tarjetas con los mismos colores y en el mismo orden (Media, Alta, Alta, 4 Media y 4 Baja).
+  - Un solo factor de escala explica los 22 bordes de las tarjetas, con un error máximo de 1,1 px.
+  - El dibujo del texto de cada tarjeta se parece más a su pareja (correlación de 0,92 a 0,98) que a cualquier otra tarjeta (0,88 como mucho).
+- **Visual:** los 12 textos de la primera escritura, leídos en las capturas ampliadas, coinciden con los que arma `code.js` a partir del JSON. De la segunda solo hay una captura a escala pequeña: su texto se apoya en la correlación, no en una lectura.
+
+### Lo aprendido
+
+- **Lo que el simulado no podía decir:**
+  - Inter está disponible en la app de Windows, en Regular y en Bold.
+  - El alto de cada tarjeta es de 15 px por línea más 24 de margen, y coincide con las líneas que se leen. No se corta ningún texto.
+  - La columna mide unos 2.385 px de alto, casi el triple que el frame. Al terminar de escribir, la vista encuadra las dos cosas y las tarjetas no se leen: en la demo hay que ampliar.
+  - El contraste del texto en el lienzo es de 14,0:1 (Alta), 14,4:1 (Media) y 15,7:1 (Baja), como estaba previsto.
+- **La ventana del plugin tiene un fallo de contraste que la prueba en Linux no podía ver.** La frase gris de arriba sale en `#7F7F7F` sobre blanco: 4,0:1, y AA pide 4,5:1. `ui.html` usa `--figma-color-text-secondary`, que solo existe dentro de Figma. En Linux, axe midió el color de reserva (`#555`, 7,5:1) y no encontró violaciones. Un axe limpio fuera de Figma no cubre los colores del tema.
+  - Decidido el 2026-12-29, se aplica en la subtarea 7: usar `--figma-color-text`, el color del resto de la ventana (17,4:1).
+- **Una clave no se copia de una captura.** En la ventana, la `I` mayúscula y la `l` minúscula se ven iguales. La nota de la subtarea 4 y el anuncio del chat llevaban la clave mal. La buena es la de `intent/`, `FMe5iWsIxSfRnhgJNjcCXw`, y la nota ya está corregida. No afectó a la escritura, porque el plugin compara con el JSON.
