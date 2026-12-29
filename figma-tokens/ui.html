@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>sds-tokens-export</title>
+<style>
+  body { font: 13px/1.45 system-ui, sans-serif; margin: 12px; color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff); }
+  h1 { font-size: 14px; margin: 0 0 6px; }
+  h2 { font-size: 13px; margin: 12px 0 4px; }
+  p { margin: 6px 0; }
+  ul { padding-left: 18px; margin: 4px 0; }
+  button { font: inherit; padding: 7px 12px; margin: 4px 4px 4px 0; cursor: pointer; }
+  button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid #0d6efd; outline-offset: 2px; }
+  #status { min-height: 1.4em; font-weight: 600; }
+  textarea { width: 100%; height: 160px; font: 11px/1.3 ui-monospace, monospace; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<main>
+<h1>sds-tokens-export</h1>
+<p>Solo lee las variables de este archivo. No cambia nada.</p>
+<p id="status" role="status">Leyendo las variables…</p>
+<div id="out" hidden>
+  <p id="file"></p>
+  <p id="total"></p>
+  <p>Huella: <strong id="print"></strong></p>
+  <button id="download" type="button">Descargar tokens-figma.json</button>
+  <button id="copy" type="button">Copiar JSON</button>
+  <h2>Colecciones</h2>
+  <ul id="collections"></ul>
+  <h2 id="lost-title"></h2>
+  <ul id="lost"></ul>
+  <details>
+    <summary>Ver el JSON</summary>
+    <label for="json">JSON exportado</label>
+    <textarea id="json" readonly></textarea>
+  </details>
+</div>
+</main>
+<script>
+  var current = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fill(id, texts) {
+    $(id).innerHTML = '';
+    texts.forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      $(id).appendChild(li);
+    });
+  }
+
+  $('download').onclick = function () {
+    var blob = new Blob([current.text], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = current.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    $('status').textContent = 'Descarga lanzada: ' + current.fileName + '. Si no aparece, usa «Copiar JSON».';
+  };
+
+  $('copy').onclick = function () {
+    var box = $('json');
+    box.closest('details').open = true;
+    box.focus();
+    box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    $('status').textContent = ok ? 'Copiado al portapapeles.' : 'No se pudo copiar: el texto está seleccionado, pulsa Ctrl+C.';
+  };
+
+  window.onmessage = function (event) {
+    var msg = event.data && event.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'error') {
+      $('status').textContent = 'No he podido leer las variables: ' + msg.message;
+      $('out').hidden = true;
+    }
+    if (msg.type === 'result') {
+      current = msg;
+      $('status').textContent = 'Listo.';
+      $('file').textContent = 'Archivo: ' + msg.file + (
+        msg.fileCheck === 'expected' ? '. Es tu copia de siempre.'
+        : msg.fileCheck === 'other' ? '. OJO: no es tu copia de siempre.'
+        : '. No puedo leer su clave: comprueba el nombre.');
+      $('total').textContent = msg.collections.length + ' colecciones · ' + msg.total + ' variables';
+      $('print').textContent = msg.fingerprint;
+      fill('collections', msg.collections.map(function (c) { return c.name + ': ' + c.count + ' · modos: ' + c.modes.join(', '); }));
+      $('lost-title').textContent = 'Alias a variables que ya no están: ' + msg.lost.length;
+      fill('lost', msg.lost);
+      $('json').value = msg.text;
+      $('out').hidden = false;
+    }
+  };
+</script>
+</body>
+</html>

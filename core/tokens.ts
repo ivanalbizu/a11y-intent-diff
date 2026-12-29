@@ -74,7 +74,8 @@ interface RawToken {
 type RawGroup = { [key: string]: RawGroup | RawToken };
 
 const isToken = (n: unknown): n is RawToken => typeof n === 'object' && n !== null && '$value' in n;
-const safeKey = (k: string) => k.toLowerCase().replace(/ /g, '_');
+/** How sds/ writes a group name as a key: «Brand B» → «brand-b». */
+const safeKey = (name: string) => name.split(/[^\da-zA-Z]+/).join('-').toLowerCase();
 
 /** «{@color_primitives.Brand B.100}» → its token. Aliases keep Figma's spelling; keys are lower case. */
 function lookup(data: RawGroup, ref: string): RawToken | null {

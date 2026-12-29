@@ -77,6 +77,11 @@ test('aliases resolve per mode; a broken or circular one is «sin datos»', () =
   assert.equal(readTokens(loop).get('background-danger-default')!.sds_light.hex, null);
 });
 
+test('an alias to a group with spaces finds its key', () => {
+  const data = { ...sample(), '@color_primitives': { ...sample()['@color_primitives'], 'brand-b': { 100: { $value: '#f1f6fd' } } } };
+  assert.deepEqual(readTokens(data).get('background-danger-default')!.brand_b_light, { hex: '#f1f6fd', alias: 'Brand B.100' });
+});
+
 test('on-X pairs come from the name; disabled and generic text are left out', () => {
   const tokens = readTokens(sample());
   assert.deepEqual(onPairs(tokens), [{ foreground: 'text-danger-on-danger', background: 'background-danger-default', min: 4.5 }]);

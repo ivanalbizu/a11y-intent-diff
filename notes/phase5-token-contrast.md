@@ -1,6 +1,6 @@
 # Fase 5: contraste de los tokens
 
-Hecho el 2026-12-29 (subtareas 1 a 5). Queda abierto el paso por Figma (subtarea 6). Diseño en [plan.md](../specs/plan.md), «Fase 5: contraste de los tokens». Resultado completo en [report/tokens/contrast.md](../report/tokens/contrast.md).
+Hecho el 2026-12-29. Diseño en [plan.md](../specs/plan.md), «Fase 5: contraste de los tokens». Resultado completo en [report/tokens/contrast.md](../report/tokens/contrast.md).
 
 ```
 npm run tokens              # resumen
@@ -24,6 +24,40 @@ axe (`test-run` del Storybook MCP, rama `seeded-bugs-2`) da las mismas cifras y 
 | Texto positive sobre `background-positive-default` | 2,77 | 2.77 | Tag, Tag Button |
 
 **Sin confirmar en el navegador:** las dos parejas con `hover`, el modo oscuro y el icono sobre positive. axe prueba cada story tal como se pinta, en claro y sin pasar el ratón.
+
+## Figma de verdad frente al código
+
+Se exportaron las variables de la copia de SDS en Figma y se compararon con `tokens.json`. Huella del archivo exportado: `c7e6612c`, la misma desde el plugin (Windows) y desde la consola de Figma web (Linux).
+
+| | `tokens.json` | Copia en Figma |
+| --- | --- | --- |
+| Variables | 337 | 347: 10 más, la familia `Blue` (100 a 1000) |
+| Modos de color | `sds_light`, `sds_dark`, `brand_b_light` | `SDS Light`, `SDS Dark` |
+| Alias rotos | 1 (`Brand B.800`) | 0 |
+| Tokens `disabled` (6, en los dos modos) | Apuntan a `Brand` | Apuntan a `Gray`, mismo tono |
+
+- **Ningún color cambia hoy:** `Brand` y `Gray` tienen los mismos valores en esos tonos, y ningún token semántico usa `Blue`. Las 5 parejas que fallan son las mismas.
+- **La diferencia está latente:** si cambia el color de marca, en el código cambian también los estados `disabled` y en Figma no.
+- **`npm run tokens` no la ve**, porque compara colores ya resueltos y no a qué primitiva apuntan.
+- **Ninguna versión publicada de `tokens.json`** en `figma/sds` tiene `Blue`: el archivo de Figma y el código no van a la par.
+
+## De la variable al CSS
+
+```
+Figma         Background/Danger/Default (SDS Light)  →  Red/500  →  #EC221F
+tokens.json   "{@color_primitives.Red.500}"             "#ec221f"
+theme.css     --sds-color-background-danger-default: var(--sds-color-red-500)
+              --sds-color-red-500: #ec221f
+```
+
+`app.mjs` conserva el alias: el semántico sale como `var()` a la primitiva, no como un color copiado. Con el JSON exportado genera un `theme.css` que solo se distingue en las 10 primitivas `Blue` y en los `disabled`.
+
+**El plugin que trae SDS no se pudo usar tal cual.** En un Figma simulado falla antes de abrir su ventana, porque los estilos `Blur` no tienen color. Además escribe el espacio de nombres `org.sds`, y `app.mjs` busca `com.figma.sds`: termina con «Done!» y deja fuera la mitad del CSS. Se usó una copia corregida que solo lee variables, en `figma-tokens/`:
+
+- **Como plugin:** importar `manifest.json` en la app de escritorio de Figma (Windows).
+- **Desde Linux, sin plugin:** pegar `console.js` en la consola de Figma web. Si F12 no responde ahí, abrir antes las herramientas en una pestaña vacía y cargar Figma en ella. Es el mismo código que `code.js`: si cambia uno, hay que cambiar el otro.
+
+**Sin confirmar en Figma:** el original no se ha ejecutado ahí.
 
 ## Qué ve cada uno
 
