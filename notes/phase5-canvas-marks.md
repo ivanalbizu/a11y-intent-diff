@@ -179,3 +179,22 @@ La huella no responde a esto, porque deja fuera las marcas. Se comprobó con las
 - **La ventana del plugin tiene un fallo de contraste que la prueba en Linux no podía ver.** La frase gris de arriba sale en `#7F7F7F` sobre blanco: 4,0:1, y AA pide 4,5:1. `ui.html` usa `--figma-color-text-secondary`, que solo existe dentro de Figma. En Linux, axe midió el color de reserva (`#555`, 7,5:1) y no encontró violaciones. Un axe limpio fuera de Figma no cubre los colores del tema.
   - Decidido el 2026-12-29, se aplica en la subtarea 7: usar `--figma-color-text`, el color del resto de la ventana (17,4:1).
 - **Una clave no se copia de una captura.** En la ventana, la `I` mayúscula y la `l` minúscula se ven iguales. La nota de la subtarea 4 y el anuncio del chat llevaban la clave mal. La buena es la de `intent/`, `FMe5iWsIxSfRnhgJNjcCXw`, y la nota ya está corregida. No afectó a la escritura, porque el plugin compara con el JSON.
+
+## Subtarea 7: Button, Input field y Tabs (en curso)
+
+### Antes de escribir (2026-12-29)
+
+- **Arreglo de contraste aplicado.** En `ui.html` se quita la regla del gris y la frase hereda `--figma-color-text`, el color del resto de la ventana.
+- **D, axe con los colores del tema de Figma.** La prueba lleva ahora los colores medidos en las capturas (texto `#1A1A1A`, secundario `#7F7F7F`, fondo `#FFFFFF`).
+  - Versión anterior: color-contrast, 4:1, en los cinco estados de la ventana (inicio, anuncio, escrito, anuncio de borrar y error).
+  - Versión nueva: ninguna violación.
+  - Sin esos colores, las dos salen limpias: por eso la subtarea 5 no lo vio.
+  - Solo cubre el tema claro. Del oscuro, sin datos.
+- **Ensayo con el Figma simulado,** con Dialog ya escrito en una sesión anterior:
+  - Button, 13 de 13 nodos en x=4147, y=0. Input field, 9 de 9 en x=3707, y=927. Tabs, 11 de 11 en x=3267, y=927.
+  - Con Dialog suman 58. La huella no cambia, no se quita nada y la columna de Dialog no se toca.
+- **Un solo viaje a Windows para las subtareas 7 y 8** (decidido el 2026-12-29). Con las cuatro columnas escritas, se vuelve a exportar Dialog y después se borran las 58 marcas. Si algo de la 7 sale distinto, no se borra.
+- **Ensayo de la subtarea 8,** también simulado:
+  - El exportador da el mismo JSON con las 58 marcas que sin ellas, salvo `exportedAt`. El Dialog simulado se construyó a partir de `intent/dialog.json`, así que la prueba de verdad es la de Figma.
+  - El borrado quita 58 y deja 0, con la misma huella. No hace falta cargar el JSON para borrar.
+- **Las frases de las instrucciones salen del ensayo,** no se copian a mano. Un script comprueba que cada una es la que enseña la ventana, para que no se repita lo de la `I` y la `l`.
