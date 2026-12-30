@@ -14,6 +14,7 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 4. Como UI developer, quiero que los fallos sembrados a propósito se detecten, para medir si el sistema es fiable.
 5. Como UI developer, quiero validar el contraste de los tokens de color automáticamente.
 6. Como UI developer, quiero saber si el sistema detecta fallos que no se escribieron para él, para fiarme de él fuera del banco de pruebas.
+7. Como persona de front-end que no conoce el proyecto, quiero entender en dos minutos qué aporta frente a axe y comprobarlo en mi ordenador.
 
 ## Criterios de aceptación
 
@@ -22,12 +23,14 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - [x] Cada falso positivo queda registrado y explicado. Tabs no tiene fallos sembrados: lo que se informe en Tabs aparte de sus discrepancias reales es un falso positivo.
 - [x] Una vez exportada la intención, todo funciona sin llamar a la API de Figma.
 - [x] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
-- [ ] Con un banco de fallos que la skill no conoce (fase 4b), la medición dice cuántos detecta, por qué pierde cada uno de los que pierde y cuántos falsos positivos da. Las 16 entradas de la lista de verdad siguen saliendo.
+- [x] Con un banco de fallos que la skill no conoce (fase 4b), la medición dice cuántos detecta, por qué pierde cada uno de los que pierde y cuántos falsos positivos da. Las 16 entradas de la lista de verdad siguen saliendo.
 - [x] El contraste de las parejas `on-X` se calcula desde las variables de Figma, en cada modo, y al menos un fallo coincide con lo que mide axe en el navegador.
+- [ ] Cada dato del README se comprueba con un archivo del repo o un comando, y cada fallo dice de quién es: de SDS, sembrado por nosotros o frente a nuestra anotación.
+- [ ] Las instrucciones del README funcionan desde una copia limpia, con el SDS público y sin ramas locales.
 
 ## Fuera de alcance (v1)
 
-- Escribir en Figma.
+- Escribir en Figma fuera de los límites del principio 8 de la constitución.
 - Integración continua (CI).
 - Frameworks distintos de React.
 - Auditar páginas completas.

@@ -982,6 +982,179 @@ Aplicado el 2026-12-29.
 2. **¿Se mide `brand_b_light`?** Recomendada: **sí, aparte**, marcado como «no llega al CSS» y sin sumarlo a los fallos.
 3. **¿Se incluye el paso por Figma (subtarea 6)?** Recomendada: **sí**. No hace falta para el resultado, pero enseña el camino completo de la variable al CSS (principio 1). Va al final para no bloquear el resto, y no usa el MCP ni la API.
 
+## Fase 6: publicar (propuesta el 2026-12-29, aceptada el 2026-12-30)
+
+Primera parte: el README y el caso en el que se apoya. La entrada del blog va después, en otra sesión. Lo que ya está aplicado se marca en las subtareas de `tasks.md`.
+
+### a. El caso, comprobado
+
+**Se sostiene en parte: en una story de tres, y sin los encabezados.** El enfoque de partida era «un diálogo que las reglas automáticas dan por bueno y aun así no cumple la intención: nombre, foco y encabezados».
+
+Medido el 2026-12-29 con scripts desechables, fuera del repo y en copias temporales: SDS sin fallos sembrados (rama `a11y-intent-diff`, `fd56707`; su `src/ui` es idéntico al `main` público, `05525f7`), axe-core 4.14.1 y los pasos `open` de `links/dialog.yaml`.
+
+| Story | axe, cerrado | axe, abierto | `compare` |
+| --- | --- | --- | --- |
+| `story-dialog` | 0 | **0** | 6 fallan |
+| `story-dialog-controlled` | 0 | 1: `aria-dialog-name` (serious) | 3 fallan |
+| `story-dialog-body-bleed` | 0 | 1: `aria-dialog-name` (serious) | 3 fallan |
+
+- **axe sí ve el diálogo sin nombre** en cuanto alguien lo abre. Ya estaba en la fase 1, pero deja fuera del enfoque a dos de las tres stories.
+- **Los encabezados no entran.** En SDS el nivel es el anotado (h3); solo falla en la rama sembrada (S4). Lo que no coincide es el texto, con la misma causa que el nombre.
+- **El 0 de `story-dialog` aguanta.** Sale igual con el `test-run` oficial y una `play` que abre el diálogo, con el SDS público y su Storybook 8.6, y con las 105 reglas de axe activadas (solo pide revisar tres elementos ocultos de Storybook).
+- **Con solo las reglas WCAG A y AA, axe da 0 en las tres:** `aria-dialog-name` es de buenas prácticas.
+
+**De quién es cada discrepancia.** Son tres orígenes y el README no puede mezclarlos:
+
+| Discrepancia | `compare` | ¿La ve axe, abierto? | Origen |
+| --- | --- | --- | --- |
+| El título no da nombre al diálogo: controlled y body-bleed quedan sin nombre | Falla: `name.from` | **Sí**: `aria-dialog-name` | SDS |
+| La misma causa en `story-dialog`: el nombre sale del botón que lo abre | Falla: `name.from` | No: hay un nombre y la regla pasa | SDS |
+| Un clic fuera no lo cierra (las 3) | Falla: `dismiss:outside-click` | No | SDS |
+| Se llama «Open Dialog»; esperado, «Refund» (`story-dialog`) | Falla: `name` y `headings[0].text` | No | Nuestra anotación |
+| El foco pasa primero por Cerrar; esperado, el último (`story-dialog`) | Falla: `focusOrder` | No | Nuestra anotación |
+| La descripción no está enlazada (las 3) | Falla: `description.linked` | No | Nuestra anotación |
+| Escape no cierra (S3) | Falla: `dismiss:Escape` | No | Sembrado |
+| Título h2 en lugar de h3 (S4) | Falla: `headings[0].level` | No | Sembrado |
+| Los botones no muestran el foco (2-1) | Falla: `focus.visible` | No | Sembrado |
+| El foco inicial cae en «Amount» (2-3) | Falla: `focus.initial` | No | Sembrado |
+| «Cancel» no cierra (2-4) | Juicio: `dismiss.visibleButton:acción` | No | Sembrado |
+
+Las sembradas se midieron aparte, en una copia de `seeded-bugs-2`. Ahí axe da lo mismo que sin sembrar.
+
+**Por qué las tres primeras son de SDS** (`src/ui/primitives/Dialog/Dialog.tsx`, público, en `05525f7`):
+
+- **Nombre, línea 83:** `DialogTitle` pasa `slot="title"`, que es como React Aria enlaza el título, pero a un `Text` y no a un `Heading`. El `<h3>` sale sin `id` y nada lo enlaza. React Aria lo avisa en la consola en las dos stories sin nombre; en `story-dialog` usa como respaldo el nombre del botón.
+- **Clic fuera, línea 111:** `DialogModal` saca `isDismissable` de las props y no lo pasa, aunque el propio SDS lo pide (línea 73 y las otras dos stories). Además, `.dialog-container` ocupa toda la ventana.
+
+**Controles**, para saber que ese 0 no es un fallo de la medición:
+
+- Si el botón se renombra a «Menu» antes de abrir, el diálogo pasa a llamarse «Menu», su título sigue diciendo «Open Dialog» y axe sigue en 0.
+- Si se quita `aria-labelledby`, axe da `aria-dialog-name`: la regla sí evalúa ese diálogo.
+
+**Enfoque propuesto: «axe comprueba que el diálogo tenga nombre. La intención dice cuál».** Es el mismo caso, `story-dialog`, con nombre, orden de foco y cierre. La tabla del README incluye también la fila que axe sí ve.
+
+**Segundo ejemplo, en una línea:** el panel de Tabs recibe el foco y no lo muestra (real #12). Es de SDS, no depende de ninguna anotación, y axe no lo ve ni con el foco en el panel y todas las reglas activadas (medido el 2026-12-29).
+
+**Cuidado con la palabra «reales».** `notes/seeded-bugs.md` llama así a 12 entradas de dos orígenes: 5 son de SDS (R1, R2, R7, R11 y R12) y 7 son diferencias con nuestra anotación (R3 a R6 y R8 a R10). El README no puede decir «12 fallos de SDS».
+
+### b. Cambio en `spec.md`
+
+Aplicado el 2026-12-30.
+
+- **Historia 7:** «Como persona de front-end que no conoce el proyecto, quiero entender en dos minutos qué aporta frente a axe y comprobarlo en mi ordenador».
+- **«Criterios de aceptación»:** añadir dos.
+  - «Cada dato del README se comprueba con un archivo del repo o un comando, y cada fallo dice de quién es: de SDS, sembrado por nosotros o frente a nuestra anotación».
+  - «Las instrucciones del README funcionan desde una copia limpia, con el SDS público y sin ramas locales».
+- **De paso:** marcar el criterio de la fase 4b, que estaba cumplido y sin marcar, y cambiar «Escribir en Figma» de «Fuera de alcance» por «Escribir en Figma fuera de los límites del principio 8». El «Qué no hace» del README sale de esa lista.
+
+### c. Qué puede ejecutar alguien de fuera
+
+**Las instrucciones del README actual no funcionan fuera.** El paso 4 falla en `addon-vitest` y en `addon-mcp` con `ERESOLVE`: piden Storybook 11 y el SDS público trae 8.6. Nuestro salto a la 11, con los addons, son 7 commits que solo existen en local. Para el ejemplo no hacen falta.
+
+Esta receta sí funciona. Probada entera el 2026-12-29 desde un clon limpio del `main` local (`d4beca7`), con la carpeta de navegadores vacía, en Linux y con Node 26. Dos salvedades: en GitHub aún faltan los 18 commits, y en este ordenador Storybook necesita además `NODE_OPTIONS=--report-exclude-network` (`notes/phase0-environment.md`). Sin datos en macOS y Windows.
+
+```bash
+git clone https://github.com/ivanalbizu/a11y-intent-diff.git && cd a11y-intent-diff
+npm ci
+npx playwright install --only-shell chromium
+git clone https://github.com/figma/sds.git sds
+git -C sds checkout 05525f7
+cd sds && npm ci && npm run storybook      # se queda en marcha
+npm run compare -- dialog                  # en otra terminal, en la raíz
+```
+
+| Qué | Necesita | Resultado fuera |
+| --- | --- | --- |
+| `npm test`, `npm run typecheck`, `npm run intent -- dialog` | Solo este repo | Funciona |
+| `npm run tokens` | El clon de SDS | Las 5 parejas de la fase 5 |
+| `npm run compare -- dialog`, `npm run reality -- <story>` | Y su Storybook 8.6 en marcha | **Los mismos 6 fallos** que en nuestra rama; `heading.level` queda en «sin datos» |
+| `compare` de `tabs` y de `input-field` | Lo mismo | Los mismos fallos que en nuestra rama: 4 y 1 |
+| Servidor MCP `a11y-intent-diff` | Lo mismo | Responde con sus 3 herramientas |
+| `compare` de `button` | Lo mismo | 7 de 12 en «sin datos»: `story-button-icon-only` la añadimos nosotros (se espera 20 s a que cargue) y `states` sale del Storybook MCP |
+| Skill `/a11y-report` | Storybook 11 con sus addons de MCP y Vitest | No: el SDS público no responde en `/mcp` |
+| Los fallos sembrados | Nuestras ramas | No. Como parches son 10 KB: 8 de los 9 aplican sobre el SDS público, y en Dialog, Tabs e Input field `compare` da los mismos fallos que en `seeded-bugs-2`. El de Button Icon Only choca con los imports de Storybook 11 |
+| `npm run marks -- --ref phase4b-verify` | Una rama local | No |
+
+**Fuera de esta fase:** que `compare` diga «esta story no existe» en lugar de esperar 20 s. El README recomienda `dialog`, `tabs` e `input-field`.
+
+### d. Estructura del README
+
+Lector: alguien de front-end que no conoce el proyecto y le dedica dos minutos. Tope: 450 palabras, sin contar tablas ni código.
+
+| Sección | Qué dice | Se comprueba con |
+| --- | --- | --- |
+| Título y una frase | Compara la accesibilidad que pide el diseño con la que el componente expone en un navegador real. Resumen de 3 líneas en inglés (pregunta 3) | — |
+| El problema | axe comprueba reglas generales: que el diálogo tenga nombre. No sabe cuál se pidió | `npm run axe`, `intent/dialog.json` |
+| Un ejemplo real | Captura del diálogo de SDS y las 6 primeras filas de la tabla de a, con su origen. Una frase: la intención la anotamos nosotros, no Figma. Una línea con el panel de Tabs | `npm run compare`, `npm run axe`, nota del caso |
+| Cómo funciona | Cuatro líneas: intención (de Figma a un JSON), realidad (navegador), comparación (código) e informe (Claude). Qué decide el código y qué es juicio | `core/`, `.claude/skills/a11y-report/` |
+| Pruébalo | La receta de c, qué debe salir y qué necesita además la skill | La propia receta |
+| Qué no hace | No sustituye a axe ni a un lector de pantalla. Sin intención anotada no compara nada, y hoy la tienen 4 componentes. Solo Chromium y React; ni páginas enteras ni CI. Y cuánto detecta: a ciegas, 3 de 4 fallos sembrados; el que se perdió llevó a una comprobación nueva | `spec.md`, `notes/phase4b-generalization.md` |
+| Más | Enlaces a `specs/`, `notes/` y `report/`, y la licencia | — |
+
+**Qué se conserva y qué sobra del actual:**
+
+| Hoy | Propuesta |
+| --- | --- |
+| Primera línea | Se reescribe para quien no conoce MCP |
+| «Arranque» y «Primer prompt» | Fuera: son la fase 0, ya cerrada, y fallan en el paso 4 |
+| «Figma (opcional)» | Fuera: es una nota de uso propio y para probar el proyecto no hace falta Figma |
+| «Estructura» | Fuera: le faltan carpetas. La completa está en `CLAUDE.md` |
+| «Núcleo» | Se queda `compare`; `intent` y `reality`, en una línea; `typecheck`, fuera |
+| Frase del servidor MCP | Se queda |
+
+**No entra en el README, porque no se puede comprobar desde el repo:** el «hasta un 57 %» de `spec.md`, que viene de una fuente externa. Tampoco el plugin de tokens de SDS: solo se ha visto en un Figma simulado.
+
+### e. Informes que se enseñan
+
+Ninguno de los dos juegos sirve tal cual. Los dos miden SDS con fallos sembrados y sus tablas no dicen cuáles lo son:
+
+| | `main` (fase 4) | `phase4b-verify` |
+| --- | --- | --- |
+| Rama de `sds/` | `seeded-bugs` | `seeded-bugs-2` |
+| Causas | 13 | 19 |
+| De ellas, sembradas | 5 | 10 |
+| `npm run marks` | Falla en 3 de los 4 informes | Pasa |
+
+Quien abra `report/dialog.md` leerá que en SDS Escape no cierra el diálogo. No es verdad: lo rompimos nosotros.
+
+**Propuesta:** en `report/*.md`, informes nuevos sobre SDS sin sembrar. Los 4 de `phase4b-verify`, en `report/seeded-bugs-2/`, con un `README.md` que avise de que llevan fallos nuestros. Los de la fase 4 quedan en el historial. `report/tokens/` no cambia.
+
+**Previsión**, a partir de `compare` sin sembrar: 9 causas (Dialog 5, Tabs 3 e Input field 1), 2 huecos, 1 candidata y 1 J pendiente. De las 9, 4 son de SDS (nombre del diálogo, clic fuera, foco del panel y la errata «Nuetral») y 5, frente a nuestra anotación.
+
+### f. Datos para la entrada del blog
+
+Solo anotados. Se escribe en otra sesión.
+
+- **El hilo:** un mismo fallo en tres stories. axe ve dos si alguien abre el diálogo; en la tercera pasa, porque el nombre es prestado.
+- **La demostración:** el control del botón «Menu». Basta con cambiar su `aria-label` en el DOM antes de abrir el diálogo.
+- **La causa, en código público:** líneas 83 y 111 de `Dialog.tsx`, y el aviso de React Aria en la consola.
+- **El detalle de Storybook:** con el diálogo cerrado, las tres stories pasan. Con una `play` que lo abre, las 2 violaciones salen como avisos y la ejecución no falla.
+- **El detalle de axe:** con solo reglas WCAG A y AA, 0 en las tres.
+- **Lo que no se sostuvo:** los encabezados, y que «real» no es lo mismo que «de SDS» (5 de 12).
+- **La prueba a ciegas:** 3 de 4. El fallo perdido llevó a la comprobación de foco visible, y esa encontró el panel de Tabs.
+- **Qué se oye:** las frases de Orca y NVDA de `notes/phase1-findings.md`.
+- **Lo que no se puede decir:** que `story-dialog` incumpla WCAG, porque tiene nombre; ni que el plugin de tokens de SDS falle.
+- **Por decidir antes de publicarla:** si se avisa a SDS. El 2026-12-29, buscar «dialog» en los issues de `figma/sds` no daba ningún resultado.
+
+### g. Hecho cuando
+
+1. Seguir el README al pie de la letra, en una copia limpia, da las cifras que dice el README.
+2. Cada dato tiene su comando o su archivo en la nota del caso, y cada fallo, su origen.
+3. Quien no conoce el proyecto contesta, solo con el README, a las cinco preguntas: qué problema resuelve, un ejemplo, cómo funciona, cómo se prueba y qué no hace.
+4. Lo que se sube se ha revisado antes, y cada push se ha pedido.
+
+### h. Preguntas abiertas
+
+**Decididas el 2026-12-30: las siete con la opción recomendada.**
+
+1. **¿Se acepta el enfoque afinado?** Recomendada: **sí**, «axe comprueba que haya nombre; la intención dice cuál», con nombre, orden de foco y cierre. Alternativa: centrarlo en el foco del panel de Tabs. Es de SDS y no depende de nuestra anotación, pero no enseña para qué sirve la intención.
+2. **¿Cómo se comprueba lo que dice axe?** Recomendada: **un comando nuevo, `npm run axe -- <componente>`**, con `axe-core` como dependencia. Sin él, nadie de fuera puede comprobar la columna de axe: el SDS público no trae el addon y las stories empiezan cerradas. Alternativa: solo la nota con el resultado, sin código nuevo, y hay que creérselo.
+3. **¿En qué idioma va el README?** Recomendada: **español, con un resumen de 3 líneas en inglés al principio**. Las specs, las notas, los informes y la salida de `compare` están en español: un README en inglés llevaría a archivos que su lector no entiende. Alternativas: solo inglés, que llega a más gente pero con ese salto; o los dos, que hay que mantener a la par.
+4. **¿Capturas o vídeo?** Recomendada: **una captura**, la del diálogo abierto, con texto alternativo. La salida de los comandos va como texto: se copia y se puede leer con un lector. Sin vídeo, porque un nombre accesible no se ve, y habría que subtitularlo y rehacerlo con cada cambio. Alternativa: dejar un vídeo corto con lector de pantalla para el blog.
+5. **¿Qué se hace con `sds/` para quien quiera probarlo?** Recomendada: **el SDS público, fijado en `05525f7`**, sin publicar nada más. Da el ejemplo entero. Alternativas: añadir los fallos sembrados como parches (10 KB), para repetir también el banco; o un fork público con las 3 ramas, que serviría además para la skill y para la CI aplazada, pero es otro repo que mantener.
+6. **¿Qué informes quedan en `report/`?** Recomendada: **nuevos, sin fallos sembrados**, y los de `phase4b-verify` en una subcarpeta. Alternativa: traer los de `phase4b-verify` a `report/` con un aviso arriba. No hay que ejecutar nada, pero el ejemplo del README no coincidiría con su informe.
+7. **¿Qué licencia lleva el repo?** Recomendada: **MIT**, como SDS. Hoy no tiene ninguna, y sin licencia nadie puede reutilizar el código aunque se vea.
+
 ## Referencias de diseño
 
 - Figma Console MCP: conecta con un plugin en desarrollo (Desktop Bridge) por WebSocket en localhost. `codeSpec.accessibility` describe el código, no la intención: `role`, `ariaLabel`, `ariaRequired`, `keyboardInteractions`, `contrastRatio`, `focusVisible`, `semanticElement`, `supportsDisabled`, `supportsError` y `renderedSize`. Detalle en `notes/phase3-research.md`.
