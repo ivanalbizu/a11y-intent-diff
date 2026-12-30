@@ -60,6 +60,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | No sustituye a axe: el contraste tiene regla en axe | `node -p "require('axe-core').getRules(['wcag143']).map((r) => r.ruleId)"` | `color-contrast` |
 | y `compare` no lo mira | `grep -ri contrast core/compare` | Nada |
 | No sustituye a un lector de pantalla | `npm run compare -- input-field` | `si se oye lo decide un lector (Orca)` |
+| Los informes dan 9 discrepancias en SDS sin fallos nuestros | `grep -oE '[0-9]+ discrepancias' report/*.md` | `dialog.md:5 discrepancias`, `tabs.md:3 discrepancias`, `input-field.md:1 discrepancias`, `button.md:0 discrepancias` |
 | Hay intención de 4 componentes | `ls intent` | `button.json`, `dialog.json`, `input-field.json`, `tabs.json` |
 | La skill no funciona con el SDS público: su Storybook no tiene MCP | `curl -s -o /dev/null -w '%{http_code}' http://localhost:6006/mcp` | `404` |
 
@@ -78,7 +79,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | El que se perdió llevó a comprobar el foco visible, y así salió el panel de Tabs | `notes/phase4b-generalization.md` | `La comprobación ya ha encontrado un fallo real fuera de la lista` |
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
 
-**Faltan**, porque salen de otras subtareas: los informes (4), la captura (5), la licencia (6) y la instalación desde cero (7).
+**Faltan**, porque salen de otras subtareas: la captura (5), la licencia (6) y la instalación desde cero (7).
 
 ## Lo que no va al README
 
@@ -126,9 +127,23 @@ git checkout links && git -C sds checkout src
 - **`button` tarda 20 s** y deja `story-button-icon-only` en «sin datos»: esa story la añadimos nosotros y el SDS público no la tiene.
 - **`compare` da lo mismo que antes** de compartir con él la elección de stories. Solo varían los ids aleatorios de React Aria.
 
+## Los informes
+
+Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`, `plan.md`, `tasks.md` ni los informes anteriores (subtarea 4). Salió justo la previsión de plan.md, e: 9 discrepancias, 2 huecos, 1 candidata y 1 juicio pendiente. Ninguna es de las sembradas.
+
+| Origen | Discrepancias |
+| --- | --- |
+| SDS (4) | Dialog #1 nombre, Dialog #4 clic fuera, Tabs #1 el panel no muestra el foco, Tabs #3 «Nuetral» |
+| Nuestra anotación (5) | Dialog #2 «Refund», Dialog #3 descripción, Dialog #5 orden del foco, Tabs #2 grupo sin nombre, Input field #1 `autocomplete` |
+
+- **Frente a [seeded-bugs.md](seeded-bugs.md):** están las 12 reales, con la severidad de siempre. Dialog #1 junta la 1 y la 2; la 9 es el hueco H1 de Button y la 10, la candidata C1.
+- **Lo que añaden a estas notas se comprobó aparte,** en el navegador y con TypeScript: la fila «Jake» de body-bleed sí muestra el foco, `InputField` acepta `autoComplete`, y `Button` rechaza `isPending` en su tipo aunque funciona si se fuerza.
+- **`npm run marks`** pasa con ellos; con los de la fase 4 fallaba.
+
 ## Lo aprendido
 
 - **Un 0 de axe puede significar dos cosas:** que la regla pasa o que no había nada que mirar. Con el diálogo cerrado es lo segundo. Por eso el comando dice también dónde pasa la regla.
 - **Un control también se comprueba.** El primer intento del control 1 dio 0: quitaba el atributo al montar y React Aria lo volvía a poner. Se vio al mirar el nombre en el árbol, no el resultado de axe.
 - **Hay que probar también un caso que axe sí ve.** Con el contraste sembrado en Input field, el comando decía a la vez que `color-contrast` fallaba y pasaba: axe pone la regla en las dos listas si unos elementos cumplen y otros no. Ahora solo «pasa» si no falla en ninguno.
+- **El hueco H1 de Button es más débil de lo que decían las notas.** `Button` acepta `aria-pressed` y llega al DOM. Lo que falta es que SDS lo documente o lo enseñe. No se veía porque el manifest que leemos describe IconButton.
 - **axe no puede correr dos veces a la vez con la misma copia.** El addon tiene la suya en la página, así que el comando lleva otra y deja la del addon como estaba.
