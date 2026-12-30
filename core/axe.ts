@@ -27,7 +27,7 @@ export interface AxeRun {
   violations: AxeRule[];
   /** Ids of the rules axe cannot settle and leaves to a person ("incomplete"). */
   review: string[];
-  /** Ids of the rules that found something to check and found it right. */
+  /** Ids of the rules that some element meets. The same rule can also be in violations or review, for other elements. */
   passes: string[];
 }
 
@@ -130,7 +130,8 @@ export function axeText(component: string, version: string, stories: AxeStory[])
   if (rules.size) lines.push('', 'FALLAN');
   for (const rule of rules.values()) {
     const fails = all.flatMap(({ where, run }) => run.violations.filter((v) => v.id === rule.id).map((v) => ({ where, elements: v.elements })));
-    const passes = all.filter(({ run }) => run.passes.includes(rule.id)).map(({ where }) => where);
+    const broken = (run: AxeRun) => run.violations.some((v) => v.id === rule.id) || run.review.includes(rule.id);
+    const passes = all.filter(({ run }) => run.passes.includes(rule.id) && !broken(run)).map(({ where }) => where);
     lines.push(`- ${rule.id} · ${rule.impact} · ${standard(rule.tags)} · ${rule.help}`);
     lines.push(`  falla: ${fails.map((f) => f.where).join(', ')}${passes.length ? ` | pasa: ${passes.join(', ')}` : ''}`);
     for (const html of new Set(fails.flatMap((f) => f.elements))) lines.push(`  elemento: ${cut(html)}`);

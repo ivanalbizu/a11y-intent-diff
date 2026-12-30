@@ -31,6 +31,16 @@ test('a rule is reported once: where it fails, where it passes and on which elem
   assert.deepEqual(out.match(/elemento: .*/g), [`elemento: ${DIALOG}`]);
 });
 
+test('a rule that some elements break does not pass there, even if others meet it', () => {
+  const id = 'aria-dialog-name';
+  const out = text(
+    { story: 'mixed', runs: [run('abierto', { violations: [noName()], passes: [id] })] },
+    { story: 'unsure', runs: [run('abierto', { review: [id], passes: [id] })] },
+    { story: 'named', runs: [run('abierto', { passes: [id] })] },
+  );
+  assert.equal(lineOf(out, 'falla:'), '  falla: mixed (abierto) | pasa: named (abierto)');
+});
+
 test('the output tells a WCAG rule from a best practice', () => {
   const contrast = { ...noName(), id: 'color-contrast', tags: ['cat.color', 'wcag2aa', 'wcag143', 'TTv5'] };
   const out = text({ story: 'one', runs: [run('al cargar', { violations: [noName(), contrast] })] });
