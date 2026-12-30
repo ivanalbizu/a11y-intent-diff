@@ -38,15 +38,23 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | La intención dice cuál | `npm run intent -- dialog story-dialog` | `name: Refund` |
 | axe no tiene reglas para el orden del foco (WCAG 2.4.3), los encabezados y etiquetas descriptivos (2.4.6) ni el foco visible (2.4.7) | `node -p "['wcag243', 'wcag246', 'wcag247'].map((c) => require('axe-core').getRules([c]).length)"` | `[ 0, 0, 0 ]` |
 | axe da 0 en las tres stories al cargar; abiertas, 0, 1 y 1 | `npm run axe -- dialog` | `story-dialog: 0 al cargar · 0 abierto`, `story-dialog-controlled: 0 al cargar · 1 abierto`, `story-dialog-body-bleed: 0 al cargar · 1 abierto` |
+| SDS tiene tres stories del diálogo | `grep -c '^export const Story' sds/src/stories/primitives/Dialog.stories.tsx` | `3` |
 | El 0 de `story-dialog` sale porque la regla se cumple | `npm run axe -- dialog` | `pasa: story-dialog (abierto)` |
 | Esa regla es de buenas prácticas, no de WCAG | `npm run axe -- dialog` | `aria-dialog-name · serious · best-practice` |
-| `compare` encuentra 6 fallos | `npm run compare -- dialog` | `6 fallan · 1 de juicio · 1 sin datos · 9 cumplen` |
+| `compare` encuentra 6 fallos en las tres stories | `npm run compare -- dialog` | `Dialog · 3 stories: story-dialog, story-dialog-controlled, story-dialog-body-bleed`, `17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican` |
+| Las filas 1 y 2 son un fallo y la 4, dos: son 6 claves, no las 6 filas | `npm run compare -- dialog` | `- name.from ·`, `- dismiss:outside-click ·`, `- description.linked ·`, `- name ·`, `- headings[0].text ·`, `- focusOrder ·` |
 | Filas 1 y 2: de dónde sale el nombre | `npm run compare -- dialog` | `story-dialog: aria-labelledby → button «Open Dialog» (fuera del componente); story-dialog-controlled: sin nombre; story-dialog-body-bleed: sin nombre` |
+| `story-dialog` lo toma del botón porque se abre con `DialogTrigger`; las otras dos, no | `grep -n 'Label dialog by the trigger' sds/node_modules/react-aria-components/src/Dialog.tsx` | `as a fallback if there is no title slot` |
+| Solo `story-dialog` usa `DialogButton`, que pone ese `DialogTrigger` | `grep -c '<DialogButton$' sds/src/stories/primitives/Dialog.stories.tsx; sed -n '65p' sds/src/ui/primitives/Dialog/Dialog.tsx` | `1`, `<DialogTrigger>` |
 | Fila 3: el clic fuera | `npm run compare -- dialog` | `dismiss:outside-click · componente · D`, `real: sigue abierto` |
 | Fila 4: el nombre y el título | `npm run compare -- dialog` | `esperado: «Refund»`, `real: «Open Dialog»` |
 | Fila 5: el orden del foco (`Icon Button` es Cerrar) | `npm run compare -- dialog` | `esperado: Amount → Refund → Cancel → Icon Button`, `real: Icon Button → Amount → Refund → Cancel` |
 | Fila 6: la descripción | `npm run compare -- dialog` | `real: aria-describedby ausente` |
+| La descripción es el texto del reembolso, en las tres stories | `grep -c 'The refund will be reflected' sds/src/stories/primitives/Dialog.stories.tsx` | `3` |
+| El navegador también prueba teclas y clics | `npm run compare -- dialog` | `clic en (5, 5)`, `primera vuelta tras abrir` |
 | Cada resultado dice si lo decide el código (D) o pide juicio (J) | `npm run compare -- dialog` | `· D ·`, `· J ·` |
+| Un ejemplo de juicio: de los botones que cierran, cuál cancela | `npm run compare -- dialog` | `visibles y cierran: button «Refund», button «Cancel»`, `qué botón cierra sin ejecutar la acción lo decide la skill` |
+| El «sin datos» sale porque SDS no trae el MCP de Storybook | `npm run compare -- dialog` | `el Storybook MCP no responde` |
 | Es el SDS público, en ese commit | `git -C sds rev-parse --short HEAD` | `05525f7` |
 | Y sin cambios nuestros | `git -C sds status --short` | Nada |
 | Filas 1 y 2, la causa: SDS marca el título para dar el nombre | `sed -n '83p' sds/src/ui/primitives/Dialog/Dialog.tsx` | `<TextHeading {...props} slot="title"` |
@@ -62,6 +70,9 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | No sustituye a un lector de pantalla | `npm run compare -- input-field` | `si se oye lo decide un lector (Orca)` |
 | Los informes dan 9 discrepancias en SDS sin fallos nuestros | `grep -oE '[0-9]+ discrepancias' report/*.md` | `dialog.md:5 discrepancias`, `tabs.md:3 discrepancias`, `input-field.md:1 discrepancias`, `button.md:0 discrepancias` |
 | Hay intención de 4 componentes | `ls intent` | `button.json`, `dialog.json`, `input-field.json`, `tabs.json` |
+| `button` va a medias: 7 de 12 comprobaciones quedan en «sin datos» | `npm run compare -- button` | `0 fallan · 0 de juicio · 7 sin datos · 4 cumplen · 1 no aplican` |
+| Sin intención no hay comparación | `npm run compare -- card` | `No encuentro la intención de «card»` |
+| El ejemplo no usa Figma ni Claude: el código solo se conecta a Storybook | `grep -rhoE 'https?://[a-z0-9.:/_-]+' core mcp` | `http://localhost:6006` |
 | La skill no funciona con el SDS público: su Storybook no tiene MCP | `curl -s -o /dev/null -w '%{http_code}' http://localhost:6006/mcp` | `404` |
 
 ## Datos del README: archivos
@@ -69,17 +80,25 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | Dato | Archivo | Dice |
 | --- | --- | --- |
 | La intención la decidimos nosotros | `notes/phase1-annotation-sheet.md` | `Las decisiones son del usuario` |
+| Fila 4, por qué «Refund»: el título de ahora no dice para qué es el diálogo | `report/dialog.md` | `no dice para qué es el diálogo` |
 | Un plugin propio la exporta de Figma a un JSON | `intent/dialog.json` | `"exporter": "a11y-intent-export` |
+| El plugin está en el repo | `figma-plugin/manifest.json` | `a11y-intent-export` |
 | Claude pone el juicio, no lo que ya decidió el código | `.claude/skills/a11y-report/SKILL.md` | `El código ya decidió lo determinista (D). Esta skill aporta el juicio (J)` |
+| Claude agrupa por causa y pone la severidad | `.claude/skills/a11y-report/SKILL.md` | `agrupar por causa, atribuir, juzgar los resultados J, proponer candidatas y asignar severidad` |
+| El proyecto también es un servidor MCP, con tres herramientas | `mcp/server.ts` | `'get_intent'`, `'get_reality'`, `'compare'` |
+| Claude Code las usa desde `.mcp.json` | `.mcp.json` | `"a11y-intent-diff"`, `mcp/server.ts` |
 | La skill usa el MCP de Storybook | `.claude/skills/a11y-report/SKILL.md` | `test-run` |
 | Solo Chromium | `core/reality/browser.ts` | `chromium.launch` |
 | Node 26 | `package.json` | `"node": ">=26"` |
 | Solo React; ni páginas enteras ni CI | `specs/spec.md` | `Frameworks distintos de React`, `Auditar páginas completas`, `Integración continua (CI)` |
 | A ciegas detecta 3 de 4 fallos sembrados | `notes/phase4b-generalization.md` | `Fallos sembrados: 3 de 4 detectados` |
+| Se pusieron en otra copia de SDS, sin que lo supiera quien medía | `specs/spec.md` | `ciego para la sesión que mide`, `Su registro queda fuera del repo hasta después de medir` |
 | El que se perdió llevó a comprobar el foco visible, y así salió el panel de Tabs | `notes/phase4b-generalization.md` | `La comprobación ya ha encontrado un fallo real fuera de la lista` |
+| Ese fallo, un botón que no muestra el foco, ya se detecta | `notes/phase4b-generalization.md` | `Button no muestra el foco`, `2-1 se detecta` |
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
+| La licencia del proyecto también es MIT | `LICENSE` | `MIT License` |
 
-La captura sale del comando de «La captura». **Faltan**, porque salen de otras subtareas: la licencia (6) y la instalación desde cero (7).
+La captura sale del comando de «La captura». **Falta** la instalación desde cero, porque sale de la subtarea 7.
 
 ## Lo que no va al README
 
@@ -162,6 +181,22 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 - **El botón que abre el diálogo no se ve:** queda justo detrás. Que también se llama «Open Dialog» (fila 2) lo tiene que decir el README con palabras, para todos.
 - **La letra es Inter y viene de Google Fonts.** Sin conexión, la imagen sale con otra.
 
+## El README
+
+- **Tiene 449 palabras; el tope son 450.** La cuenta deja fuera las tablas y los bloques de código, e incluye el resumen en inglés, el texto alternativo y las marcas de Markdown:
+
+  ```bash
+  awk '/^```/{c=!c;next} !c && !/^\|/' README.md | wc -w
+  ```
+
+- **Lleva marcado el idioma:** el texto, en `<div lang="es">`, y el resumen, en `<p lang="en">`. GitHub sirve sus páginas con `lang="en"`. Sin la marca, un lector de pantalla que siga `lang` leería el README con voz inglesa. Se comprobó con su API de Markdown que respeta `lang`, aunque quita `style` y `onclick`.
+- **Los comandos van sin comentarios detrás.** En zsh, la terminal de macOS, `#` no abre un comentario al pegar (`INTERACTIVE_COMMENTS`, apagada de serie según su manual; sin probar aquí). `npm run compare -- dialog # nota` buscaría una story llamada «#».
+- **Dos pruebas de lectura (2026-12-30),** con dos sesiones nuevas, solo con el README y sin la imagen. Las dos contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
+  - **La primera** marcó 22 frases con dudas. Se corrigieron 20, y por eso la tabla enfrenta ahora intención y realidad.
+  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo.
+  - **Quedan fuera a propósito** qué sale con `tabs` e `input-field` y en qué se diferencian las tres stories. Lo segundo está arriba (`DialogTrigger`), pero en el README parecería que la causa es el botón y no el título.
+  - **Sin datos:** por qué la X de cerrar debe ir la última. La ficha de anotación no lo dice.
+
 ## Los informes
 
 Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`, `plan.md`, `tasks.md` ni los informes anteriores (subtarea 4). Salió justo la previsión de plan.md, e: 9 discrepancias, 2 huecos, 1 candidata y 1 juicio pendiente. Ninguna es de las sembradas.
@@ -184,4 +219,8 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **El hueco H1 de Button es más débil de lo que decían las notas.** `Button` acepta `aria-pressed` y llega al DOM. Lo que falta es que SDS lo documente o lo enseñe. No se veía porque el manifest que leemos describe IconButton.
 - **Un archivo generado tiene que decir de qué código sale.** Los informes llevan la rama de `sds/` en la cabecera. Las capturas, no, y por eso costó ver que enseñaban fallos nuestros.
 - **Un texto alternativo se prueba con lo que lo acompaña.** Describía bien la imagen y aun así le faltaba la descripción. Se vio al leerlo junto a la tabla, fila por fila.
+- **Dos cifras iguales no son la misma cosa.** `compare` da 6 fallos y la tabla tiene 6 filas, pero las filas 1 y 2 son un solo fallo y la 4 son dos. Quien lo ejecute las contaría una a una, así que el README dice qué son.
+- **Una palabra con dos sentidos frena más que una desconocida.** «Figma» era la empresa y la herramienta; «código», el de SDS y el nuestro; «nombre», el accesible o el título. El lector acertó, pero tuvo que releer.
+- **Si pides dudas, siempre salen.** El segundo lector lo acertó todo y aun así marcó 16 frases. Sirven las que repiten los dos y las que se leyeron al revés («Por el otro» se entendió como «por otro lado»). El resto es querer saber más, y para eso están los enlaces.
+- **Una discrepancia se entiende si dice qué se esperaba.** Lo pide la constitución (principio 5), y la primera tabla del README solo lo decía en dos filas.
 - **axe no puede correr dos veces a la vez con la misma copia.** El addon tiene la suya en la página, así que el comando lleva otra y deja la del addon como estaba.

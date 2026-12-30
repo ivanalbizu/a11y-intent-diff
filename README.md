@@ -1,49 +1,104 @@
 # a11y-intent-diff
 
-Compara la intención de accesibilidad anotada en Figma con el árbol de accesibilidad real de cada componente en Storybook, usando Claude Code y MCP.
+<div lang="es">
 
-Proyecto personal de aprendizaje. La fuente de verdad es `specs/`: constitución, spec, plan y tareas.
+Compara la accesibilidad que pide el diseño con la que el componente expone en un navegador real.
 
-## Arranque
+<p lang="en">Compares the accessibility a design asks for with what the component exposes in a real browser. axe checks that a dialog has a name; this checks that it is the right one.</p>
 
-1. Instala la extensión de Claude Code en VS Code y comprueba que `claude` responde en la terminal integrada.
-2. En esta carpeta: `git init` y primer commit.
-3. Clona el proyecto de pruebas: `git clone https://github.com/figma/sds.git sds`
-4. En `sds/`:
-   ```bash
-   npm i
-   npx storybook add @storybook/addon-a11y
-   npx storybook add @storybook/addon-vitest
-   npx storybook add @storybook/addon-mcp
-   npm run storybook
-   ```
-5. Abre Claude Code en la raíz, aprueba los servidores de `.mcp.json` y compruébalos con `/mcp`.
-6. Primer prompt: «Lee CLAUDE.md y specs/ y dime qué tarea de la fase 0 toca».
+## El problema
 
-## Figma (opcional, con cuidado)
+[axe](https://github.com/dequelabs/axe-core) comprueba que un diálogo tenga nombre accesible. No sabe cuál pide el diseño ni en qué orden debe ir el foco.
 
-El MCP oficial de Figma no está en `.mcp.json` por la cuota de la cuenta Starter. Para una prueba puntual:
+## Un ejemplo real
+
+Un diálogo de [SDS](https://github.com/figma/sds), sistema de diseño público de Figma, sin modificar:
+
+![Diálogo de SDS abierto en el centro de una página vacía. Arriba a la derecha tiene una X para cerrarlo. Debajo, en este orden: el título «Open Dialog», un texto que explica cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](docs/dialog-open.png)
+
+El botón que lo abre no se ve en la captura. También se llama «Open Dialog».
+
+Es la [story](https://storybook.js.org/docs/get-started/whats-a-story) `story-dialog`. Hay otras dos: `story-dialog-controlled` y `story-dialog-body-bleed`.
+
+| Intención | Realidad | ¿Lo ve axe con el diálogo abierto? | Origen de la diferencia |
+| --- | --- | --- | --- |
+| 1. El nombre del diálogo sale de su título | En `controlled` y `body-bleed`, no tiene nombre | **Sí:** `aria-dialog-name` | SDS |
+| 2. Lo mismo | En `story-dialog`, sale del botón que lo abre. Parece correcto porque botón y título dicen lo mismo | No: hay un nombre y la regla pasa | SDS |
+| 3. Un clic fuera lo cierra | En las tres, sigue abierto | No | SDS |
+| 4. El nombre y el título dicen para qué es el diálogo: «Refund» (reembolso) | En `story-dialog`, los dos dicen «Open Dialog» | No | Nuestra anotación |
+| 5. Al tabular, la X de cerrar es la última parada | En `story-dialog`, es la primera | No | Nuestra anotación |
+| 6. El texto del reembolso está enlazado al diálogo como descripción (`aria-describedby`) | En las tres, no lo está | No | Nuestra anotación |
+
+- **SDS:** [su código](https://github.com/figma/sds/blob/05525f7/src/ui/primitives/Dialog/Dialog.tsx#L73-L116) también lo pide, pero no lo consigue.
+- **Nuestra anotación:** la intención la decidimos nosotros; SDS hace lo que escribieron sus autores.
+
+Otro fallo de SDS, en Tabs: cuando el foco llega al panel, nada lo indica. Aquí se detecta; axe, al cargar la story, no.
+
+## Cómo funciona
+
+1. **Intención:** se anota en Figma y un [plugin propio](figma-plugin/) la exporta a [JSON](intent/dialog.json).
+2. **Realidad:** un navegador abre la story, lee su árbol de accesibilidad y prueba teclas y clics.
+3. **Comparación:** un programa dice en qué no coinciden.
+4. **[Informe](report/dialog.md):** Claude agrupa por causa, pone la severidad y juzga lo que el programa no entiende: por su texto, qué botón cancela.
+
+## Pruébalo
+
+Necesitas Node 26, pero no Figma ni Claude.
 
 ```bash
-claude mcp add --transport http figma https://mcp.figma.com/mcp
+git clone https://github.com/ivanalbizu/a11y-intent-diff.git
+cd a11y-intent-diff
+npm ci
+npx playwright install --only-shell chromium
+git clone https://github.com/figma/sds.git sds
+git -C sds checkout 05525f7
+cd sds
+npm ci
+npm run storybook
 ```
 
-## Estructura
-
-- `specs/`: constitución, spec, plan y tareas (fuente de verdad).
-- `notes/`: hallazgos de la fase 1, banco de fallos sembrados y referencias.
-- `intent/`, `reality/`, `report/`: datos del diff.
-- `core/`: núcleo TypeScript (fase 4). `mcp/`: servidor MCP sobre el núcleo. `links/`: dónde mirar en el árbol y cómo abrir cada story.
-
-## Núcleo (fase 4)
-
-Con Storybook en marcha (`npm run storybook` dentro de `sds/`) y tras `npm i` en la raíz:
+En otra terminal, desde `a11y-intent-diff`:
 
 ```bash
-npm run intent  -- dialog story-dialog                     # reglas y valores de la intención
-npm run reality -- sds-primitives-dialog--story-dialog     # árbol recortado, foco y sondas; --write lo guarda en reality/
-npm run compare -- dialog                                  # discrepancias por clave; --json, --write
-npm run typecheck
+npm run compare -- dialog
 ```
 
-El mismo núcleo está disponible como servidor MCP (`a11y-intent-diff` en `.mcp.json`), con las herramientas `get_intent`, `get_reality` y `compare`. Apruébalo en Claude Code con `/mcp`.
+```text
+Dialog · 3 stories: story-dialog, story-dialog-controlled, story-dialog-body-bleed
+17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican
+```
+
+Las filas 1 y 2 son un fallo; la 4, dos. El de juicio lo decide Claude. El «sin datos» y el informe (`/a11y-report`, en Claude Code) necesitan el [MCP](https://modelcontextprotocol.io) de Storybook, que SDS no trae.
+
+```bash
+npm run axe -- dialog
+```
+
+```text
+Reglas que fallan en cada story:
+- story-dialog: 0 al cargar · 0 abierto
+- story-dialog-controlled: 0 al cargar · 1 abierto
+- story-dialog-body-bleed: 0 al cargar · 1 abierto
+```
+
+Valen también `tabs` e `input-field`; `button`, a medias. La intención y la realidad, por separado:
+
+```bash
+npm run intent -- dialog story-dialog
+npm run reality -- sds-primitives-dialog--story-dialog
+```
+
+Claude Code también puede usar `get_intent`, `get_reality` y `compare` por MCP (`.mcp.json`).
+
+## Qué no hace
+
+- **No sustituye a axe ni a un lector de pantalla:** `compare` no mira el contraste ni sabe qué se oye.
+- **Solo compara componentes con intención anotada:** Button, Dialog, Input field y Tabs.
+- **Solo Chromium y React.** Ni páginas enteras ni CI.
+- **No lo detecta todo:** a ciegas, encontró 3 de 4 fallos que pusimos en otra copia de SDS. El cuarto, un foco invisible, ya lo encuentra.
+
+## Más
+
+[Especificación](specs/spec.md) · [Origen de cada dato](notes/phase6-dialog-case.md) · [Informes](report/) · Licencia [MIT](LICENSE)
+
+</div>
