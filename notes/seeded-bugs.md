@@ -2,7 +2,7 @@
 
 Lista de verdad para medir el sistema: los 5 fallos sembrados en la rama `seeded-bugs` de `sds/` y las 11 discrepancias reales que SDS ya trae (fase 4, 16 entradas), más los 4 fallos del [banco ciego de la fase 4b](#banco-ciego-de-la-fase-4b), en la rama `seeded-bugs-2` (20 entradas), y la real #12, encontrada al aplicar las propuestas de la 4b (21 entradas; la regresión sigue midiendo las 16 de la fase 4). Revisada el 2026-12-16 frente a [los hallazgos de la fase 1](phase1-findings.md); motivos de los cambios en [phase2-testbed.md](phase2-testbed.md).
 
-- **Rama:** `seeded-bugs`, creada desde `a11y-intent-diff` (`fd56707`, SDS con Storybook 11), con un commit por fallo. `sds/` está fuera del git del proyecto: para rehacer el banco, aplica los cambios de [Cómo reproducirlo](#cómo-reproducirlo).
+- **Rama:** `seeded-bugs`, creada desde `a11y-intent-diff` (`fd56707`, SDS con Storybook 11), con un commit por fallo. `sds/` está fuera del git del proyecto, y las ramas y los commits suyos que cita esta nota solo existen en local; la base es el SDS público, `05525f7`. Para rehacer el banco, aplica los cambios de [Cómo reproducirlo](#cómo-reproducirlo).
 - **Nivel:** dónde está el fallo. *Componente* (afecta a todos sus usos) o *instancia* (una story concreta).
 - **Tipo:** *determinista* (se compara con una regla o un valor de intención) o *juicio*.
 - **Cómo se cuenta:** un fallo de componente cuenta una vez, aunque aparezca en varias stories. El informe tiene que atribuirlo al componente.
@@ -35,6 +35,8 @@ Base: `a11y-intent-diff` en `fd56707`. Los hashes son locales y cambian si se re
 | 5 | `6e9e014` | `src/ui/primitives/Fieldset/fieldset.css:25` | `--field-description-color`: `--sds-color-text-default-secondary` → `--sds-color-text-disabled-default` |
 
 ## Discrepancias reales (ya en SDS)
+
+**Solo 5 de las 12 son fallos de SDS** (#1, #2, #7, #11 y #12). Las otras 7 son diferencias con la intención que anotamos nosotros (`specs/plan.md`, «Fase 6: publicar», a).
 
 Detalle, severidad y evidencia en [phase1-findings.md](phase1-findings.md). Siguen presentes en la rama `seeded-bugs`: ningún fallo sembrado toca un elemento del que dependan.
 

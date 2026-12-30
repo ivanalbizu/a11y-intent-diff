@@ -1,6 +1,6 @@
 # Contraste de los tokens de color
 
-- **Generado:** 2026-12-29 con `npm run tokens -- --write` · `sds/`: rama `seeded-bugs-2`, commit `5f5cf19`
+- **Generado:** 2026-12-30 con `npm run tokens -- --write` · `sds/`: rama `main`, commit `05525f7`
 - **Fuente:** `sds/scripts/tokens/tokens.json` (variables de Figma). Todo es determinista (D) y sin severidad.
 - **Mínimos:** 4,5 para texto y 3 para iconos. El token no sabe el tamaño de la letra: con texto grande bastaría 3.
 - **Cifras** recortadas a dos decimales, nunca redondeadas hacia arriba.

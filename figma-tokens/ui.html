@@ -82,8 +82,8 @@
       current = msg;
       $('status').textContent = 'Listo.';
       $('file').textContent = 'Archivo: ' + msg.file + (
-        msg.fileCheck === 'expected' ? '. Es tu copia de siempre.'
-        : msg.fileCheck === 'other' ? '. OJO: no es tu copia de siempre.'
+        msg.fileCheck === 'expected' ? '. Es la copia de SDS de este proyecto.'
+        : msg.fileCheck === 'other' ? '. OJO: no es la copia de SDS de este proyecto.'
         : '. No puedo leer su clave: comprueba el nombre.');
       $('total').textContent = msg.collections.length + ' colecciones · ' + msg.total + ' variables';
       $('print').textContent = msg.fingerprint;

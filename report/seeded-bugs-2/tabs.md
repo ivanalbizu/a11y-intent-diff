@@ -1,5 +1,7 @@
 # Tabs: intención frente a realidad
 
+**Con fallos sembrados por nosotros: no mide SDS tal como lo publica Figma.** Cuáles son, en [README.md](README.md).
+
 - **Generado:** 2026-12-18 con la skill `a11y-report` · `sds/` en la rama `seeded-bugs-2`
 - **Stories:** story-tabs
 - **Fuentes:** `compare` (a11y-intent-diff) · axe vía `test-run` (estado inicial) · manifest `docs-show sds-primitives-tabs` (describe Tabs)

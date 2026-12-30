@@ -1,5 +1,7 @@
 # Fase 4b: generalización
 
+Las ramas `phase4b-measure` (`afd1d57`) y `phase4b-verify` (`32772fd`) solo existen en local, igual que las de `sds/`. Los informes de `phase4b-verify` están en [report/seeded-bugs-2/](../report/seeded-bugs-2/README.md); los de `phase4b-measure` no se publican.
+
 ## Siembra (tarea 1)
 
 2026-12-17. Copiado del registro sellado al contar (tarea 4). La tabla de fallos y la reproducción están en [seeded-bugs.md](seeded-bugs.md#banco-ciego-de-la-fase-4b). Lo que sigue se escribió antes de medir y no se ha corregido; el resultado está en «Conteo».

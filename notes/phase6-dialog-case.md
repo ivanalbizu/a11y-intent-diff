@@ -286,6 +286,21 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **`npm run marks`** pasa con ellos; con los de la fase 4 fallaba.
 - **Las capturas de `reality/` tenían el mismo problema** (subtarea 4b): eran de la rama `seeded-bugs`. Las 6 nuevas salen de la misma copia que los informes, y las únicas sondas que fallan en ellas son de SDS: el clic fuera y el foco del panel de Tabs.
 
+## La revisión antes del primer push
+
+Hecha el 2026-12-30 (subtarea 8) sobre los 28 commits que faltaban en GitHub. Primero, búsquedas en cada línea añadida o quitada en cada commit, en los mensajes y en los autores. Después, el diff entero leído por bloques.
+
+| Qué se buscó | Resultado |
+| --- | --- |
+| Correos y autores | Solo la dirección noreply de GitHub, que ya era pública, y la de la línea `Co-Authored-By` |
+| Claves, tokens, contraseñas e IP | 0 |
+| Datos personales o de una empresa | 0 |
+| Rutas locales | El nombre de un disco, dos rutas de Windows y una carpeta temporal. Ya no están en los archivos, pero siguen en commits anteriores. `../a11y-intent-diff-sealed/`, donde estuvo el registro sellado, se queda: ya era pública |
+| Clave del archivo de Figma | Se queda: ya era pública, y el archivo está cerrado desde el 2026-12-30 |
+| Enlaces entre archivos y a apartados | Ninguno roto |
+
+La lectura sacó 14 puntos dudosos. Se corrigieron 13: frases que ya no eran verdad, fallos que no decían de quién eran, una afirmación más firme que su prueba, y rutas y redacción. El otro se dejó como estaba. Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 8.
+
 ## Lo aprendido
 
 - **Un 0 de axe puede significar dos cosas:** que la regla pasa o que no había nada que mirar. Con el diálogo cerrado es lo segundo. Por eso el comando dice también dónde pasa la regla.
@@ -303,3 +318,8 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **Un consejo también se prueba.** El README iba a decir «no uses `npm audit fix`», y es justo el que corrige esos fallos. El que rompe Storybook es `--force`.
 - **«Desde cero» incluye las cachés.** Con la de npm llena, `npm ci` tarda 1 s y no demuestra que los paquetes sigan publicados.
 - **Una causa se mide antes de escribirla.** El primer `compare` tardó 22 s y parecía cosa del arranque de Storybook. El segundo tardó 23.
+- **Quitar una línea no la despublica.** Sigue en el commit que la añadió, así que se busca en cada commit y no solo en el diff final. Y se hace antes del primer push: después ya puede haber copias.
+- **Una búsqueda que da 0 también necesita un control.** La primera cortaba las líneas a 260 caracteres y escondía coincidencias. La segunda se probó en un repo de prueba, con un ejemplo de cada cosa añadido y borrado después, y los encuentra todos.
+- **El presente caduca.** «Hoy», «siguen abiertas» y «falla» ya no eran verdad en cuatro sitios. Con la fecha o en pasado no hay que volver a revisarlos.
+- **La cabecera de un informe también dice de quién es el fallo.** El de contraste se generó en `seeded-bugs-2`, y los 5 fallos de SDS parecían nuestros. Con el SDS público solo cambia esa línea.
+- **El aviso va en cada archivo.** A un informe se llega por un enlace directo, sin pasar por el README de su carpeta.

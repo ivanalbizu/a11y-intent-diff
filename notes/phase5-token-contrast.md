@@ -52,7 +52,7 @@ theme.css     --sds-color-background-danger-default: var(--sds-color-red-500)
 
 `app.mjs` conserva el alias: el semántico sale como `var()` a la primitiva, no como un color copiado. Con el JSON exportado genera un `theme.css` que solo se distingue en las 10 primitivas `Blue` y en los `disabled`.
 
-**El plugin que trae SDS no se pudo usar tal cual.** En un Figma simulado falla antes de abrir su ventana, porque los estilos `Blur` no tienen color. Además escribe el espacio de nombres `org.sds`, y `app.mjs` busca `com.figma.sds`: termina con «Done!» y deja fuera la mitad del CSS. Se usó una copia corregida que solo lee variables, en `figma-tokens/`:
+**El plugin que trae SDS no se usó tal cual.** En un Figma simulado falla antes de abrir su ventana, porque los estilos `Blur` no tienen color (su `code.js:232` pide el de todos los efectos). Además escribe el espacio de nombres `org.sds`, y `app.mjs` busca `com.figma.sds`: termina con «Done!» y deja fuera la mitad del CSS. Se usó una copia corregida que solo lee variables, en `figma-tokens/`:
 
 - **Como plugin:** importar `manifest.json` en la app de escritorio de Figma (Windows).
 - **Desde Linux, sin plugin:** pegar `console.js` en la consola de Figma web. Si F12 no responde ahí, abrir antes las herramientas en una pestaña vacía y cargar Figma en ella. Es el mismo código que `code.js`: si cambia uno, hay que cambiar el otro.

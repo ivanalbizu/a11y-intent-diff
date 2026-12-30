@@ -23,7 +23,7 @@ Guía paso a paso para quien empieza con Figma. Recoge lo que hicimos en la fase
 
 ## 3. Dónde está cada componente
 
-Enlaces directos a los componentes en tu copia. Abren la página correcta con el componente seleccionado:
+Enlaces directos a los componentes en la copia de este proyecto. Abren la página correcta con el componente seleccionado, pero solo le funcionan a quien tenga acceso a ese archivo. En otra copia, busca el componente por su página:
 
 | Componente | Página | Enlace |
 | --- | --- | --- |

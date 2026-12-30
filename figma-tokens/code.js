@@ -5,7 +5,8 @@
 // Adapted from figma/sds, scripts/tokens/figma-plugin-token-json/code.js
 // (MIT License, Copyright (c) 2024 Figma; see LICENSE). What changes, and why:
 //   - It does not read styles. The original does, and the «Blur» ones have no color:
-//     it fails there, before opening its window.
+//     it fails there, before opening its window (seen in its code and in a simulated Figma,
+//     never run in the real one).
 //   - An alias to a variable that is gone does not stop it: it is exported and listed.
 //   - Namespace com.figma.sds, the one tokens.json and app.mjs use (the original writes org.sds).
 //   - Async variables API, and a window with a summary, a fingerprint and a download button.

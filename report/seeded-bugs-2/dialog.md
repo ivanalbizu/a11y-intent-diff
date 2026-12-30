@@ -1,5 +1,7 @@
 # Dialog: intención frente a realidad
 
+**Con fallos sembrados por nosotros: no mide SDS tal como lo publica Figma.** Cuáles son, en [README.md](README.md).
+
 - **Generado:** 2026-12-18 con la skill `a11y-report` · `sds/` en la rama `seeded-bugs-2`
 - **Stories:** story-dialog, story-dialog-controlled, story-dialog-body-bleed
 - **Fuentes:** `compare` (a11y-intent-diff) · axe vía `test-run` (estado inicial) · manifest `docs-show sds-primitives-dialog` (describe Dialog)
@@ -55,6 +57,6 @@ Ninguno.
 - axe analiza el estado inicial: el diálogo está cerrado y no se analiza; las 0 violaciones solo cubren el disparador.
 - #1a y #5 están relacionados: aunque `aria-labelledby` apunte al título (#1), el título de story-dialog dice «Open Dialog» y no «Refund» (#5). Se arreglan distinto.
 - #3 y #2: en story-dialog-body-bleed, sin Escape ni un Cancel que cierre, la única salida de teclado es «Refund».
-- #4: los botones del diálogo son `Button`; el mismo fallo de foco visible aparece en `report/button.md` #2. Probablemente una sola causa en el estilo de foco de `Button` (J, sin comprobar en código).
+- #4: los botones del diálogo son `Button`; el mismo fallo de foco visible aparece en [button.md](button.md) #2. Probablemente una sola causa en el estilo de foco de `Button` (J, sin comprobar en código).
 - `get_reality` [story-dialog] da `modal=false` en la raíz y `ariaModal: false`, con el fondo `inert`. Ninguna clave de la intención lo pide: no es discrepancia.
 - 1 llamada a `get_reality` (sin `steps`), para ver si la descripción está dentro de la raíz (#7). La duda de #2 la resolvió `docs-show`.

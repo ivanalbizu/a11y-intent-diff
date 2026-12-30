@@ -697,7 +697,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, a la altur
 ### b. Qué se escribe
 
 - **Plugin nuevo** `figma-marks/` (`a11y-diff-marks`), aparte del exportador (pregunta abierta 1). Tiene tres acciones: cargar, escribir las marcas de un componente y borrar las marcas.
-- **Dónde:** en la página `A11y intent`, que creaste tú en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho.
+- **Dónde:** en la página `A11y intent`, creada a mano en la fase 3, y nunca dentro del frame. Es un frame contenedor hermano, `a11y-diff/<componente>`, con auto layout vertical y 360 px de ancho.
 - **Franja de marcas** (decidido el 2026-12-21, tras la subtarea 4): las columnas van en una franja a la derecha de todo el lienzo, no junto a cada frame. La regla anterior (80 px a la derecha del propio frame y sus hermanas) hacía que las columnas taparan a los vecinos: la de Input field pisaba el grupo de Tabs y la columna de Tabs.
   - **Borde de la franja:** el borde más a la derecha de los hijos del padre del frame (la página o la sección) cuyo nombre no empieza por `a11y-diff/`, más 80 px. Las marcas ya escritas no cuentan, así que escribir los componentes de uno en uno no mueve nada.
   - **Un puesto por componente**, de 360 + 80 px. Los puestos se reparten entre los componentes del JSON cuyo frame está en ese padre, ordenados por el borde derecho de su grupo (el frame y sus hermanas Include y `| A11y intent`), de derecha a izquierda; si empatan, por nombre. El primer puesto es para el componente más cercano a la franja.
@@ -743,7 +743,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, a la altur
 2. **D, en el plugin:** después de escribir, el plugin cuenta los nodos con el prefijo (Dialog: 13 capas, que son 1 contenedor, 1 cabecera y 11 tarjetas, más un texto en cada una salvo el contenedor: 25 nodos) y compara las huellas antes y después. Después de borrar: 0 nodos y la misma huella que antes de la primera escritura.
 3. **D, exportador intacto:** volver a exportar Dialog con el plugin de la fase 3 da un JSON igual a `intent/dialog.json` salvo `exportedAt`.
 4. **D, código:** un grep en `figma-marks/code.js` solo encuentra las llamadas que modifican el documento de la tabla de arriba.
-5. **Visual (lo miras tú):** captura de la página con las columnas en la franja, cada una a la altura de su frame, sin tapar nada, y los componentes sin cambios.
+5. **Visual (lo mira una persona):** captura de la página con las columnas en la franja, cada una a la altura de su frame, sin tapar nada, y los componentes sin cambios.
 
 ### f. Preguntas abiertas
 
@@ -757,7 +757,7 @@ Lleva al diseño lo que ya dicen los informes: una capa por hallazgo, a la altur
 
 ## Fase 5: parte determinista en CI (propuesta y aplazada el 2026-12-29)
 
-**Aplazada:** no se implementa. El motivo y cuándo retomarla están en `tasks.md`. Las cinco preguntas siguen abiertas y las cifras son de ese día.
+**Aplazada:** no se implementa. El motivo y cuándo retomarla están en `tasks.md`. Las cifras son de ese día. De las cinco preguntas, la fase 6 resolvió la 4 (los informes de `main`) y la 5 (axe); las otras tres siguen abiertas.
 
 GitHub Actions repite lo que ya decide el código y avisa si algo cambia. No juzga y no llama a ningún LLM.
 
@@ -874,7 +874,7 @@ CI no lo hace y no lo da por revisado:
 
 ### h. Preguntas abiertas
 
-1. **¿De dónde saca CI el código de `sds/`?** Recomendada: **fork público**, fijado por SHA. Alternativa si no quieres otro repo: los parches.
+1. **¿De dónde saca CI el código de `sds/`?** Recomendada: **fork público**, fijado por SHA. Alternativa, sin otro repo: los parches.
 2. **¿Contra qué rama compara?** Recomendada: **solo `seeded-bugs-2`**. Se apoya en las otras dos y tiene los dos bancos de fallos. Alternativa: las tres, con tres líneas base y el triple de ejecuciones; añade un control sin fallos sembrados.
 3. **¿Una discrepancia que desaparece rompe CI?** Recomendada: **sí**. Con `sds/` fijado, nada se arregla solo: o cambió la intención o el núcleo dejó de detectar. Alternativa: solo un aviso.
 4. **¿Qué informes quedan en `main`?** Recomendada: **traer los 4 de `phase4b-verify`**. Pasan `marks` y son de la misma rama que la línea base; los de la fase 4 quedan en el historial. Alternativa: añadir «Ninguno.» a los 3 que fallan, y dejar en `main` informes de `seeded-bugs`.
@@ -984,7 +984,7 @@ Aplicado el 2026-12-29.
 
 ## Fase 6: publicar (propuesta el 2026-12-29, aceptada el 2026-12-30)
 
-Primera parte: el README y el caso en el que se apoya. La entrada del blog va después, en otra sesión. Lo que ya está aplicado se marca en las subtareas de `tasks.md`.
+Primera parte: el README y el caso en el que se apoya. La entrada del blog va después, en otra sesión. Salvo donde se da otra fecha, describe el repo el 2026-12-29, antes de aplicar nada: «hoy» y «README actual» son de ese día. Lo que ya está aplicado se marca en las subtareas de `tasks.md`.
 
 ### a. El caso, comprobado
 

@@ -2,6 +2,8 @@
 
 Diseño en [plan.md](../specs/plan.md), «Fase 5: marcar discrepancias en el canvas». Tareas en [tasks.md](../specs/tasks.md), fase 5.
 
+Las ramas `phase4b-measure` y `phase4b-verify` solo existen en local, así que `npm run marks -- --ref phase4b-verify` no funciona en otro clon. Los informes de la segunda (commit `32772fd`) son los de [report/seeded-bugs-2/](../report/seeded-bugs-2/README.md).
+
 ## Subtarea 1: `npm run marks` (2026-12-19)
 
 `core/marks.ts`, que se ejecuta con `npm run marks -- --ref <rama>`, lee `report/*.md` e `intent/*.json` de la rama con `git show` y escribe `marks/<rama>.json` (`a11y-diff-marks/1`, carpeta en `.gitignore`). No usa Figma ni red.
@@ -11,7 +13,7 @@ Diseño en [plan.md](../specs/plan.md), «Fase 5: marcar discrepancias en el can
 - **«Resumen» cuenta causas, no filas.** En Dialog, la causa 1 tiene dos filas: 1a (Media) y 1b (Alta). El resumen dice 10 discrepancias (2 Alta · 4 Media · 4 Baja) y la tabla tiene 11 filas. Por eso la comprobación agrupa las filas por el número del `#` y da a cada causa la severidad más alta de sus filas. Así cuadran las cuatro cifras.
 - **El JSON copia filas, no causas.** Cada fila tiene su story, su real y su severidad, y fundirlas sería decidir algo (J). En `phase4b-verify` salen 19 causas en 20 filas, 2 huecos, 1 candidata y 1 J pendiente. Decidido el 2026-12-19: una tarjeta por fila. Dialog queda con 11 tarjetas y el total con 23. El plan tenía 10 y 22, porque se contó por causas.
 - **Sin comillas invertidas en ningún campo** (decidido el 2026-12-19). En el canvas se verían tal cual: `` `button «Cancel»` `` queda como button «Cancel». El plan solo las quitaba de la evidencia.
-- **La comprobación estricta detecta informes de otro formato.** Los informes de `main` (fase 4) escriben «Ninguna. …» en «Candidatas», y el formato fijado después pide «Ninguno». `npm run marks -- --ref main` falla con 3 problemas y no escribe nada. `phase4b-measure` y `phase4b-verify` pasan.
+- **La comprobación estricta detecta informes de otro formato.** Los informes que tenía `main` (fase 4) escribían «Ninguna. …» en «Candidatas», y el formato fijado después pide «Ninguno». `npm run marks -- --ref main` fallaba con 3 problemas y no escribía nada. `phase4b-measure` y `phase4b-verify` pasan, y `main` también desde el 2026-12-30, con los informes nuevos de la fase 6.
 - **Evidencia corta:** el recorte respeta las palabras, así que a veces se queda bastante por debajo de 140. Dialog #2 queda en 119, porque la palabra siguiente era larga. El máximo en `phase4b-verify` es 137.
 - **Seguridad del argumento:** la rama solo admite `[A-Za-z0-9._/-]`, no puede empezar por `-` y se pasa a `git` con `execFile` (sin shell). Si la rama no existe, el error lo dice.
 
@@ -71,11 +73,11 @@ Plugin aparte del exportador (`a11y-diff-marks`, id `a11y-diff-marks-dev`). El m
 
 - **Las hermanas se buscan por nombre**, como en el exportador. Si el frame está renombrado o dentro de una sección y sus hermanas no, la posición solo tiene en cuenta el frame. El anuncio dice qué hermanas usó.
 - **«Capas que quitaría» cuenta solo los nodos con prefijo.** Un texto sin prefijo dentro de una tarjeta se va con ella, pero no entra en la cuenta. Esto coincide con el recuento del plan («cuenta los nodos con el prefijo»). En la subtarea 5 hay que decidir si los textos de las tarjetas llevan prefijo, porque eso cambia el recuento.
-- **La subtarea 4 necesita Windows.** En Linux no hay app de escritorio que importe un plugin desde su manifest (fase 3). Hay que copiar `figma-marks/` y `marks/phase4b-verify.json` a la partición compartida (`/mnt/Datos`), como se hizo con el exportador.
+- **La subtarea 4 necesita Windows.** En Linux no hay app de escritorio que importe un plugin desde su manifest (fase 3). Hay que copiar `figma-marks/` y `marks/phase4b-verify.json` a la partición de Windows, como se hizo con el exportador.
 
 ## Subtarea 4: el anuncio en Figma (2026-12-21)
 
-En Windows, con la app de escritorio: plugin importado desde `D:\figma-marks\manifest.json` y `D:\marks\phase4b-verify.json` cargado con el selector. Seis capturas (no versionadas, en la partición compartida).
+En Windows, con la app de escritorio: plugin importado desde `figma-marks/manifest.json` y `marks/phase4b-verify.json` cargado con el selector, los dos copiados a la partición de Windows. Seis capturas (no versionadas, en la partición compartida).
 
 ### Qué se vio
 
