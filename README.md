@@ -4,7 +4,7 @@
 
 Compara la accesibilidad que pide el diseño con la que el componente expone en un navegador real.
 
-<p lang="en">Compares the accessibility a design asks for with what the component exposes in a real browser. axe checks that a dialog has a name; this checks that it is the right one.</p>
+<p lang="en"><strong>English:</strong> Compares the accessibility a design asks for with what the component exposes in a real browser. axe checks that a dialog has a name; this checks that it is the right one.</p>
 
 ## El problema
 
@@ -16,7 +16,7 @@ Un diálogo de [SDS](https://github.com/figma/sds), sistema de diseño público 
 
 ![Diálogo de SDS abierto en el centro de una página vacía. Arriba a la derecha tiene una X para cerrarlo. Debajo, en este orden: el título «Open Dialog», un texto que explica cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](docs/dialog-open.png)
 
-El botón que lo abre queda tapado y también se llama «Open Dialog».
+El botón que lo abre queda tapado; también se llama «Open Dialog».
 
 Es la [story](https://storybook.js.org/docs/get-started/whats-a-story) `story-dialog`. Hay otras dos: `story-dialog-controlled` y `story-dialog-body-bleed`.
 
