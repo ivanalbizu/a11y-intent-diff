@@ -189,11 +189,11 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
   awk '/^```/{c=!c;next} !c && !/^\|/' README.md | wc -w
   ```
 
-- **Lleva marcado el idioma:** el texto, en `<div lang="es">`, y el resumen, en `<p lang="en">`. GitHub sirve sus páginas con `lang="en"`. Sin la marca, un lector de pantalla que siga `lang` leería el README con voz inglesa. Se comprobó con su API de Markdown que respeta `lang`, aunque quita `style` y `onclick`.
+- **Lleva marcado el idioma:** el texto, en `<div lang="es">`, y el resumen, en `<p lang="en">`. GitHub sirve sus páginas con `lang="en"`. Sin la marca, un lector de pantalla que siga `lang` leería el README con voz inglesa. Se comprobó con su API de Markdown que respeta `lang`, aunque quita `style` y `onclick`. Los bloques de salida van sin nombre de lenguaje, porque GitHub convierte `text` en `lang="text"`.
 - **Los comandos van sin comentarios detrás.** En zsh, la terminal de macOS, `#` no abre un comentario al pegar (`INTERACTIVE_COMMENTS`, apagada de serie según su manual; sin probar aquí). `npm run compare -- dialog # nota` buscaría una story llamada «#».
 - **Dos pruebas de lectura (2026-12-30),** con dos sesiones nuevas, solo con el README y sin la imagen. Las dos contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
   - **La primera** marcó 22 frases con dudas. Se corrigieron 20, y por eso la tabla enfrenta ahora intención y realidad.
-  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo, ni los cambios de la subtarea 7.
+  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo, ni los cambios de las subtareas 7 y 9.
   - **Quedan fuera a propósito** qué sale con `tabs` e `input-field` y en qué se diferencian las tres stories. Lo segundo está arriba (`DialogTrigger`), pero en el README parecería que la causa es el botón y no el título.
   - **Sin datos:** por qué la X de cerrar debe ir la última. La ficha de anotación no lo dice.
 
@@ -203,7 +203,7 @@ Hecha el 2026-12-30 (subtarea 7) en Linux, con Node 26.15.0 y npm 11.21.3. **Los
 
 - **Se hizo dos veces.** La primera, con los 13 comandos de entonces, también salió bien, pero descubrió que el README hacía arrancar un Storybook con fallos de seguridad. Se añadió la línea `npm install --no-save` y se repitió entera, con las mismas cifras. Lo que sigue es la segunda.
 - **Los comandos salen del README con un script,** que los escribe sin cambiarlos en dos terminales.
-- **Solo cambia de dónde lee el primer `git clone`:** de la copia local (`54fdefe`), porque en GitHub faltaban 26 commits. Desde GitHub se prueba en la subtarea 9.
+- **El primer `git clone` leyó de la copia local** (`54fdefe`), porque en GitHub faltaban 26 commits. **Ya se ha probado también desde GitHub** (`46b31d4`, el mismo día, subtarea 9): los 14 comandos, las 6 líneas, las cifras de las dos tablas y los avisos salen igual. Las comprobaciones sueltas que van detrás de las tablas no se repitieron. Después se retocó el README, sin cambiar ningún comando, y la prueba entera con la copia local volvió a salir igual.
 - **La carpeta de navegadores estaba vacía** (`PLAYWRIGHT_BROWSERS_PATH`).
 - **Solo en este equipo,** Storybook necesita `NODE_OPTIONS=--report-exclude-network` ([phase0-environment.md](phase0-environment.md)). Se puso como variable de entorno y solo para ese comando.
 
@@ -301,6 +301,30 @@ Hecha el 2026-12-30 (subtarea 8) sobre los 28 commits que faltaban en GitHub. Pr
 
 La lectura sacó 14 puntos dudosos. Se corrigieron 13: frases que ya no eran verdad, fallos que no decían de quién eran, una afirmación más firme que su prueba, y rutas y redacción. El otro se dejó como estaba. Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 8.
 
+## Lo publicado, visto en GitHub
+
+Hecho el 2026-12-30 (subtarea 9) sobre `46b31d4`, sin iniciar sesión, con la ventana a 1280 px y a 390 px.
+
+| Qué se miró | Resultado |
+| --- | --- |
+| README | GitHub reconoce la licencia MIT, respeta los dos `lang` y enseña la captura con su texto alternativo entero. El árbol de accesibilidad da la tabla con sus cabeceras |
+| Esta nota, `seeded-bugs.md` y `report/dialog.md` | Si una tabla no cabe, se desplaza ella y no la página. En `report/dialog.md` se probó con el teclado: Tab llega a la tabla y las flechas la mueven |
+| `report/seeded-bugs-2/` | Al abrir la carpeta sale su README, y los cuatro informes empiezan por el aviso |
+| 31 enlaces externos distintos | 30 llevan a lo que dice el texto y uno está roto. El de `Dialog.tsx#L73-L116` marca esas 44 líneas en `05525f7` |
+| Los 9 enlaces internos del README y los 7 que van a un apartado | Todos llegan, también los tres con tildes |
+| 4 enlaces al archivo de Figma | Piden registrarse o iniciar sesión, como se esperaba |
+
+Lo que salió:
+
+- **Un enlace roto:** figma-linux en Flathub (`references.md`). La página responde 200, pero dice «This application has been delisted». Se quitó.
+- **Un dato que no era verdad:** `references.md` decía que Figma Console MCP «no lee anotaciones». Su documentación tiene `figma_get_annotations`, y [phase3-research.md](phase3-research.md) ya lo había visto en el código. Corregido.
+- **GitHub pone `lang="text"` a los bloques marcados como `text`.** Los dos bloques de salida del README perdían así el español, y axe daba `valid-lang` (serious, WCAG 3.1.2). Sin esa marca heredan el `es` y axe no da nada.
+- **En un móvil no se ve de quién es cada fallo.** La columna «Origen de la diferencia» queda fuera. Entre 390 y 412 px, además, el corte cae entre dos columnas y no se nota que falta una. Ahora las viñetas de debajo dicen también qué filas son de cada uno.
+- **Las demás páginas salen con `lang="en"`.** Solo el README lleva marcado el español. Las notas, las specs y los informes, no. Se queda así.
+- **La última columna de los informes,** «Claves (tipo)», queda fuera a 1280 px. La tabla de `report/dialog.md` mide 1054 px y GitHub le da 1012 como mucho. Se queda así.
+
+Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 9.
+
 ## Lo aprendido
 
 - **Un 0 de axe puede significar dos cosas:** que la regla pasa o que no había nada que mirar. Con el diálogo cerrado es lo segundo. Por eso el comando dice también dónde pasa la regla.
@@ -323,3 +347,7 @@ La lectura sacó 14 puntos dudosos. Se corrigieron 13: frases que ya no eran ver
 - **El presente caduca.** «Hoy», «siguen abiertas» y «falla» ya no eran verdad en cuatro sitios. Con la fecha o en pasado no hay que volver a revisarlos.
 - **La cabecera de un informe también dice de quién es el fallo.** El de contraste se generó en `seeded-bugs-2`, y los 5 fallos de SDS parecían nuestros. Con el SDS público solo cambia esa línea.
 - **El aviso va en cada archivo.** A un informe se llega por un enlace directo, sin pasar por el README de su carpeta.
+- **Un 200 no dice que la página siga ahí.** Flathub responde 200 con una aplicación retirada, así que un comprobador de enlaces lo daría por bueno. Las notas sabían desde la fase 3 que estaba retirada: faltaba buscar quién la enlazaba.
+- **Se comprueba la página publicada, no el Markdown.** El idioma del README estaba marcado y probado con la API de GitHub. Aun así, en dos bloques lo pisaba un `lang` que añade el propio GitHub.
+- **axe mira que haya un idioma válido, no que sea el del texto.** Las notas están en español, salen con `lang="en"` y pasan. Es el mismo caso que el nombre del diálogo.
+- **Que una tabla se desplace no quiere decir que se note.** Las medidas salían bien. Que el corte caía entre dos columnas solo se vio en la captura.

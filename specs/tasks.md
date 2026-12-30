@@ -113,7 +113,12 @@ Diseño en `plan.md`, «Fase 6: publicar». *Aceptada el 2026-12-30, con las sie
     - Cada fallo dice de quién es. `report/tokens/contrast.md` se regenera con el SDS público, los cuatro informes de `report/seeded-bugs-2/` llevan su aviso y `notes/seeded-bugs.md` dice que, de las 12 discrepancias «reales», 5 son fallos de SDS.
     - Del plugin de tokens de SDS se dice cómo se vio el fallo: en su código y en un Figma simulado, no en el real.
     - La IP de red local de `notes/phase0-environment.md` y las menciones a «la empresa» se quedan: ya eran públicas y no identifican a nadie.
-  - [ ] 9. Primer push, solo cuando se confirme. *Hecho cuando* la tabla, la captura y los enlaces se ven bien en GitHub. *Se comprueba* abriendo cada enlace y repitiendo la subtarea 7 desde el clon de GitHub.
+  - [x] 9. Primer push, solo cuando se confirme. *Hecho cuando* la tabla, la captura y los enlaces se ven bien en GitHub. *Se comprueba* abriendo cada enlace y repitiendo la subtarea 7 desde el clon de GitHub. *Hecho el 2026-12-30:* 29 commits subidos, hasta `46b31d4`, con `main` como única rama. La tabla y la captura se ven, la subtarea 7 da lo mismo desde el clon de GitHub y 30 de los 31 enlaces externos llevan a lo que dicen. Detalle en `notes/phase6-dialog-case.md`, «Lo publicado, visto en GitHub». Decidido el mismo día:
+    - El enlace roto, el de figma-linux en `notes/references.md`, se quita: Flathub retiró la aplicación y `notes/phase3-research.md` ya lo explica. De paso se corrige lo que esa página decía de Figma Console MCP y se cambian dos direcciones que redirigían.
+    - Los dos bloques de salida del README pierden la marca `text`, que GitHub convertía en un idioma no válido.
+    - Las viñetas de debajo de la tabla del README dicen qué filas son de SDS y cuáles de nuestra anotación, porque en un móvil esa columna no se ve. Se acortan tres frases para seguir en 450 palabras.
+    - Las notas, las specs y los informes se quedan sin marcar el idioma: habría que tocar cada archivo y la plantilla de los informes. Las tablas de los informes tampoco cambian.
+    - El «About» del repo estaba vacío. Se pone a mano en GitHub: «Compares the accessibility a design asks for with what the component exposes in a real browser».
   - [ ] 10. Cerrar: lo aprendido en la nota, `docs/` y `report/seeded-bugs-2/` en «Estructura» de `CLAUDE.md` y los criterios nuevos de `spec.md` marcados. *Hecho cuando* se cumplen los cuatro puntos de plan.md, g. *Se comprueba* uno a uno.
 - [ ] Entrada del blog. En otra sesión, con los datos de plan.md, f.
 
