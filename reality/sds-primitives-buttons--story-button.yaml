@@ -25,3 +25,4 @@ focus:
 probes:
   keys.activate:Enter: "cumple: activa · Enter con el foco en el elemento → data-pressed"
   keys.activate:Space: "cumple: activa · Space con el foco en el elemento → data-pressed"
+  focus.visible: "cumple: el foco se ve en todas · Tab por 1 de 1 paradas"

@@ -13,7 +13,7 @@ named:
       firstHeadingInRoot: false
   description: sin datos
   attrs:
-    aria-labelledby: "react-aria911676200-:r1:"
+    aria-labelledby: "react-aria8766195853-:r1:"
   states:
     - focused
     - modal=false
@@ -21,7 +21,7 @@ tree:
   - 'dialog "Open Dialog" [focused, modal=false] (nombre: aria-labelledby)':
       - 'button "Dismiss dialog" (nombre: aria-label)':
           - image
-      - 'heading "Open Dialog" [level=2] (nombre: content)'
+      - 'heading "Open Dialog" [level=3] (nombre: content)'
       - "paragraph: The refund will be reflected in the customer’s bank account 2 to 3 bus…"
       - 'textbox "Amount" (nombre: aria-labelledby)'
       - 'button "Refund" (nombre: content)'
@@ -54,8 +54,9 @@ focus:
 probes:
   focus.initial: "cumple: en la raíz · foco tras abrir: dialog «Open Dialog»"
   focus.trap: "cumple: no sale · Tab × 6: dialog «Open Dialog» → button «Dismiss dialog» → textbox «Amount» → button «Refund» → button «Cancel» → button «Dismiss dialog» → textbox «Amount»"
-  dismiss:Escape: "falla: sigue abierto · Escape → la raíz sigue en el árbol"
-  dismiss:outside-click: "falla: sigue abierto · clic en (5, 5), sobre div.dialog-container → la raíz sigue en el árbol"
+  dismiss:Escape: "cumple: se cierra · Escape → la raíz desaparece"
+  dismiss:outside-click: "falla: sigue abierto · clic en (5, 5), fuera de la raíz, sobre div.dialog-container (1280×720, toda la ventana; contiene la raíz) → la raíz sigue en el árbol"
   dismiss:buttons: "cumple: cierran: button «Dismiss dialog», button «Refund», button «Cancel» · button «Dismiss dialog»: cierra; button «Refund»: cierra; button «Cancel»: cierra"
   dismiss.visibleButton: "cumple: visibles y cierran: button «Dismiss dialog», button «Refund», button «Cancel» · button «Dismiss dialog»: cierra; button «Refund»: cierra; button «Cancel»: cierra"
   focus.return: "cumple: vuelve al disparador · tras cerrar con button «Dismiss dialog», foco en button «Open Dialog»"
+  focus.visible: "cumple: el foco se ve en todas · Tab por 4 de 4 paradas"

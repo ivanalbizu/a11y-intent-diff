@@ -41,3 +41,4 @@ probes:
   keys.wrap: "cumple: desde la última, ArrowRight → pestaña 1 · desde pestaña 1: ArrowRight → pestaña 2, ArrowLeft → pestaña 1, End → pestaña 5, Home → pestaña 1, End y ArrowRight → pestaña 1 (de 5)"
   activation.default: "cumple: automatic (la flecha selecciona) · tras ArrowRight: foco en pestaña 2, seleccionada pestaña 2"
   panel.focus: "cumple: Tab lleva al panel · panel sin enfocables; Tab desde la pestaña seleccionada"
+  focus.visible: "falla: sin cambio visible: tabpanel «Default» · Tab por 2 de 2 paradas; en las que fallan, captura (±8 px) idéntica y estilos de foco iguales"

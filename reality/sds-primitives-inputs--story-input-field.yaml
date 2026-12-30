@@ -2,19 +2,30 @@
 story: sds-primitives-inputs--story-input-field
 state: inicial
 named:
-  node: textbox «I am a placeholder»
-  nameFrom: placeholder
+  node: textbox «I am a field»
+  nameFrom: aria-labelledby
+  nameTargets:
+    - tag: label
+      role: null
+      text: I am a field
+      inRoot: true
+      visible: true
+      firstHeadingInRoot: false
   description: I am a description
   describedBy:
-    - id: "react-aria9676613902-:r3:"
+    - id: "react-aria6260678142-:r3:"
       exists: true
       text: I am a description
       inRoot: true
+  labels:
+    - text: I am a field
+      visible: true
   attrs:
-    aria-describedby: "react-aria9676613902-:r3:"
+    aria-labelledby: "react-aria6260678142-:r1:"
+    aria-describedby: "react-aria6260678142-:r3:"
     type: email
 tree:
-  - 'textbox "I am a placeholder" (nombre: placeholder) (descripción: "I am a description")'
+  - 'textbox "I am a field" (nombre: aria-labelledby) (descripción: "I am a description")'
 background:
   elements: 2
   inert: 0
@@ -24,6 +35,8 @@ background:
 focus:
   initial: (body)
   sequence:
-    - textbox «I am a placeholder»
+    - textbox «I am a field»
     - (body) (fuera)
-    - textbox «I am a placeholder»
+    - textbox «I am a field»
+probes:
+  focus.visible: "cumple: el foco se ve en todas · Tab por 1 de 1 paradas"

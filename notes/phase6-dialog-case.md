@@ -139,6 +139,7 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **Frente a [seeded-bugs.md](seeded-bugs.md):** están las 12 reales, con la severidad de siempre. Dialog #1 junta la 1 y la 2; la 9 es el hueco H1 de Button y la 10, la candidata C1.
 - **Lo que añaden a estas notas se comprobó aparte,** en el navegador y con TypeScript: la fila «Jake» de body-bleed sí muestra el foco, `InputField` acepta `autoComplete`, y `Button` rechaza `isPending` en su tipo aunque funciona si se fuerza.
 - **`npm run marks`** pasa con ellos; con los de la fase 4 fallaba.
+- **Las capturas de `reality/` tenían el mismo problema** (subtarea 4b): eran de la rama `seeded-bugs`. Las 6 nuevas salen de la misma copia que los informes, y las únicas sondas que fallan en ellas son de SDS: el clic fuera y el foco del panel de Tabs.
 
 ## Lo aprendido
 
@@ -146,4 +147,5 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **Un control también se comprueba.** El primer intento del control 1 dio 0: quitaba el atributo al montar y React Aria lo volvía a poner. Se vio al mirar el nombre en el árbol, no el resultado de axe.
 - **Hay que probar también un caso que axe sí ve.** Con el contraste sembrado en Input field, el comando decía a la vez que `color-contrast` fallaba y pasaba: axe pone la regla en las dos listas si unos elementos cumplen y otros no. Ahora solo «pasa» si no falla en ninguno.
 - **El hueco H1 de Button es más débil de lo que decían las notas.** `Button` acepta `aria-pressed` y llega al DOM. Lo que falta es que SDS lo documente o lo enseñe. No se veía porque el manifest que leemos describe IconButton.
+- **Un archivo generado tiene que decir de qué código sale.** Los informes llevan la rama de `sds/` en la cabecera. Las capturas, no, y por eso costó ver que enseñaban fallos nuestros.
 - **axe no puede correr dos veces a la vez con la misma copia.** El addon tiene la suya en la página, así que el comando lleva otra y deja la del addon como estaba.
