@@ -5,7 +5,7 @@
 // seen in a single story, or a J with the same status everywhere but a different actual
 // value per story. The judgement skill may then name another level, next to this one.
 
-import { loadIntent, shortStory } from '../intent.ts';
+import { loadIntent, pickInstances, shortStory } from '../intent.ts';
 import { loadLinks } from '../links.ts';
 import { launch } from '../reality/browser.ts';
 import { captureStory } from '../reality/capture.ts';
@@ -55,8 +55,7 @@ export async function compare(component: string, story?: string): Promise<Compar
   const intent = await loadIntent(component);
   const links = await loadLinks(component);
   await assertStorybook();
-  const instances = intent.instances.filter((i) => !story || i.story === story || shortStory(i.story) === story);
-  if (!instances.length) throw new Error(`«${story}» no es una story de ${intent.component}: ${intent.instances.map((i) => i.story).join(', ')}`);
+  const instances = pickInstances(intent, story);
 
   const browser = await launch();
   const realities: Reality[] = [];

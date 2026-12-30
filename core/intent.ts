@@ -39,6 +39,13 @@ export async function findByStory(story: string): Promise<{ intent: Intent; inst
   throw new Error(`Ninguna intención tiene la story «${story}»`);
 }
 
+/** Every instance of the component, or just the asked story (full or short id). */
+export function pickInstances(intent: Intent, story?: string): IntentInstance[] {
+  const found = intent.instances.filter((i) => !story || i.story === story || shortStory(i.story) === story);
+  if (!found.length) throw new Error(`«${story}» no es una story de ${intent.component}: ${intent.instances.map((i) => i.story).join(', ')}`);
+  return found;
+}
+
 export const isNoData = (v: unknown) => v === undefined || v === null || v === NO_DATA;
 
 /** Compact view for get_intent: component rules and, if asked, one instance's values. */

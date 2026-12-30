@@ -2,11 +2,13 @@
 //   node core/cli.ts intent  <component> [story]
 //   node core/cli.ts reality <story> [--write] [--steps '<yaml list of steps>']
 //   node core/cli.ts compare <component> [story] [--json] [--write]
+//   node core/cli.ts axe     <component> [story]
 //   node core/cli.ts marks --ref <branch>
 //   node core/cli.ts tokens [--write]
 
 import { parse } from 'yaml';
 import { compareComponent, getIntent, getReality } from './api.ts';
+import { axeComponent } from './axe.ts';
 import { buildMarks } from './marks.ts';
 import { tokenContrast } from './tokens.ts';
 
@@ -29,6 +31,9 @@ async function main(): Promise<string> {
     case 'compare':
       if (!args[0]) throw new Error('Uso: npm run compare -- <componente> [story] [--json] [--write]');
       return compareComponent(args[0], args[1], { json: flag('--json'), write: flag('--write') });
+    case 'axe':
+      if (!args[0]) throw new Error('Uso: npm run axe -- <componente> [story]');
+      return axeComponent(args[0], args[1]);
     case 'marks': {
       const ref = option('--ref');
       if (!ref) throw new Error('Uso: npm run marks -- --ref <rama>');
@@ -37,7 +42,7 @@ async function main(): Promise<string> {
     case 'tokens':
       return tokenContrast({ write: flag('--write') });
     default:
-      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story] · marks --ref <rama> · tokens [--write]');
+      throw new Error('Comandos: intent <componente> [story] · reality <story> · compare <componente> [story] · axe <componente> [story] · marks --ref <rama> · tokens [--write]');
   }
 }
 

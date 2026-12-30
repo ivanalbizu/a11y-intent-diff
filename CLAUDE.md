@@ -39,7 +39,7 @@ intent/     intención exportada de Figma (fase 3)
 figma-plugin/  plugin de exportación de la intención (fase 3, solo lectura)
 figma-marks/   plugin que escribe y borra las marcas a11y-diff/ en el canvas (fase 5)
 figma-tokens/  exporta las variables de Figma al formato de tokens.json (fase 5, solo lectura)
-core/       núcleo TypeScript: intent, reality y compare (fase 4); tokens, contraste de color (fase 5)
+core/       núcleo TypeScript: intent, reality y compare (fase 4); tokens, contraste de color (fase 5); axe (fase 6)
 mcp/        servidor MCP fino sobre el núcleo (fase 4)
 links/      dónde mirar en el árbol y cómo abrir cada story (local, no es intención)
 reality/    snapshots del árbol de accesibilidad
