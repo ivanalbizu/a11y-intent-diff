@@ -79,7 +79,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | El que se perdió llevó a comprobar el foco visible, y así salió el panel de Tabs | `notes/phase4b-generalization.md` | `La comprobación ya ha encontrado un fallo real fuera de la lista` |
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
 
-**Faltan**, porque salen de otras subtareas: la captura (5), la licencia (6) y la instalación desde cero (7).
+La captura sale del comando de «La captura». **Faltan**, porque salen de otras subtareas: la licencia (6) y la instalación desde cero (7).
 
 ## Lo que no va al README
 
@@ -127,6 +127,41 @@ git checkout links && git -C sds checkout src
 - **`button` tarda 20 s** y deja `story-button-icon-only` en «sin datos»: esa story la añadimos nosotros y el SDS público no la tiene.
 - **`compare` da lo mismo que antes** de compartir con él la elección de stories. Solo varían los ids aleatorios de React Aria.
 
+## La captura
+
+![Diálogo de SDS abierto en el centro de una página vacía. Arriba a la derecha tiene una X para cerrarlo. Debajo, en este orden: el título «Open Dialog», un texto que explica cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](../docs/dialog-open.png)
+
+`docs/dialog-open.png` es `story-dialog` abierta, con el SDS público sin tocar. El README usa la misma imagen con el mismo texto alternativo. Para rehacerla:
+
+```bash
+mkdir -p docs
+node --input-type=module <<'EOF'
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 800, height: 450 }, deviceScaleFactor: 2 });
+await page.goto('http://localhost:6006/iframe.html?id=sds-primitives-dialog--story-dialog&viewMode=story');
+await page.getByRole('button', { name: 'Open Dialog' }).click();
+await page.getByRole('dialog').waitFor();
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: 'docs/dialog-open.png' });
+await browser.close();
+EOF
+```
+
+Qué da el texto alternativo a cada fila de la tabla que va al README:
+
+| Fila | Lo que hace falta saber | En el texto |
+| --- | --- | --- |
+| 1 y 2 | El diálogo tiene un título a la vista | «el título «Open Dialog»» |
+| 3 | Hay sitio fuera del diálogo donde hacer clic | «en el centro de una página vacía» |
+| 4 | El título no dice para qué es; «Refund», sí | «Open Dialog», «Refund» y «cuándo llega el reembolso» |
+| 5 | Qué controles hay, en qué orden se ven y dónde está Cerrar | La X, arriba; después «Amount», «Refund» y «Cancel» |
+| 6 | Hay una descripción | «un texto que explica cuándo llega el reembolso» |
+
+- **La descripción no estaba en la tarea,** que pedía el título, el campo, los botones y la X. Sin ella, la fila 6 no se entiende.
+- **El botón que abre el diálogo no se ve:** queda justo detrás. Que también se llama «Open Dialog» (fila 2) lo tiene que decir el README con palabras, para todos.
+- **La letra es Inter y viene de Google Fonts.** Sin conexión, la imagen sale con otra.
+
 ## Los informes
 
 Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`, `plan.md`, `tasks.md` ni los informes anteriores (subtarea 4). Salió justo la previsión de plan.md, e: 9 discrepancias, 2 huecos, 1 candidata y 1 juicio pendiente. Ninguna es de las sembradas.
@@ -148,4 +183,5 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **Hay que probar también un caso que axe sí ve.** Con el contraste sembrado en Input field, el comando decía a la vez que `color-contrast` fallaba y pasaba: axe pone la regla en las dos listas si unos elementos cumplen y otros no. Ahora solo «pasa» si no falla en ninguno.
 - **El hueco H1 de Button es más débil de lo que decían las notas.** `Button` acepta `aria-pressed` y llega al DOM. Lo que falta es que SDS lo documente o lo enseñe. No se veía porque el manifest que leemos describe IconButton.
 - **Un archivo generado tiene que decir de qué código sale.** Los informes llevan la rama de `sds/` en la cabecera. Las capturas, no, y por eso costó ver que enseñaban fallos nuestros.
+- **Un texto alternativo se prueba con lo que lo acompaña.** Describía bien la imagen y aun así le faltaba la descripción. Se vio al leerlo junto a la tabla, fila por fila.
 - **axe no puede correr dos veces a la vez con la misma copia.** El addon tiene la suya en la página, así que el comando lleva otra y deja la del addon como estaba.
