@@ -1053,13 +1053,17 @@ Aplicado el 2026-12-30.
 
 Esta receta sí funciona. Probada entera el 2026-12-29 desde un clon limpio del `main` local (`d4beca7`), con la carpeta de navegadores vacía, en Linux y con Node 26. Dos salvedades: en GitHub aún faltan los 18 commits, y en este ordenador Storybook necesita además `NODE_OPTIONS=--report-exclude-network` (`notes/phase0-environment.md`). Sin datos en macOS y Windows.
 
+*Cambiada el 2026-12-30 (subtarea 7):* se añade la línea `npm install --no-save`, porque SDS fija Storybook 8.6.18 y Vite 6.4.1, que tienen fallos de seguridad conocidos. Repetida entera, da las mismas cifras. Detalle en `notes/phase6-dialog-case.md`, «Por qué el README cambia Storybook y Vite».
+
 ```bash
 git clone https://github.com/ivanalbizu/a11y-intent-diff.git && cd a11y-intent-diff
 npm ci
 npx playwright install --only-shell chromium
 git clone https://github.com/figma/sds.git sds
 git -C sds checkout 05525f7
-cd sds && npm ci && npm run storybook      # se queda en marcha
+cd sds && npm ci
+npm install --no-save storybook@8.6.20 vite@6.4.6   # corrige fallos de seguridad
+npm run storybook                          # se queda en marcha
 npm run compare -- dialog                  # en otra terminal, en la raíz
 ```
 
