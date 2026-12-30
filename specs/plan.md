@@ -1138,7 +1138,7 @@ Solo anotados. Se escribe en otra sesión.
 - **La prueba a ciegas:** 3 de 4. El fallo perdido llevó a la comprobación de foco visible, y esa encontró el panel de Tabs.
 - **Qué se oye:** las frases de Orca y NVDA de `notes/phase1-findings.md`.
 - **Lo que no se puede decir:** que `story-dialog` incumpla WCAG, porque tiene nombre; ni que el plugin de tokens de SDS falle.
-- **Por decidir antes de publicarla:** si se avisa a SDS. El 2026-12-29, buscar «dialog» en los issues de `figma/sds` no daba ningún resultado.
+- **Se avisa a SDS antes de publicarla** (decidido el 2026-12-30): tres issues en `figma/sds`, uno por fallo, sin esperar respuesta para publicar. Son el título que no da nombre al diálogo ([#66](https://github.com/figma/sds/issues/66)), el clic fuera que no lo cierra ([#67](https://github.com/figma/sds/issues/67)) y el panel de Tabs que no muestra el foco ([#68](https://github.com/figma/sds/issues/68)), abiertos el mismo día. Los tres fallos se ven en [su Storybook público](https://figma.github.io/sds/storybook), y ningún issue ni pull request hablaba de ellos. No se avisa de lo que es frente a nuestra anotación, ni del plugin de tokens, que solo ha fallado en un Figma simulado.
 
 ### g. Hecho cuando
 
