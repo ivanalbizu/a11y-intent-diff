@@ -50,6 +50,8 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | Fila 4: el nombre y el título | `npm run compare -- dialog` | `esperado: «Refund»`, `real: «Open Dialog»` |
 | Fila 5: el orden del foco (`Icon Button` es Cerrar) | `npm run compare -- dialog` | `esperado: Amount → Refund → Cancel → Icon Button`, `real: Icon Button → Amount → Refund → Cancel` |
 | Fila 6: la descripción | `npm run compare -- dialog` | `real: aria-describedby ausente` |
+| Filas 4 a 6: SDS hace lo que escribieron sus autores. La X va la primera, el título es «Open Dialog» y nada enlaza la descripción | `sed -n '42,44p' sds/src/stories/primitives/Dialog.stories.tsx; grep -c describedby sds/src/ui/primitives/Dialog/Dialog.tsx sds/src/stories/primitives/Dialog.stories.tsx` | `<DialogClose`, `<DialogTitle>Open Dialog</DialogTitle>`, `<DialogDescription>`, `Dialog.tsx:0`, `Dialog.stories.tsx:0` |
+| El botón que abre el diálogo queda tapado | El segundo de «La captura» | `tapado por el diálogo` |
 | La descripción es el texto del reembolso, en las tres stories | `grep -c 'The refund will be reflected' sds/src/stories/primitives/Dialog.stories.tsx` | `3` |
 | El navegador también prueba teclas y clics | `npm run compare -- dialog` | `clic en (5, 5)`, `primera vuelta tras abrir` |
 | Cada resultado dice si lo decide el código (D) o pide juicio (J) | `npm run compare -- dialog` | `· D ·`, `· J ·` |
@@ -98,7 +100,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
 | La licencia del proyecto también es MIT | `LICENSE` | `MIT License` |
 
-La captura sale del comando de «La captura». La instalación, los avisos y las versiones de Storybook y Vite, de «La prueba desde cero».
+La captura sale del primer comando de «La captura». La instalación, los avisos y las versiones de Storybook y Vite, de «La prueba desde cero».
 
 ## Lo que no va al README
 
@@ -179,6 +181,25 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 
 - **La descripción no estaba en la tarea,** que pedía el título, el campo, los botones y la X. Sin ella, la fila 6 no se entiende.
 - **El botón que abre el diálogo no se ve:** queda justo detrás. Que también se llama «Open Dialog» (fila 2) lo tiene que decir el README con palabras, para todos.
+- **Que queda detrás se midió después,** en la subtarea 10. Sin las dos líneas que abren el diálogo, el mismo comando dice `a la vista`:
+
+  ```bash
+  node --input-type=module <<'EOF'
+  import { chromium } from 'playwright';
+  const browser = await chromium.launch({ args: ['--no-sandbox'] });
+  const page = await browser.newPage({ viewport: { width: 800, height: 450 } });
+  await page.goto('http://localhost:6006/iframe.html?id=sds-primitives-dialog--story-dialog&viewMode=story');
+  const opener = await page.getByRole('button', { name: 'Open Dialog' }).elementHandle();
+  await opener.click();
+  await page.getByRole('dialog').waitFor();
+  console.log(await opener.evaluate((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2).closest('[role=dialog]') ? 'tapado por el diálogo' : 'a la vista';
+  }));
+  await browser.close();
+  EOF
+  ```
+
 - **La letra es Inter y viene de Google Fonts.** Sin conexión, la imagen sale con otra.
 
 ## El README
@@ -191,9 +212,10 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 
 - **Lleva marcado el idioma:** el texto, en `<div lang="es">`, y el resumen, en `<p lang="en">`. GitHub sirve sus páginas con `lang="en"`. Sin la marca, un lector de pantalla que siga `lang` leería el README con voz inglesa. Se comprobó con su API de Markdown que respeta `lang`, aunque quita `style` y `onclick`. Los bloques de salida van sin nombre de lenguaje, porque GitHub convierte `text` en `lang="text"`.
 - **Los comandos van sin comentarios detrás.** En zsh, la terminal de macOS, `#` no abre un comentario al pegar (`INTERACTIVE_COMMENTS`, apagada de serie según su manual; sin probar aquí). `npm run compare -- dialog # nota` buscaría una story llamada «#».
-- **Dos pruebas de lectura (2026-12-30),** con dos sesiones nuevas, solo con el README y sin la imagen. Las dos contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
+- **Tres pruebas de lectura (2026-12-30),** con tres sesiones nuevas, solo con el README y sin la imagen. Las tres contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
   - **La primera** marcó 22 frases con dudas. Se corrigieron 20, y por eso la tabla enfrenta ahora intención y realidad.
-  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo, ni los cambios de las subtareas 7 y 9.
+  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque y los cambios de las subtareas 7 y 9 los leyó ya la tercera.
+  - **La tercera** (subtarea 10) leyó el README publicado, el de `7a8a137`, sin que se le pidieran dudas. Lo que contaba como acierto se escribió antes de ver su respuesta. En las filas 3 y 6 contestó que el README no dice por qué axe no las detecta. Es verdad: solo lo explica para el nombre y el orden de foco. No es un error de lectura, y el README se queda como está.
   - **Quedan fuera a propósito** qué sale con `tabs` e `input-field` y en qué se diferencian las tres stories. Lo segundo está arriba (`DialogTrigger`), pero en el README parecería que la causa es el botón y no el título.
   - **Sin datos:** por qué la X de cerrar debe ir la última. La ficha de anotación no lo dice.
 
@@ -301,6 +323,8 @@ Hecha el 2026-12-30 (subtarea 8) sobre los 28 commits que faltaban en GitHub. Pr
 
 La lectura sacó 14 puntos dudosos. Se corrigieron 13: frases que ya no eran verdad, fallos que no decían de quién eran, una afirmación más firme que su prueba, y rutas y redacción. El otro se dejó como estaba. Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 8.
 
+**Los dos commits siguientes,** `46b31d4` y `7a8a137`, se revisaron igual en la subtarea 10: los dos diffs leídos enteros y las mismas búsquedas, probadas antes con un ejemplo de cada cosa. No salió nada que no estuviera ya decidido.
+
 ## Lo publicado, visto en GitHub
 
 Hecho el 2026-12-30 (subtarea 9) sobre `46b31d4`, sin iniciar sesión, con la ventana a 1280 px y a 390 px.
@@ -351,3 +375,5 @@ Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 9.
 - **Se comprueba la página publicada, no el Markdown.** El idioma del README estaba marcado y probado con la API de GitHub. Aun así, en dos bloques lo pisaba un `lang` que añade el propio GitHub.
 - **axe mira que haya un idioma válido, no que sea el del texto.** Las notas están en español, salen con `lang="en"` y pasan. Es el mismo caso que el nombre del diálogo.
 - **Que una tabla se desplace no quiere decir que se note.** Las medidas salían bien. Que el corte caía entre dos columnas solo se vio en la captura.
+- **Acortar una frase puede cambiar lo que afirma.** «El botón no se ve en la captura» se demuestra con la imagen. «Queda tapado» dice además por qué no se ve, y eso había que medirlo.
+- **Los huecos salen sin pedir dudas.** A la tercera sesión se le dijo que escribiera «no lo dice» si algo faltaba. Lo hizo dos veces, y las dos eran verdad. A las otras dos se les pidieron dudas y marcaron 22 y 16.

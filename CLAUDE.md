@@ -43,7 +43,8 @@ core/       núcleo TypeScript: intent, reality y compare (fase 4); tokens, cont
 mcp/        servidor MCP fino sobre el núcleo (fase 4)
 links/      dónde mirar en el árbol y cómo abrir cada story (local, no es intención)
 reality/    snapshots del árbol de accesibilidad
-report/     informes de discrepancias; report/tokens/, contraste de los tokens
+docs/       captura del README
+report/     informes de discrepancias; report/seeded-bugs-2/, los que llevan fallos sembrados por nosotros; report/tokens/, contraste de los tokens
 marks/      marcas para el canvas, generadas con npm run marks (fuera de git)
 sds/        proyecto de pruebas (fuera de git)
 ```

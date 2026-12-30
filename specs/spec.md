@@ -25,8 +25,8 @@ axe valida reglas WCAG genéricas (hasta un 57% de los problemas), pero no sabe 
 - [x] Ninguna herramienta propia devuelve el JSON completo de un archivo; solo lo necesario para el componente pedido.
 - [x] Con un banco de fallos que la skill no conoce (fase 4b), la medición dice cuántos detecta, por qué pierde cada uno de los que pierde y cuántos falsos positivos da. Las 16 entradas de la lista de verdad siguen saliendo.
 - [x] El contraste de las parejas `on-X` se calcula desde las variables de Figma, en cada modo, y al menos un fallo coincide con lo que mide axe en el navegador.
-- [ ] Cada dato del README se comprueba con un archivo del repo o un comando, y cada fallo dice de quién es: de SDS, sembrado por nosotros o frente a nuestra anotación.
-- [ ] Las instrucciones del README funcionan desde una copia limpia, con el SDS público y sin ramas locales.
+- [x] Cada dato del README se comprueba con un archivo del repo o un comando, y cada fallo dice de quién es: de SDS, sembrado por nosotros o frente a nuestra anotación.
+- [x] Las instrucciones del README funcionan desde una copia limpia, con el SDS público y sin ramas locales.
 
 ## Fuera de alcance (v1)
 

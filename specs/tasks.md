@@ -96,7 +96,7 @@ La medición de la fase 4 es una calibración: los criterios de la skill se escr
 
 Diseño en `plan.md`, «Fase 6: publicar». *Aceptada el 2026-12-30, con las siete opciones recomendadas.* Cada commit y cada push se piden antes.
 
-- [ ] README y el caso en el que se apoya. El caso ya está medido (plan.md, a).
+- [x] README y el caso en el que se apoya. El caso ya está medido (plan.md, a). *Hecho el 2026-12-30.*
   - [x] 1. Resolver las preguntas abiertas y aplicar el cambio de `spec.md` (plan.md, b). *Hecho cuando* cada pregunta tiene su decisión con fecha y `spec.md` tiene la historia 7 y los dos criterios. *Se comprueba* leyendo el diff. *Hecho el 2026-12-30.*
   - [x] 2. `npm run axe -- <componente>` (pregunta 2): axe en cada story, al cargar y tras los pasos `open` de `links/`, con las mismas reglas que el addon de Storybook. *Hecho cuando*, con el SDS público, Dialog da 0, 0 y 0 al cargar y 0, 1 y 1 abierto (`aria-dialog-name`). *Se comprueba* con dos controles: sin `aria-labelledby`, `story-dialog` falla; sin los pasos `open`, las tres vuelven a 0. *Hecho el 2026-12-30:* las cifras y los dos controles salen con el SDS público, y con Storybook 11 axe da lo mismo que el addon, regla por regla. Detalle en `notes/phase6-dialog-case.md`, «El comando axe».
   - [x] 3. Nota del caso, `notes/phase6-dialog-case.md`: la tabla de plan.md, a, los controles y, para cada dato que irá al README, el comando o el archivo que lo demuestra. *Hecho cuando* ningún dato se queda sin fuente. *Se comprueba* ejecutando cada comando de la nota en una copia limpia. *Hecho el 2026-12-30:* 38 datos con su fuente, 28 con comando y 10 con archivo. Los comandos y los tres controles, sacados del texto de la nota, dan lo que dice. De paso se corrigió `npm run axe`, que daba por buena una regla con elementos que fallan. Faltan los datos que salen de las subtareas 4 a 7.
@@ -119,7 +119,12 @@ Diseño en `plan.md`, «Fase 6: publicar». *Aceptada el 2026-12-30, con las sie
     - Las viñetas de debajo de la tabla del README dicen qué filas son de SDS y cuáles de nuestra anotación, porque en un móvil esa columna no se ve. Se acortan tres frases para seguir en 450 palabras.
     - Las notas, las specs y los informes se quedan sin marcar el idioma: habría que tocar cada archivo y la plantilla de los informes. Las tablas de los informes tampoco cambian.
     - El «About» del repo estaba vacío. Se pone a mano en GitHub: «Compares the accessibility a design asks for with what the component exposes in a real browser».
-  - [ ] 10. Cerrar: lo aprendido en la nota, `docs/` y `report/seeded-bugs-2/` en «Estructura» de `CLAUDE.md` y los criterios nuevos de `spec.md` marcados. *Hecho cuando* se cumplen los cuatro puntos de plan.md, g. *Se comprueba* uno a uno.
+  - [x] 10. Cerrar: lo aprendido en la nota, `docs/` y `report/seeded-bugs-2/` en «Estructura» de `CLAUDE.md` y los criterios nuevos de `spec.md` marcados. *Hecho cuando* se cumplen los cuatro puntos de plan.md, g. *Se comprueba* uno a uno. *Hecho el 2026-12-30:*
+    - **Punto 1:** los comandos y las salidas del README son los mismos que ya se probaron desde cero, así que no se repite la prueba.
+    - **Punto 2:** el README, cruzado frase por frase con la nota. Las 40 filas de comandos, repetidas con el SDS público, y los 26 textos de archivos salen igual. Dos frases ciertas no tenían fuente («queda tapado» y «SDS hace lo que escribieron sus autores»): se añade a la nota.
+    - **Punto 3:** tercera prueba de lectura, con una sesión nueva, el README publicado y sin la imagen: 5 de 5 preguntas y 6 de 6 filas. El README no cambia.
+    - **Punto 4:** revisados `46b31d4` y `7a8a137`, los dos commits que no entraron en la subtarea 8. Nada nuevo.
+    - De paso, tres enlaces de `notes/references.md` que redirigían pasan a su dirección actual.
 - [ ] Entrada del blog. En otra sesión, con los datos de plan.md, f.
 
 **Hecho cuando:** alguien de fuera entiende el proyecto con el README en dos minutos y reproduce su ejemplo en su ordenador.
