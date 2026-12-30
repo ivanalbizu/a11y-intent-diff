@@ -2,9 +2,9 @@
 
 **axe comprueba que el diálogo tenga nombre. La intención dice cuál.**
 
-Medido el 2026-12-30 con el SDS público (`05525f7`, Storybook 8.6.18) sin tocar y axe-core 4.14.1. Diseño en [plan.md](../specs/plan.md), «Fase 6: publicar».
+Medido el 2026-12-30 con el SDS público (`05525f7`) sin tocar y axe-core 4.14.1. Con Storybook 8.6.18, la que fija SDS, y con la 8.6.20, la que pone el README, sale lo mismo. Diseño en [plan.md](../specs/plan.md), «Fase 6: publicar».
 
-Los comandos se ejecutan en la raíz del repo, con ese SDS en `sds/` y su Storybook en marcha. La receta está en plan.md, «c. Qué puede ejecutar alguien de fuera».
+Los comandos se ejecutan en la raíz del repo, con ese SDS en `sds/` y su Storybook en marcha. La receta está en el [README](../README.md#pruébalo).
 
 ## La tabla
 
@@ -56,7 +56,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | Un ejemplo de juicio: de los botones que cierran, cuál cancela | `npm run compare -- dialog` | `visibles y cierran: button «Refund», button «Cancel»`, `qué botón cierra sin ejecutar la acción lo decide la skill` |
 | El «sin datos» sale porque SDS no trae el MCP de Storybook | `npm run compare -- dialog` | `el Storybook MCP no responde` |
 | Es el SDS público, en ese commit | `git -C sds rev-parse --short HEAD` | `05525f7` |
-| Y sin cambios nuestros | `git -C sds status --short` | Nada |
+| Y sin cambios nuestros | `git -C sds diff --stat` | Nada |
 | Filas 1 y 2, la causa: SDS marca el título para dar el nombre | `sed -n '83p' sds/src/ui/primitives/Dialog/Dialog.tsx` | `<TextHeading {...props} slot="title"` |
 | pero `TextHeading` pinta un `Text` | `sed -n '238p' sds/src/ui/primitives/Text/Text.tsx` | `<RACText` |
 | y React Aria espera un `Heading` | `grep -n 'Heading slot="title"' sds/node_modules/react-aria-components/src/Dialog.tsx` | `If a Dialog does not contain a <Heading slot="title">, it must have an aria-label or aria-labelledby` |
@@ -98,7 +98,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
 | La licencia del proyecto también es MIT | `LICENSE` | `MIT License` |
 
-La captura sale del comando de «La captura». **Falta** la instalación desde cero, porque sale de la subtarea 7.
+La captura sale del comando de «La captura». La instalación, los avisos y las versiones de Storybook y Vite, de «La prueba desde cero».
 
 ## Lo que no va al README
 
@@ -183,7 +183,7 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 
 ## El README
 
-- **Tiene 449 palabras; el tope son 450.** La cuenta deja fuera las tablas y los bloques de código, e incluye el resumen en inglés, el texto alternativo y las marcas de Markdown:
+- **Tiene 450 palabras, justo el tope.** La cuenta deja fuera las tablas y los bloques de código, e incluye el resumen en inglés, el texto alternativo y las marcas de Markdown:
 
   ```bash
   awk '/^```/{c=!c;next} !c && !/^\|/' README.md | wc -w
@@ -193,9 +193,84 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 - **Los comandos van sin comentarios detrás.** En zsh, la terminal de macOS, `#` no abre un comentario al pegar (`INTERACTIVE_COMMENTS`, apagada de serie según su manual; sin probar aquí). `npm run compare -- dialog # nota` buscaría una story llamada «#».
 - **Dos pruebas de lectura (2026-12-30),** con dos sesiones nuevas, solo con el README y sin la imagen. Las dos contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
   - **La primera** marcó 22 frases con dudas. Se corrigieron 20, y por eso la tabla enfrenta ahora intención y realidad.
-  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo.
+  - **La segunda** marcó 16. Se retocaron solo las ambiguas, sobre todo las que habían frenado también a la primera: qué queda por juzgar si hay un botón «Cancel» y para qué hace falta el MCP de Storybook. Ese retoque ya no lo ha leído nadie nuevo, ni los cambios de la subtarea 7.
   - **Quedan fuera a propósito** qué sale con `tabs` e `input-field` y en qué se diferencian las tres stories. Lo segundo está arriba (`DialogTrigger`), pero en el README parecería que la causa es el botón y no el título.
   - **Sin datos:** por qué la X de cerrar debe ir la última. La ficha de anotación no lo dice.
+
+## La prueba desde cero
+
+Hecha el 2026-12-30 (subtarea 7) en Linux, con Node 26.15.0 y npm 11.21.3. **Los 14 comandos del README terminan bien y sus 6 líneas de salida salen tal cual.**
+
+- **Se hizo dos veces.** La primera, con los 13 comandos de entonces, también salió bien, pero descubrió que el README hacía arrancar un Storybook con fallos de seguridad. Se añadió la línea `npm install --no-save` y se repitió entera, con las mismas cifras. Lo que sigue es la segunda.
+- **Los comandos salen del README con un script,** que los escribe sin cambiarlos en dos terminales.
+- **Solo cambia de dónde lee el primer `git clone`:** de la copia local (`54fdefe`), porque en GitHub faltaban 26 commits. Desde GitHub se prueba en la subtarea 9.
+- **La carpeta de navegadores estaba vacía** (`PLAYWRIGHT_BROWSERS_PATH`).
+- **Solo en este equipo,** Storybook necesita `NODE_OPTIONS=--report-exclude-network` ([phase0-environment.md](phase0-environment.md)). Se puso como variable de entorno y solo para ese comando.
+
+| Comando | ¿Termina bien? | La línea que lo demuestra |
+| --- | --- | --- |
+| `git clone https://github.com/ivanalbizu/a11y-intent-diff.git` | Sí | `Clonando en 'a11y-intent-diff'...` |
+| `cd a11y-intent-diff` | Sí | Sin salida |
+| `npm ci` | Sí | `added 103 packages, and audited 104 packages` |
+| `npx playwright install --only-shell chromium` | Sí | `Chrome Headless Shell 160.0.8195.19 (playwright chromium-headless-shell v1259) downloaded to …` |
+| `git clone https://github.com/figma/sds.git sds` | Sí | `Resolviendo deltas: 100% (552/552), listo.` |
+| `git -C sds checkout 05525f7` | Sí | `HEAD está ahora en 05525f7` |
+| `cd sds` | Sí | Sin salida |
+| `npm ci` | Sí | `added 611 packages, and audited 612 packages` |
+| `npm install --no-save storybook@8.6.20 vite@6.4.6` | Sí | `changed 8 packages, and audited 612 packages` |
+| `npm run storybook` | Arranca y se queda en marcha | `Storybook 8.6.20 for react-vite started` |
+| `npm run compare -- dialog` | Sí | `17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican`, y la otra línea del README |
+| `npm run axe -- dialog` | Sí | `- story-dialog: 0 al cargar · 0 abierto`, y las otras tres del README |
+| `npm run intent -- dialog story-dialog` | Sí | `name: Refund` |
+| `npm run reality -- sds-primitives-dialog--story-dialog` | Sí | `dialog "Open Dialog" [focused, modal=false] (nombre: aria-labelledby)` |
+
+Lo que dice el texto también se cumple: `tabs` e `input-field` funcionan y `button`, a medias.
+
+| Componente | `npm run compare` | `npm run axe` |
+| --- | --- | --- |
+| `tabs` | `12 resultados: 4 fallan · 0 de juicio · 1 sin datos · 7 cumplen · 0 no aplican` | `story-tabs: 0 al cargar` |
+| `input-field` | `10 resultados: 1 fallan · 1 de juicio · 0 sin datos · 6 cumplen · 2 no aplican` | `story-input-field: 0 al cargar` |
+| `button` | `12 resultados: 0 fallan · 0 de juicio · 7 sin datos · 4 cumplen · 1 no aplican` | `story-button: 0 al cargar`, `story-button-icon-only: sin datos` |
+
+- **Pegar el primer bloque de golpe,** como quien usa el botón de copiar de GitHub, también funciona.
+- **El servidor MCP** arranca con lo que dice `.mcp.json`, enseña sus tres herramientas y `compare` da las mismas cifras.
+- **La caché de npm no tapaba nada:** con otra vacía, los dos `npm ci` también terminan bien, y los 8 paquetes de la línea `npm install` están en el registro.
+- **El resto de comandos de esta nota,** repetidos con Storybook 8.6.20, da lo mismo: las dos tablas de datos, los tres controles y la captura. Solo se cambió uno, el que mira si `sds/` tiene cambios.
+- **`npm run compare -- dialog` tarda unos 23 s sin mostrar nada,** también la segunda vez.
+
+### Avisos que salen
+
+Ninguno impide seguir.
+
+| Al ejecutar | Aviso | Qué es |
+| --- | --- | --- |
+| `npx playwright install` | `your OS is not officially supported by Playwright` | Sale en los sistemas que Playwright no reconoce, como el Flatpak de este equipo. Baja la versión de Ubuntu 24.04 y funciona. No sale en Windows, macOS 14 o posterior, Ubuntu 22.04, 24.04 y 26.04 ni Debian 12 y 13 |
+| `git -C sds checkout` | `detached HEAD` | Lo normal al ir a un commit |
+| `npm ci` en `sds/` | `1 package has install scripts not yet covered by allowScripts` | npm no ejecuta el script de esbuild. Storybook arranca sin él |
+| `npm ci` en `sds/` | 6 `deprecated` y `35 vulnerabilities` | Son las versiones que fija SDS. Las que afectan a lo que se arranca las corrige la línea siguiente del README |
+| `npm run storybook` | Paquetes `incompatible with Storybook 8.6.20` | SDS fija cinco paquetes de Storybook en la 8.6.14. Funcionan |
+| `npm run storybook` | `No story files found for the specified pattern: src/stories/**/*.mdx` | SDS no tiene archivos `.mdx`. Sus 60 stories son `.tsx` y salen todas |
+| `npm run storybook` | `DeprecationWarning` y telemetría | El primero es de Node. El segundo enlaza cómo desactivarla |
+| `compare` y `axe` con `button` | `Timeout 20000ms exceeded` | Esperan 20 s a `story-button-icon-only`, que añadimos nosotros y el SDS público no tiene |
+
+### Por qué el README cambia Storybook y Vite
+
+SDS fija Storybook 8.6.18 y Vite 6.4.1, que tienen fallos de seguridad conocidos en lo que el README hace arrancar:
+
+- **[GHSA-f2ph-cmg5-wxc8](https://github.com/advisories/GHSA-f2ph-cmg5-wxc8), crítico:** con Storybook abierto en el navegador, una web maliciosa puede cambiar archivos del proyecto.
+- **[GHSA-px85-f4q5-jh77](https://github.com/advisories/GHSA-px85-f4q5-jh77), alto:** otro equipo de la misma red puede inyectar código. La 8.6.18 escucha en toda la red.
+- **[GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7), crítico:** permite ejecutar código en un Vite abierto a la red. Sin comprobar si llega a través de Storybook.
+
+Se corrigen en Storybook 8.6.19 y Vite 6.4.6, y Storybook pide no arrancar versiones anteriores. El `main` del SDS público sigue en `05525f7`, así que no hay otro commit que lo arregle. Por eso el README los sustituye tras `npm ci`. Lo probado, en copias:
+
+| En `sds/` | Resultado |
+| --- | --- |
+| `npm install --no-save storybook@8.6.20 vite@6.4.6`, **la del README** | **Corrige los tres y salen las 6 líneas del README.** Escucha solo en el propio equipo. No cambia ningún archivo de SDS, pero al arrancar aparece `.storybook/storybook.lock` |
+| `npm audit fix` | Pone hoy esas mismas dos versiones y salen las 6 líneas. Cambia 75 paquetes, otro día pueden ser otros, y termina con error porque quedan 15 vulnerabilidades |
+| `npm audit fix --force` | Mezcla Storybook 7, 8 y 11 y **no arranca** |
+| `npm run storybook -- --host localhost`, con la 8.6.18 | Salen las 6 líneas y deja de escuchar en la red. No corrige el primer fallo |
+
+`--no-save` deja `package.json` y el lockfile de SDS como están. Por eso `npm audit`, que lee el lockfile, sigue avisando de las versiones antiguas.
 
 ## Los informes
 
@@ -224,3 +299,7 @@ Los generó el 2026-12-30 una sesión nueva, en una copia del repo sin `notes/`,
 - **Si pides dudas, siempre salen.** El segundo lector lo acertó todo y aun así marcó 16 frases. Sirven las que repiten los dos y las que se leyeron al revés («Por el otro» se entendió como «por otro lado»). El resto es querer saber más, y para eso están los enlaces.
 - **Una discrepancia se entiende si dice qué se esperaba.** Lo pide la constitución (principio 5), y la primera tabla del README solo lo decía en dos filas.
 - **axe no puede correr dos veces a la vez con la misma copia.** El addon tiene la suya en la página, así que el comando lleva otra y deja la del addon como estaba.
+- **Que una receta funcione no basta para publicarla.** Los 13 comandos de la primera vez terminaban bien y uno arrancaba un servidor con fallos de seguridad conocidos. Se vio al leer los avisos, no los códigos de salida.
+- **Un consejo también se prueba.** El README iba a decir «no uses `npm audit fix`», y es justo el que corrige esos fallos. El que rompe Storybook es `--force`.
+- **«Desde cero» incluye las cachés.** Con la de npm llena, `npm ci` tarda 1 s y no demuestra que los paquetes sigan publicados.
+- **Una causa se mide antes de escribirla.** El primer `compare` tardó 22 s y parecía cosa del arranque de Storybook. El segundo tardó 23.

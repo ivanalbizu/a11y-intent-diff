@@ -43,7 +43,7 @@ Otro fallo de SDS, en Tabs: cuando el foco llega al panel, nada lo indica. Aquí
 
 ## Pruébalo
 
-Necesitas Node 26, pero no Figma ni Claude.
+Necesitas Node 26. Ni Figma ni Claude.
 
 ```bash
 git clone https://github.com/ivanalbizu/a11y-intent-diff.git
@@ -54,8 +54,11 @@ git clone https://github.com/figma/sds.git sds
 git -C sds checkout 05525f7
 cd sds
 npm ci
+npm install --no-save storybook@8.6.20 vite@6.4.6
 npm run storybook
 ```
+
+SDS muestra [avisos](notes/phase6-dialog-case.md#avisos-que-salen), pero funciona. Con `npm audit fix --force`, Storybook no arranca.
 
 En otra terminal, desde `a11y-intent-diff`:
 
@@ -81,24 +84,24 @@ Reglas que fallan en cada story:
 - story-dialog-body-bleed: 0 al cargar · 1 abierto
 ```
 
-Valen también `tabs` e `input-field`; `button`, a medias. La intención y la realidad, por separado:
+Valen también `tabs` e `input-field`; `button`, a medias. Intención y realidad, por separado:
 
 ```bash
 npm run intent -- dialog story-dialog
 npm run reality -- sds-primitives-dialog--story-dialog
 ```
 
-Claude Code también puede usar `get_intent`, `get_reality` y `compare` por MCP (`.mcp.json`).
+Claude Code también puede hacerlo por MCP (`.mcp.json`).
 
 ## Qué no hace
 
 - **No sustituye a axe ni a un lector de pantalla:** `compare` no mira el contraste ni sabe qué se oye.
 - **Solo compara componentes con intención anotada:** Button, Dialog, Input field y Tabs.
 - **Solo Chromium y React.** Ni páginas enteras ni CI.
-- **No lo detecta todo:** a ciegas, encontró 3 de 4 fallos que pusimos en otra copia de SDS. El cuarto, un foco invisible, ya lo encuentra.
+- **No lo detecta todo:** a ciegas, encontró 3 de 4 fallos que pusimos en otra copia de SDS. El cuarto ya lo encuentra.
 
 ## Más
 
-[Especificación](specs/spec.md) · [Origen de cada dato](notes/phase6-dialog-case.md) · [Informes](report/) · Licencia [MIT](LICENSE)
+[Especificación](specs/spec.md), [origen de cada dato](notes/phase6-dialog-case.md), [informes](report/) y licencia [MIT](LICENSE)
 
 </div>
