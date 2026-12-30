@@ -984,7 +984,7 @@ Aplicado el 2026-12-29.
 
 ## Fase 6: publicar (propuesta el 2026-12-29, aceptada el 2026-12-30)
 
-Primera parte: el README y el caso en el que se apoya. La entrada del blog va después, en otra sesión. Salvo donde se da otra fecha, describe el repo el 2026-12-29, antes de aplicar nada: «hoy» y «README actual» son de ese día. Lo que ya está aplicado se marca en las subtareas de `tasks.md`.
+El README y el caso en el que se apoya. Salvo donde se da otra fecha, describe el repo el 2026-12-29, antes de aplicar nada: «hoy» y «README actual» son de ese día. Lo que ya está aplicado se marca en las subtareas de `tasks.md`.
 
 ### a. El caso, comprobado
 
@@ -1125,20 +1125,11 @@ Quien abra `report/dialog.md` leerá que en SDS Escape no cierra el diálogo. No
 
 **Previsión**, a partir de `compare` sin sembrar: 9 causas (Dialog 5, Tabs 3 e Input field 1), 2 huecos, 1 candidata y 1 J pendiente. De las 9, 4 son de SDS (nombre del diálogo, clic fuera, foco del panel y la errata «Nuetral») y 5, frente a nuestra anotación.
 
-### f. Datos para la entrada del blog
+### f. Avisos a SDS
 
-Solo anotados. Se escribe en otra sesión.
+**Tres issues en `figma/sds`, uno por fallo** (decidido el 2026-12-30): el título que no da nombre al diálogo ([#66](https://github.com/figma/sds/issues/66)), el clic fuera que no lo cierra ([#67](https://github.com/figma/sds/issues/67)) y el panel de Tabs que no muestra el foco ([#68](https://github.com/figma/sds/issues/68)), abiertos el mismo día. Los tres fallos se ven en [su Storybook público](https://figma.github.io/sds/storybook), y ningún issue ni pull request hablaba de ellos.
 
-- **El hilo:** un mismo fallo en tres stories. axe ve dos si alguien abre el diálogo; en la tercera pasa, porque el nombre es prestado.
-- **La demostración:** el control del botón «Menu». Basta con cambiar su `aria-label` en el DOM antes de abrir el diálogo.
-- **La causa, en código público:** líneas 83 y 111 de `Dialog.tsx`, y el aviso de React Aria en la consola.
-- **El detalle de Storybook:** con el diálogo cerrado, las tres stories pasan. Con una `play` que lo abre, las 2 violaciones salen como avisos y la ejecución no falla.
-- **El detalle de axe:** con solo reglas WCAG A y AA, 0 en las tres.
-- **Lo que no se sostuvo:** los encabezados, y que «real» no es lo mismo que «de SDS» (5 de 12).
-- **La prueba a ciegas:** 3 de 4. El fallo perdido llevó a la comprobación de foco visible, y esa encontró el panel de Tabs.
-- **Qué se oye:** las frases de Orca y NVDA de `notes/phase1-findings.md`.
-- **Lo que no se puede decir:** que `story-dialog` incumpla WCAG, porque tiene nombre; ni que el plugin de tokens de SDS falle.
-- **Se avisa a SDS antes de publicarla** (decidido el 2026-12-30): tres issues en `figma/sds`, uno por fallo, sin esperar respuesta para publicar. Son el título que no da nombre al diálogo ([#66](https://github.com/figma/sds/issues/66)), el clic fuera que no lo cierra ([#67](https://github.com/figma/sds/issues/67)) y el panel de Tabs que no muestra el foco ([#68](https://github.com/figma/sds/issues/68)), abiertos el mismo día. Los tres fallos se ven en [su Storybook público](https://figma.github.io/sds/storybook), y ningún issue ni pull request hablaba de ellos. No se avisa de lo que es frente a nuestra anotación, ni del plugin de tokens, que solo ha fallado en un Figma simulado.
+No se avisa de lo que es frente a nuestra anotación, ni del plugin de tokens, que solo ha fallado en un Figma simulado. Tampoco se puede decir que `story-dialog` incumpla WCAG, porque tiene nombre.
 
 ### g. Hecho cuando
 
@@ -1154,7 +1145,7 @@ Solo anotados. Se escribe en otra sesión.
 1. **¿Se acepta el enfoque afinado?** Recomendada: **sí**, «axe comprueba que haya nombre; la intención dice cuál», con nombre, orden de foco y cierre. Alternativa: centrarlo en el foco del panel de Tabs. Es de SDS y no depende de nuestra anotación, pero no enseña para qué sirve la intención.
 2. **¿Cómo se comprueba lo que dice axe?** Recomendada: **un comando nuevo, `npm run axe -- <componente>`**, con `axe-core` como dependencia. Sin él, nadie de fuera puede comprobar la columna de axe: el SDS público no trae el addon y las stories empiezan cerradas. Alternativa: solo la nota con el resultado, sin código nuevo, y hay que creérselo.
 3. **¿En qué idioma va el README?** Recomendada: **español, con un resumen de 3 líneas en inglés al principio**. Las specs, las notas, los informes y la salida de `compare` están en español: un README en inglés llevaría a archivos que su lector no entiende. Alternativas: solo inglés, que llega a más gente pero con ese salto; o los dos, que hay que mantener a la par.
-4. **¿Capturas o vídeo?** Recomendada: **una captura**, la del diálogo abierto, con texto alternativo. La salida de los comandos va como texto: se copia y se puede leer con un lector. Sin vídeo, porque un nombre accesible no se ve, y habría que subtitularlo y rehacerlo con cada cambio. Alternativa: dejar un vídeo corto con lector de pantalla para el blog.
+4. **¿Capturas o vídeo?** Recomendada: **una captura**, la del diálogo abierto, con texto alternativo. La salida de los comandos va como texto: se copia y se puede leer con un lector. Sin vídeo, porque un nombre accesible no se ve, y habría que subtitularlo y rehacerlo con cada cambio. Alternativa: un vídeo corto con lector de pantalla.
 5. **¿Qué se hace con `sds/` para quien quiera probarlo?** Recomendada: **el SDS público, fijado en `05525f7`**, sin publicar nada más. Da el ejemplo entero. Alternativas: añadir los fallos sembrados como parches (10 KB), para repetir también el banco; o un fork público con las 3 ramas, que serviría además para la skill y para la CI aplazada, pero es otro repo que mantener.
 6. **¿Qué informes quedan en `report/`?** Recomendada: **nuevos, sin fallos sembrados**, y los de `phase4b-verify` en una subcarpeta. Alternativa: traer los de `phase4b-verify` a `report/` con un aviso arriba. No hay que ejecutar nada, pero el ejemplo del README no coincidiría con su informe.
 7. **¿Qué licencia lleva el repo?** Recomendada: **MIT**, como SDS. Hoy no tiene ninguna, y sin licencia nadie puede reutilizar el código aunque se vea.

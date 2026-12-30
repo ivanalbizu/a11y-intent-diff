@@ -349,6 +349,167 @@ Lo que salió:
 
 Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 9.
 
+## Más medidas del caso
+
+Hechas el 2026-12-30. Solo están las que no salen en las tablas del README.
+
+### En el Storybook público
+
+**Los fallos de SDS se ven sin instalar nada,** en [su Storybook](https://figma.github.io/sds/storybook/). Los comandos del proyecto también sirven ahí y dan las mismas cifras que en local. Antes hay que decirles dónde está:
+
+```bash
+export STORYBOOK_URL=https://figma.github.io/sds/storybook
+```
+
+| Dato | Comando | Sale |
+| --- | --- | --- |
+| Las mismas cifras que en local | `npm run compare -- dialog` | `17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican` |
+| Dos stories sin nombre y una con el del botón | `npm run compare -- dialog` | `story-dialog: aria-labelledby → button «Open Dialog» (fuera del componente); story-dialog-controlled: sin nombre; story-dialog-body-bleed: sin nombre` |
+| El clic fuera no cierra ninguna | `npm run compare -- dialog` | `dismiss:outside-click · componente · D`, `real: sigue abierto` |
+| axe da 0 al cargar en las tres; abiertas, 0, 1 y 1 | `npm run axe -- dialog` | `story-dialog: 0 al cargar · 0 abierto`, `story-dialog-controlled: 0 al cargar · 1 abierto`, `story-dialog-body-bleed: 0 al cargar · 1 abierto` |
+| El panel de Tabs recibe el foco y no lo muestra | `npm run compare -- tabs` | `real: sin cambio visible: tabpanel «Default»` |
+| axe da 0 en esa story | `npm run axe -- tabs` | `story-tabs: 0 al cargar` |
+| Ese Storybook es del 2 de octubre de 2026 | `curl -sI https://figma.github.io/sds/storybook/iframe.html` | `Fri, 02 Oct 2026` |
+| Y `05525f7`, el commit que medimos, también | `git -C sds log -1 --format=%cs 05525f7` | `2026-10-02` |
+| axe es el motor de Lighthouse | `npm view lighthouse dependencies.axe-core` | `4.14.1` |
+| Y el del addon de accesibilidad de Storybook | `npm view @storybook/addon-a11y dependencies.axe-core` | `^4.2.0` |
+
+### El botón «Menu»
+
+**Si el botón cambia de nombre, el diálogo también.** Su título no cambia y axe sigue en 0. Es el control 3 sin tocar código: basta con cambiar el `aria-label` en el navegador antes de abrir el diálogo. El mismo comando enseña que, solo con las reglas WCAG A y AA, axe da 0 en las tres.
+
+```bash
+node --input-type=module <<'EOF'
+import axeCore from 'axe-core';
+import { chromium } from 'playwright';
+const url = 'https://figma.github.io/sds/storybook/iframe.html?viewMode=story&id=sds-primitives-dialog--';
+const browser = await chromium.launch({ args: ['--no-sandbox'] });
+const look = async (story, label) => {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10000);
+  const devtools = await page.context().newCDPSession(page);
+  const inConsole = async (expression) =>
+    (await devtools.send('Runtime.evaluate', { expression, includeCommandLineAPI: true })).result.value;
+  await page.goto(url + story);
+  const button = page.locator('#storybook-root button');
+  await button.waitFor();
+  if (label) await inConsole(`document.querySelector('#storybook-root button').ariaLabel = '${label}'`);
+  await button.click();
+  const dialog = page.getByRole('dialog');
+  await dialog.waitFor();
+  const name = await inConsole(`getAccessibleName(document.querySelector('[role="dialog"]'))`);
+  const title = await dialog.getByRole('heading').first().innerText();
+  await page.evaluate(axeCore.source);
+  const failing = (options) =>
+    page.evaluate(async (o) => (await axe.run(document, o)).violations.map((v) => v.id).join() || '0', options);
+  const usual = await failing({ rules: { region: { enabled: false } } });
+  const wcag = await failing({ runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] });
+  return `${story}${label ? ` con el botón «${label}»` : ''} · nombre: ${name || 'ninguno'} · título: ${title} · axe: ${usual} · axe, solo WCAG A y AA: ${wcag}`;
+};
+console.log((await Promise.all([
+  look('story-dialog'),
+  look('story-dialog', 'Menu'),
+  look('story-dialog-controlled'),
+  look('story-dialog-body-bleed'),
+])).join('\n'));
+await browser.close();
+EOF
+```
+
+```
+story-dialog · nombre: Open Dialog · título: Open Dialog · axe: 0 · axe, solo WCAG A y AA: 0
+story-dialog con el botón «Menu» · nombre: Menu · título: Open Dialog · axe: 0 · axe, solo WCAG A y AA: 0
+story-dialog-controlled · nombre: ninguno · título: Open Dialog · axe: aria-dialog-name · axe, solo WCAG A y AA: 0
+story-dialog-body-bleed · nombre: ninguno · título: Open Dialog · axe: aria-dialog-name · axe, solo WCAG A y AA: 0
+```
+
+El script usa dos líneas que también se pueden pegar en la consola de Chrome, en la página de la story. La primera, antes de pulsar el botón. La segunda, después: da `'Menu'`.
+
+```js
+document.querySelector('#storybook-root button').ariaLabel = 'Menu';
+getAccessibleName(document.querySelector('[role="dialog"]'));
+```
+
+### Las dos causas del clic fuera
+
+**Pasar `isDismissable` no basta.** `DialogModal` no se la pasa a React Aria, y además `.dialog-container`, que es el modal, ocupa toda la ventana: ningún clic cae fuera. Medido en las tres stories, en un clon temporal de SDS:
+
+| Qué se cambia | Dónde cae el clic | `dismiss:outside-click` |
+| --- | --- | --- |
+| Nada | `div.dialog-container (1280×720, toda la ventana; contiene la raíz)` | Falla: `sigue abierto` |
+| Solo la prop | Lo mismo | Falla: `sigue abierto` |
+| Solo el CSS | `div.dialog-backdrop` | Falla: `sigue abierto` |
+| Las dos cosas | `div.dialog-backdrop` | Cumple |
+
+La primera causa está en las líneas 111 y 116 de `Dialog.tsx`; la segunda, en las 1 a 11 de `dialog.css`. Primero, solo la prop:
+
+```bash
+sed -i '116s/{\.\.\.props}/isDismissable={isDismissable} {...props}/' sds/src/ui/primitives/Dialog/Dialog.tsx
+npm run compare -- dialog
+```
+
+Después, también el CSS. Sin el bloque anterior, este da la fila «Solo el CSS»:
+
+```bash
+printf '.dialog-container { pointer-events: none; }\n.dialog { pointer-events: auto; }\n' >> sds/src/ui/primitives/Dialog/dialog.css
+npm run compare -- dialog
+```
+
+`git -C sds checkout src` lo deja como estaba.
+
+### Los arreglos de los issues
+
+Con el código que proponen los issues [66](https://github.com/figma/sds/issues/66), [67](https://github.com/figma/sds/issues/67) y [68](https://github.com/figma/sds/issues/68), puesto en ese clon:
+
+| Comando | Sale |
+| --- | --- |
+| `npm run compare -- dialog` | `name.from` y `dismiss:outside-click` pasan a «Cumplen» |
+| `npm run axe -- dialog` | `0 al cargar · 0 abierto` en las tres |
+| `npm run compare -- tabs` | `focus.visible` pasa a «Cumplen» |
+
+**`compare` da entonces un falso positivo.** Dice que el diálogo no es modal (`type`, `fondo expuesto: 1 de 2`), y lo es: el resto de la página sigue `inert`. Lo que cuenta es un botón oculto que React Aria pone dentro del modal cuando recibe `isDismissable`. El fallo es nuestro, de `background` en `core/reality/capture.ts`, y no del arreglo. Sin corregir.
+
+**Los tres issues se revisaron otra vez, frase por frase, y no hay nada que corregir.** Las líneas que enlazan son las que dicen, React Aria avisa en desarrollo en las dos stories sin nombre y no en la tercera, y su nivel por defecto es `h2`. Con los arreglos, TypeScript da los mismos 7 errores que ya tenía SDS.
+
+Faltó mirar antes quién más usa esas piezas. `DialogModal` está también en el menú móvil de la cabecera (`Headers.tsx`), que no tiene story. Comparado en la aplicación a 390 px, con los arreglos hace lo mismo que sin ellos.
+
+### Probarlo sin instalar SDS
+
+Probado en un clon nuevo de GitHub, sin `sds/` y con la carpeta de navegadores de Playwright vacía. Tarda 1 minuto con las descargas.
+
+```bash
+git clone https://github.com/ivanalbizu/a11y-intent-diff.git
+cd a11y-intent-diff
+npm ci
+npx playwright install --only-shell chromium
+export STORYBOOK_URL=https://figma.github.io/sds/storybook
+```
+
+| Comando | Sale |
+| --- | --- |
+| `npm run compare -- dialog` | `17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican` |
+| `npm run compare -- tabs` | `12 resultados: 4 fallan · 0 de juicio · 1 sin datos · 7 cumplen · 0 no aplican` |
+| `npm run compare -- input-field` | `10 resultados: 1 fallan · 1 de juicio · 0 sin datos · 6 cumplen · 2 no aplican` |
+| `npm run axe -- dialog` | `0 al cargar · 0 abierto`, `0 al cargar · 1 abierto`, `0 al cargar · 1 abierto` |
+
+Solo en Linux. En macOS y Windows, sin datos.
+
+### Lo que se oye
+
+Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md](phase1-findings.md).
+
+| Dato | Dice |
+| --- | --- |
+| NVDA, al abrirlo, lee primero el nombre y después el título | `Al abrir: «Open Dialog», «botón Dismiss dialog», «encabezado nivel 3 Open Dialog»` |
+| Orca lee el nombre y sigue con la descripción | `Al abrir: «Open Dialog The refund will be… Amount clickable.»` |
+
+### Lo que no tiene un comando que lo repita
+
+- **Que Storybook deje las violaciones en avisos** cuando una `play` abre el diálogo: depende de nuestra rama de `sds/`.
+- **El aviso de React Aria en la consola:** solo sale en desarrollo (`process.env.NODE_ENV !== 'production'`, línea 110 de su `Dialog.tsx`). En el Storybook público no se ve.
+- **Que un clic dentro no cierre el diálogo arreglado** (issue 67): es verdad en las tres, pero se midió con un script desechable.
+- **Qué se oiría con el botón «Menu»:** sin datos.
+
 ## Lo aprendido
 
 - **Un 0 de axe puede significar dos cosas:** que la regla pasa o que no había nada que mirar. Con el diálogo cerrado es lo segundo. Por eso el comando dice también dónde pasa la regla.
@@ -377,3 +538,7 @@ Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 9.
 - **Que una tabla se desplace no quiere decir que se note.** Las medidas salían bien. Que el corte caía entre dos columnas solo se vio en la captura.
 - **Acortar una frase puede cambiar lo que afirma.** «El botón no se ve en la captura» se demuestra con la imagen. «Queda tapado» dice además por qué no se ve, y eso había que medirlo.
 - **Los huecos salen sin pedir dudas.** A la tercera sesión se le dijo que escribiera «no lo dice» si algo faltaba. Lo hizo dos veces, y las dos eran verdad. A las otras dos se les pidieron dudas y marcaron 22 y 16.
+- **Un arreglo también pasa por el comparador.** El del clic fuera hizo fallar `type`, que antes cumplía. Parecía que rompía el modal, y era nuestra comprobación la que contaba de más.
+- **Dos causas se separan quitándolas de una en una.** Con las dos corregidas a la vez, el clic fuera funciona y no se ve que una sola no basta.
+- **Una instrucción no es una barrera.** Decir que Claude «no puede» invertir un resultado del código no es exacto. Lo que hay es una regla escrita en la skill, y así hay que contarlo.
+- **El primer `<button>` de la página no es el de la story,** sino uno oculto de Storybook. Con `document.querySelector('button')`, el control del botón «Menu» no hace nada.

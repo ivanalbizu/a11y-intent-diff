@@ -125,6 +125,5 @@ Diseño en `plan.md`, «Fase 6: publicar». *Aceptada el 2026-12-30, con las sie
     - **Punto 3:** tercera prueba de lectura, con una sesión nueva, el README publicado y sin la imagen: 5 de 5 preguntas y 6 de 6 filas. El README no cambia.
     - **Punto 4:** revisados `46b31d4` y `7a8a137`, los dos commits que no entraron en la subtarea 8. Nada nuevo.
     - De paso, tres enlaces de `notes/references.md` que redirigían pasan a su dirección actual.
-- [ ] Entrada del blog. En otra sesión, con los datos de plan.md, f.
 
 **Hecho cuando:** alguien de fuera entiende el proyecto con el README en dos minutos y reproduce su ejemplo en su ordenador.
