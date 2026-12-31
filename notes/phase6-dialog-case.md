@@ -265,7 +265,7 @@ Lo que dice el texto también se cumple: `tabs` e `input-field` funcionan y `but
 - **El resto de comandos de esta nota,** repetidos con Storybook 8.6.20, da lo mismo: las dos tablas de datos, los tres controles y la captura. Solo se cambió uno, el que mira si `sds/` tiene cambios.
 - **`npm run compare -- dialog` tarda unos 23 s sin mostrar nada,** también la segunda vez.
 
-**Repetida el 2026-12-31 con los dos caminos,** en una carpeta nueva y con la de navegadores vacía. Los 17 comandos del README terminan bien y las 6 líneas salen tal cual, con el primer clone desde la copia local.
+**Repetida el 2026-12-31 con los dos caminos,** en una carpeta nueva y con la de navegadores vacía. Los 17 comandos del README terminan bien y las 6 líneas salen tal cual, con el primer clone desde la copia local. Desde GitHub (`65853de`), el mismo día, sale igual.
 
 - **Los tres comandos nuevos** son `export STORYBOOK_URL=…`, `unset STORYBOOK_URL` y el segundo `npm run compare -- dialog`.
 - **El camino corto dio sus resultados sin `sds/`,** que se clona después.
@@ -361,6 +361,8 @@ Lo que salió:
 - **La última columna de los informes,** «Claves (tipo)», queda fuera a 1280 px. La tabla de `report/dialog.md` mide 1054 px y GitHub le da 1012 como mucho. Se queda así.
 
 Las decisiones están en [tasks.md](../specs/tasks.md), fase 6, subtarea 9.
+
+**El README de los dos caminos se miró igual el 2026-12-31** (`65853de`). Respeta los dos `lang`, la captura carga con su texto alternativo y los enlaces nuevos llegan. La tabla de `references.md` cabe a 1280 px. A 390 px se desplaza ella y no la página.
 
 ## Más medidas del caso
 
@@ -498,7 +500,7 @@ Faltó mirar antes quién más usa esas piezas. `DialogModal` está también en 
 
 ### Probarlo sin instalar SDS
 
-Es el camino corto del [README](../README.md#pruébalo) desde el 2026-12-31. Se probó antes en un clon nuevo de GitHub, sin `sds/` y con la carpeta de navegadores de Playwright vacía. Tarda 1 minuto con las descargas.
+Es el camino corto del [README](../README.md#pruébalo) desde el 2026-12-31. Se probó antes en un clon nuevo de GitHub, sin `sds/` y con la carpeta de navegadores de Playwright vacía. Hasta el primer resultado tarda de medio minuto a casi tres, según la descarga del navegador.
 
 | Comando | Sale |
 | --- | --- |
