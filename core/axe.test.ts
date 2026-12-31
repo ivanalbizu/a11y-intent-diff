@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { axeText, type AxeRun, type AxeStory } from './axe.ts';
+import { STORYBOOK } from './storybook.ts';
 
 const DIALOG = '<section role="dialog" tabindex="-1">';
 const noName = (elements = [DIALOG]) => ({
@@ -9,6 +10,13 @@ const noName = (elements = [DIALOG]) => ({
 const run = (state: AxeRun['state'], extra: Partial<AxeRun> = {}): AxeRun => ({ state, violations: [], review: [], passes: [], ...extra });
 const text = (...stories: AxeStory[]) => axeText('Dialog', '4.0.0', stories);
 const lineOf = (out: string, start: string) => out.split('\n').find((l) => l.trimStart().startsWith(start));
+
+test('the measured Storybook goes first, so the header and the counts stay together', () => {
+  const lines = text({ story: 'named', runs: [run('al cargar')] }).split('\n');
+  assert.equal(lines[0], `Storybook: ${STORYBOOK}`);
+  assert.match(lines[1], /^Dialog · 1 story · axe-core/);
+  assert.deepEqual(lines.slice(2), ['Reglas que fallan en cada story:', '- named: 0 al cargar']);
+});
 
 test('each story has one line, with a count of failing rules per state', () => {
   const out = text(

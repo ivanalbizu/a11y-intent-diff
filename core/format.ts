@@ -3,6 +3,7 @@
 import { elementOf } from './compare/checks.ts';
 import { describeStop } from './compare/probes.ts';
 import { shortStory } from './intent.ts';
+import { measuredLine } from './storybook.ts';
 import type { Reality, Result, Status } from './types.ts';
 
 /** YAML-friendly view of a capture: empty fields dropped, focus stops as text. */
@@ -46,7 +47,7 @@ const LABEL: Record<Status, string> = { falla: 'FALLAN', juicio: 'JUICIO', 'sin 
 
 /** Failures, judgement and missing data in full; what passes or does not apply, as keys only. */
 export function comparisonText(component: string, stories: string[], results: Result[], realities: Reality[]): string {
-  const lines: string[] = [];
+  const lines: string[] = [measuredLine];
   const count = (s: Status) => results.filter((r) => r.status === s).length;
   lines.push(`${component} · ${stories.length} ${stories.length === 1 ? 'story' : 'stories'}: ${stories.map(shortStory).join(', ')}`);
   lines.push(`${results.length} resultados: ${count('falla')} fallan · ${count('juicio')} de juicio · ${count('sin datos')} sin datos · ${count('cumple')} cumplen · ${count('no aplica')} no aplican`);

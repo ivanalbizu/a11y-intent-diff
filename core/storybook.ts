@@ -3,6 +3,9 @@
 
 export const STORYBOOK = process.env.STORYBOOK_URL ?? 'http://localhost:6006';
 
+/** First line of compare and axe: a STORYBOOK_URL left over in the terminal is not visible in the figures. */
+export const measuredLine = `Storybook: ${STORYBOOK}`;
+
 export const storyUrl = (story: string) => `${STORYBOOK}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story`;
 
 /** Storybook docs id of a story: "sds-primitives-dialog--story-dialog" → "sds-primitives-dialog". */
@@ -13,7 +16,11 @@ export async function assertStorybook() {
     const res = await fetch(`${STORYBOOK}/index.json`, { signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
   } catch (e) {
-    throw new Error(`Storybook no responde en ${STORYBOOK} (${(e as Error).message}). Arráncalo con «npm run storybook» dentro de sds/`);
+    // With the variable set, starting the local Storybook would not help: it is not the one being measured.
+    const hint = process.env.STORYBOOK_URL === undefined
+      ? 'Arráncalo con «npm run storybook» dentro de sds/, o pon la dirección de otro en STORYBOOK_URL'
+      : 'La dirección sale de STORYBOOK_URL: corrígela, o quítala con «unset STORYBOOK_URL» para medir el local';
+    throw new Error(`Storybook no responde en ${STORYBOOK} (${(e as Error).message}). ${hint}`);
   }
 }
 

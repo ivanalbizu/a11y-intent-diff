@@ -273,6 +273,10 @@ Lo que dice el texto también se cumple: `tabs` e `input-field` funcionan y `but
 - **`tabs`, `input-field` y `button` dan las cifras de la tabla en los dos sitios,** el público y el local.
 - **npm cuenta ahora 33 vulnerabilidades en SDS,** no 35. La lista de avisos cambia de un día a otro.
 
+**Repetida otra vez el 2026-12-31, con la línea que dice qué Storybook se ha medido.** Los 17 comandos terminan bien y las 6 líneas salen tal cual y seguidas. La dirección es la pública en el camino corto y `http://localhost:6006` en el largo.
+
+- **`button` dio una vez otra cifra en el público:** 8 en «sin datos» y 3 cumplen, en vez de 7 y 4. `focus.visible` quedó en «sin datos» porque el botón «se movió al recibir el foco». No se repitió en 14 intentos, 7 con el código anterior y 7 con el nuevo, 12 de ellos en tandas de seis a la vez. La causa: sin datos.
+
 ### Avisos que salen
 
 Ninguno impide seguir.
@@ -510,7 +514,7 @@ Es el camino corto del [README](../README.md#pruébalo) desde el 2026-12-31. Se 
 | `npm run compare -- button` | `12 resultados: 0 fallan · 0 de juicio · 7 sin datos · 4 cumplen · 1 no aplican` |
 | `npm run axe -- dialog` | `0 al cargar · 0 abierto`, `0 al cargar · 1 abierto`, `0 al cargar · 1 abierto` |
 
-- **`STORYBOOK_URL` se queda puesta en esa terminal.** Si luego se instala SDS y se lanza ahí `compare`, sigue midiendo el Storybook público. No lo dice, y con las mismas cifras no se nota. Por eso el README pone `unset STORYBOOK_URL` justo antes del segundo `compare`.
+- **`STORYBOOK_URL` se queda puesta en esa terminal.** Si luego se instala SDS y se lanza ahí `compare`, sigue midiendo el Storybook público, y con las mismas cifras no se nota. Por eso el README pone `unset STORYBOOK_URL` justo antes del segundo `compare`. Desde el 2026-12-31, además, la primera línea de `compare` y de `axe` lo dice: `Storybook: https://figma.github.io/sds/storybook`. El README no la enseña, porque cambia de un camino a otro.
 - **Solo en Linux y con bash.** En macOS y Windows, sin datos.
 
 ### Lo que se oye
@@ -564,6 +568,7 @@ Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md
 - **Dos causas se separan quitándolas de una en una.** Con las dos corregidas a la vez, el clic fuera funciona y no se ve que una sola no basta.
 - **Una instrucción no es una barrera.** Decir que Claude «no puede» invertir un resultado del código no es exacto. Lo que hay es una regla escrita en la skill, y así hay que contarlo.
 - **El primer `<button>` de la página no es el de la story,** sino uno oculto de Storybook. Con `document.querySelector('button')`, el control del botón «Menu» no hace nada.
-- **Dos medidas iguales pueden venir de sitios distintos.** `compare` da lo mismo contra el Storybook público que contra el local y no dice a cuál mira. Ninguna prueba lo habría sacado, porque todas salían bien. Se vio al pensar qué pasa con un `export` que se queda puesto.
+- **Dos medidas iguales pueden venir de sitios distintos.** `compare` da lo mismo contra el Storybook público que contra el local y no decía a cuál miraba. Ninguna prueba lo habría sacado, porque todas salían bien. Se vio al pensar qué pasa con un `export` que se queda puesto. Ahora es la primera línea de la salida.
+- **El consejo de un error depende de dónde sale el dato.** «Arráncalo en `sds/`» no sirve si la dirección viene de `STORYBOOK_URL`: se arranca el local y el error sigue igual. Con la variable puesta, el mensaje habla de ella.
 - **Lo que otro proyecto no hace se busca en su código.** En el README de rms-design-system-engine no se veía que compara con las anotaciones de Figma, y lo hace. El clic fuera, al revés: sale en muchos de sus archivos y ninguno lo prueba.
 - **Antes de recortar una frase, se busca por qué está.** «En una página vacía» parecía sobrar en el texto alternativo. Esta nota decía que la fila 3 la necesita, y volvió más corta.

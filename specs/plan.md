@@ -1110,7 +1110,7 @@ npm run compare -- dialog
 ```
 
 - **La receta larga se queda,** porque fija la versión de SDS. En la corta, las cifras pueden cambiar si SDS actualiza su Storybook.
-- **`export` sigue puesto en esa terminal.** Aunque ya haya un Storybook local en marcha, `compare` mediría el público sin decirlo, y con las mismas cifras no se notaría. Por eso, en la larga, `unset STORYBOOK_URL` va justo antes de `compare`.
+- **`export` sigue puesto en esa terminal.** Aunque ya haya un Storybook local en marcha, `compare` mediría el público, y con las mismas cifras no se notaría. Por eso, en la larga, `unset STORYBOOK_URL` va justo antes de `compare`. *Desde el 2026-12-31*, la primera línea de `compare` y de `axe` dice qué Storybook han medido.
 - **`export` y `unset` son de bash y zsh.** En macOS y Windows, sin datos.
 
 **Fuera de esta fase:** que `compare` diga «esta story no existe» en lugar de esperar 20 s. El README recomienda `dialog`, `tabs` e `input-field`.

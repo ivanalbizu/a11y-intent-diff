@@ -9,7 +9,7 @@ import { loadIntent, pickInstances, shortStory } from './intent.ts';
 import { loadLinks, storyLinks } from './links.ts';
 import { launch, loadStory, newSession } from './reality/browser.ts';
 import { runSteps } from './reality/steps.ts';
-import { assertStorybook } from './storybook.ts';
+import { assertStorybook, measuredLine } from './storybook.ts';
 
 const STORYBOOK_OWN = ['.sb-wrapper', '#storybook-docs', '#storybook-highlights-root'];
 
@@ -116,6 +116,7 @@ const standard = (tags: string[]) => tags.filter((t) => t.startsWith('wcag') || 
 /** One line per story, then each violated rule once: where it fails, where it passes and on which elements. */
 export function axeText(component: string, version: string, stories: AxeStory[]): string {
   const lines = [
+    measuredLine,
     `${component} · ${stories.length} ${stories.length === 1 ? 'story' : 'stories'} · axe-core ${version}, con las reglas del addon de Storybook (las de serie menos region)`,
     'Reglas que fallan en cada story:',
   ];
