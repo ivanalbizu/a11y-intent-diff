@@ -273,9 +273,9 @@ Lo que dice el texto también se cumple: `tabs` e `input-field` funcionan y `but
 - **`tabs`, `input-field` y `button` dan las cifras de la tabla en los dos sitios,** el público y el local.
 - **npm cuenta ahora 33 vulnerabilidades en SDS,** no 35. La lista de avisos cambia de un día a otro.
 
-**Repetida otra vez el 2026-12-31, con la línea que dice qué Storybook se ha medido.** Los 17 comandos terminan bien y las 6 líneas salen tal cual y seguidas. La dirección es la pública en el camino corto y `http://localhost:6006` en el largo.
+**Repetida otra vez el 2026-12-31, con la línea que dice qué Storybook se ha medido.** Los 17 comandos terminan bien y las 6 líneas salen tal cual y seguidas. La dirección es la pública en el camino corto y `http://localhost:6006` en el largo. El primer clone fue desde la copia local. Desde GitHub (`544a105`), el mismo día, sale igual.
 
-- **`button` dio una vez otra cifra en el público:** 8 en «sin datos» y 3 cumplen, en vez de 7 y 4. `focus.visible` quedó en «sin datos» porque el botón «se movió al recibir el foco». No se repitió en 14 intentos, 7 con el código anterior y 7 con el nuevo, 12 de ellos en tandas de seis a la vez. La causa: sin datos.
+- **`button` dio una vez otra cifra en el público:** 8 en «sin datos» y 3 cumplen, en vez de 7 y 4. `focus.visible` quedó en «sin datos» porque el botón «se movió al recibir el foco». No se repitió en 14 intentos, 7 con el código anterior y 7 con el nuevo, 12 de ellos en tandas de seis a la vez, ni en la prueba desde GitHub. La causa: sin datos.
 
 ### Avisos que salen
 
