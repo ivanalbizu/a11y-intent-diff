@@ -2,17 +2,14 @@
 // MCP server (mcp/server.ts) are thin wrappers around these functions.
 
 import { mkdir, writeFile } from 'node:fs/promises';
-import { stringify } from 'yaml';
 import { compare } from './compare/index.ts';
-import { comparisonText, realityView } from './format.ts';
+import { comparisonText, realityText, realityView, yaml } from './format.ts';
 import { compactIntent, findByStory, loadIntent, PROJECT } from './intent.ts';
 import { checkSteps, loadLinks } from './links.ts';
 import { launch } from './reality/browser.ts';
 import { captureStory } from './reality/capture.ts';
 import { assertStorybook } from './storybook.ts';
 import type { Reality } from './types.ts';
-
-const yaml = (v: unknown) => stringify(v, { lineWidth: 0 }).trimEnd();
 
 async function writeReality(r: Reality): Promise<string> {
   await mkdir(`${PROJECT}reality`, { recursive: true });
@@ -34,7 +31,7 @@ export async function getReality(story: string, steps?: unknown, opts: { write?:
   const browser = await launch();
   try {
     const r = await captureStory(browser, { intent, instance, links, story: instance.story }, { steps: checked });
-    let text = yaml(realityView(r));
+    let text = realityText(r);
     if (opts.write) text += `\n# guardado en ${await writeReality(r)}`;
     return text;
   } finally {

@@ -1,10 +1,13 @@
 // Compact text views shared by the terminal and the MCP server.
 
+import { stringify } from 'yaml';
 import { elementOf } from './compare/checks.ts';
 import { describeStop } from './compare/probes.ts';
 import { shortStory } from './intent.ts';
 import { measuredLine } from './storybook.ts';
 import type { Reality, Result, Status } from './types.ts';
+
+export const yaml = (v: unknown) => stringify(v, { lineWidth: 0 }).trimEnd();
 
 /** YAML-friendly view of a capture: empty fields dropped, focus stops as text. */
 export function realityView(r: Reality) {
@@ -42,6 +45,9 @@ export function realityView(r: Reality) {
   };
   return JSON.parse(JSON.stringify(view));
 }
+
+/** What reality prints. The measured Storybook goes in a comment, so the YAML keeps the same data. */
+export const realityText = (r: Reality) => `# ${measuredLine}\n${yaml(realityView(r))}`;
 
 const LABEL: Record<Status, string> = { falla: 'FALLAN', juicio: 'JUICIO', 'sin datos': 'SIN DATOS', cumple: 'CUMPLEN', 'no aplica': 'NO APLICAN' };
 

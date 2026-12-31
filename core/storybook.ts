@@ -3,7 +3,7 @@
 
 export const STORYBOOK = process.env.STORYBOOK_URL ?? 'http://localhost:6006';
 
-/** First line of compare and axe: a STORYBOOK_URL left over in the terminal is not visible in the figures. */
+/** First line of compare, axe and reality: a STORYBOOK_URL left over in the terminal is not visible in the figures. */
 export const measuredLine = `Storybook: ${STORYBOOK}`;
 
 export const storyUrl = (story: string) => `${STORYBOOK}/iframe.html?id=${encodeURIComponent(story)}&viewMode=story`;
