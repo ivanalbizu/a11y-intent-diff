@@ -8,17 +8,19 @@ Compara la accesibilidad que pide el diseño con la que el componente expone en 
 
 ## El problema
 
-[axe](https://github.com/dequelabs/axe-core) comprueba que un diálogo tenga nombre accesible. No sabe cuál pide el diseño ni qué orden de foco.
+[axe](https://github.com/dequelabs/axe-core) comprueba que un diálogo tenga nombre accesible. No sabe cuál pide el diseño.
+
+Este proyecto sí, y compara también de dónde sale, el orden de foco anotado y si un clic fuera lo cierra. La intención puede cambiar en cada [story](https://storybook.js.org/docs/get-started/whats-a-story). [Proyectos parecidos](notes/references.md).
 
 ## Un ejemplo real
 
 Un diálogo de [SDS](https://github.com/figma/sds), sistema de diseño público de Figma, sin modificar:
 
-![Diálogo de SDS abierto en el centro de una página vacía. Arriba a la derecha tiene una X para cerrarlo. Debajo, en este orden: el título «Open Dialog», un texto que explica cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](docs/dialog-open.png)
+![Diálogo de SDS abierto en una página vacía. Arriba, una X para cerrarlo. Debajo, el título «Open Dialog», un texto sobre cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](docs/dialog-open.png)
 
-El botón que lo abre queda tapado; también se llama «Open Dialog».
+El botón que lo abre queda tapado.
 
-Es la [story](https://storybook.js.org/docs/get-started/whats-a-story) `story-dialog`. Hay otras dos: `story-dialog-controlled` y `story-dialog-body-bleed`.
+Es `story-dialog`. Hay otras dos stories: `story-dialog-controlled` y `story-dialog-body-bleed`.
 
 | Intención | Realidad | ¿Lo ve axe con el diálogo abierto? | Origen de la diferencia |
 | --- | --- | --- | --- |
@@ -29,10 +31,10 @@ Es la [story](https://storybook.js.org/docs/get-started/whats-a-story) `story-di
 | 5. Al tabular, la X de cerrar es la última parada | En `story-dialog`, es la primera | No | Nuestra anotación |
 | 6. El texto del reembolso está enlazado al diálogo como descripción (`aria-describedby`) | En las tres, no lo está | No | Nuestra anotación |
 
-- **SDS (filas 1 a 3):** [su código](https://github.com/figma/sds/blob/05525f7/src/ui/primitives/Dialog/Dialog.tsx#L73-L116) también lo pide, pero no lo consigue.
-- **Nuestra anotación (filas 4 a 6):** la decidimos nosotros; SDS hace lo que escribieron sus autores.
+- **SDS (filas 1 a 3):** [su código](https://github.com/figma/sds/blob/05525f7/src/ui/primitives/Dialog/Dialog.tsx#L73-L116) lo pide y no lo consigue.
+- **Nuestra anotación (filas 4 a 6):** la decidimos nosotros, no SDS.
 
-Otro fallo de SDS, en Tabs: cuando el foco llega al panel, nada lo indica. Aquí se detecta; axe, al cargar la story, no.
+Otro fallo de SDS, en Tabs: nada indica que el foco llega al panel. axe, al cargar, no lo ve.
 
 ## Cómo funciona
 
@@ -43,26 +45,16 @@ Otro fallo de SDS, en Tabs: cuando el foco llega al panel, nada lo indica. Aquí
 
 ## Pruébalo
 
-Necesitas Node 26. Ni Figma ni Claude.
+Necesitas Node 26 y bash o zsh. Ni Figma ni Claude.
+
+Con el [Storybook público de SDS](https://figma.github.io/sds/storybook/); si lo actualizan, las cifras pueden cambiar:
 
 ```bash
 git clone https://github.com/ivanalbizu/a11y-intent-diff.git
 cd a11y-intent-diff
 npm ci
 npx playwright install --only-shell chromium
-git clone https://github.com/figma/sds.git sds
-git -C sds checkout 05525f7
-cd sds
-npm ci
-npm install --no-save storybook@8.6.20 vite@6.4.6
-npm run storybook
-```
-
-SDS muestra [avisos](notes/phase6-dialog-case.md#avisos-que-salen), pero funciona. Con `npm audit fix --force`, Storybook no arranca.
-
-En otra terminal, desde `a11y-intent-diff`:
-
-```bash
+export STORYBOOK_URL=https://figma.github.io/sds/storybook
 npm run compare -- dialog
 ```
 
@@ -71,7 +63,7 @@ Dialog · 3 stories: story-dialog, story-dialog-controlled, story-dialog-body-bl
 17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican
 ```
 
-Las filas 1 y 2 son un fallo; la 4, dos. El de juicio lo decide Claude. El «sin datos» y el informe (`/a11y-report`, en Claude Code) necesitan el [MCP](https://modelcontextprotocol.io) de Storybook, que SDS no trae.
+Las filas 1 y 2 son un fallo; la 4, dos. Claude decide el de juicio. El «sin datos» y el informe (`/a11y-report`, en Claude Code) necesitan el [MCP](https://modelcontextprotocol.io) de Storybook, que SDS no trae.
 
 ```bash
 npm run axe -- dialog
@@ -84,21 +76,39 @@ Reglas que fallan en cada story:
 - story-dialog-body-bleed: 0 al cargar · 1 abierto
 ```
 
-Valen también `tabs` e `input-field`; `button`, a medias. Intención y realidad, por separado:
+Intención y realidad, por separado:
 
 ```bash
 npm run intent -- dialog story-dialog
 npm run reality -- sds-primitives-dialog--story-dialog
 ```
 
-Claude Code también puede hacerlo por MCP (`.mcp.json`).
+Para fijar la versión de SDS, instálalo:
+
+```bash
+git clone https://github.com/figma/sds.git sds
+git -C sds checkout 05525f7
+cd sds
+npm ci
+npm install --no-save storybook@8.6.20 vite@6.4.6
+npm run storybook
+```
+
+SDS muestra [avisos](notes/phase6-dialog-case.md#avisos-que-salen), pero funciona. En otra terminal, desde `a11y-intent-diff`:
+
+```bash
+unset STORYBOOK_URL
+npm run compare -- dialog
+```
+
+También por MCP, desde Claude Code (`.mcp.json`).
 
 ## Qué no hace
 
 - **No sustituye a axe ni a un lector de pantalla:** `compare` no mira el contraste ni sabe qué se oye.
-- **Solo compara componentes con intención anotada:** Button, Dialog, Input field y Tabs.
+- **Solo compara componentes con intención anotada:** `dialog`, `tabs`, `input-field` y, a medias, `button`.
 - **Solo Chromium y React.** Ni páginas enteras ni CI.
-- **No lo detecta todo:** a ciegas, encontró 3 de 4 fallos que pusimos en otra copia de SDS. El cuarto ya lo encuentra.
+- **No lo detecta todo:** a ciegas, encontró 3 de 4 fallos que pusimos en otra copia de SDS.
 
 ## Más
 

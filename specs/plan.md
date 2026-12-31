@@ -1099,6 +1099,20 @@ npm run compare -- dialog                  # en otra terminal, en la raíz
 | Los fallos sembrados | Nuestras ramas | No. Como parches son 10 KB: 8 de los 9 aplican sobre el SDS público, y en Dialog, Tabs e Input field `compare` da los mismos fallos que en `seeded-bugs-2`. El de Button Icon Only choca con los imports de Storybook 11 |
 | `npm run marks -- --ref phase4b-verify` | Una rama local | No |
 
+*Añadida el 2026-12-31:* **un camino más corto, sin clonar ni instalar SDS.** Los comandos miden el Storybook que diga `STORYBOOK_URL`, y SDS publica el suyo, del mismo día que `05525f7`. Desde un clon limpio salen las mismas cifras (`notes/phase6-dialog-case.md`, «Probarlo sin instalar SDS»).
+
+```bash
+git clone https://github.com/ivanalbizu/a11y-intent-diff.git && cd a11y-intent-diff
+npm ci
+npx playwright install --only-shell chromium
+export STORYBOOK_URL=https://figma.github.io/sds/storybook
+npm run compare -- dialog
+```
+
+- **La receta larga se queda,** porque fija la versión de SDS. En la corta, las cifras pueden cambiar si SDS actualiza su Storybook.
+- **`export` sigue puesto en esa terminal.** Aunque ya haya un Storybook local en marcha, `compare` mediría el público sin decirlo, y con las mismas cifras no se notaría. Por eso, en la larga, `unset STORYBOOK_URL` va justo antes de `compare`.
+- **`export` y `unset` son de bash y zsh.** En macOS y Windows, sin datos.
+
 **Fuera de esta fase:** que `compare` diga «esta story no existe» en lugar de esperar 20 s. El README recomienda `dialog`, `tabs` e `input-field`.
 
 ### d. Estructura del README
@@ -1108,11 +1122,11 @@ Lector: alguien de front-end que no conoce el proyecto y le dedica dos minutos. 
 | Sección | Qué dice | Se comprueba con |
 | --- | --- | --- |
 | Título y una frase | Compara la accesibilidad que pide el diseño con la que el componente expone en un navegador real. Resumen de 3 líneas en inglés (pregunta 3) | — |
-| El problema | axe comprueba reglas generales: que el diálogo tenga nombre. No sabe cuál se pidió | `npm run axe`, `intent/dialog.json` |
+| El problema | axe comprueba reglas generales: que el diálogo tenga nombre. No sabe cuál se pidió. *Añadida el 2026-12-31:* una frase con lo que distingue a este proyecto: compara también de dónde sale el nombre, el orden de foco anotado y el clic fuera, y la intención puede cambiar en cada story. Enlaza `notes/references.md`. Dice lo que hace este, no que nadie más lo haga | `npm run axe`, `npm run compare`, `intent/dialog.json` |
 | Un ejemplo real | Captura del diálogo de SDS y las 6 primeras filas de la tabla de a, con su origen. Una frase: la intención la anotamos nosotros, no Figma. Una línea con el panel de Tabs | `npm run compare`, `npm run axe`, nota del caso |
 | Cómo funciona | Cuatro líneas: intención (de Figma a un JSON), realidad (navegador), comparación (código) e informe (Claude). Qué decide el código y qué es juicio | `core/`, `.claude/skills/a11y-report/` |
-| Pruébalo | La receta de c, qué debe salir y qué necesita además la skill | La propia receta |
-| Qué no hace | No sustituye a axe ni a un lector de pantalla. Sin intención anotada no compara nada, y hoy la tienen 4 componentes. Solo Chromium y React; ni páginas enteras ni CI. Y cuánto detecta: a ciegas, 3 de 4 fallos sembrados; el que se perdió llevó a una comprobación nueva | `spec.md`, `notes/phase4b-generalization.md` |
+| Pruébalo | Las dos recetas de c, qué debe salir y qué necesita además la skill. *Cambiada el 2026-12-31:* la corta va primero, porque da el resultado antes; la larga, después, para fijar la versión de SDS | Las propias recetas |
+| Qué no hace | No sustituye a axe ni a un lector de pantalla. Sin intención anotada no compara nada, y hoy la tienen 4 componentes. Solo Chromium y React; ni páginas enteras ni CI. Y cuánto detecta: a ciegas, 3 de 4 fallos sembrados | `spec.md`, `notes/phase4b-generalization.md` |
 | Más | Enlaces a `specs/`, `notes/` y `report/`, y la licencia | — |
 
 **Qué se conserva y qué sobra del actual:**
@@ -1125,6 +1139,12 @@ Lector: alguien de front-end que no conoce el proyecto y le dedica dos minutos. 
 | «Estructura» | Fuera: le faltan carpetas. La completa está en `CLAUDE.md` |
 | «Núcleo» | Se queda `compare`; `intent` y `reality`, en una línea; `typecheck`, fuera |
 | Frase del servidor MCP | Se queda |
+
+*Añadida el 2026-12-31:* **lo que sale del README para hacer sitio** a la frase nueva y al camino corto. El tope sigue en 450 palabras:
+
+- Que el botón que abre el diálogo «también se llama «Open Dialog»»: ya lo dice la fila 2 de la tabla.
+- Que «el cuarto ya lo encuentra» y que con `npm audit fix --force` Storybook no arranca: siguen en la nota del caso.
+- «Valen también `tabs` e `input-field`»: se junta con la lista de componentes de «Qué no hace».
 
 **No entra en el README, porque no se puede comprobar desde el repo:** el «hasta un 57 %» de `spec.md`, que viene de una fuente externa. Tampoco el plugin de tokens de SDS: solo se ha visto en un Figma simulado.
 

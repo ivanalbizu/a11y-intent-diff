@@ -4,7 +4,7 @@
 
 Medido el 2026-12-30 con el SDS público (`05525f7`) sin tocar y axe-core 4.14.1. Con Storybook 8.6.18, la que fija SDS, y con la 8.6.20, la que pone el README, sale lo mismo. Diseño en [plan.md](../specs/plan.md), «Fase 6: publicar».
 
-Los comandos se ejecutan en la raíz del repo, con ese SDS en `sds/` y su Storybook en marcha. La receta está en el [README](../README.md#pruébalo).
+Los comandos se ejecutan en la raíz del repo, con ese SDS en `sds/` y su Storybook en marcha. La receta es la segunda del [README](../README.md#pruébalo), la que instala SDS.
 
 ## La tabla
 
@@ -36,6 +36,10 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | --- | --- | --- |
 | axe pide que el diálogo tenga nombre | `node -p "require('axe-core').getRules().find((r) => r.ruleId === 'aria-dialog-name').description"` | `Ensure every ARIA dialog and alertdialog node has an accessible name` |
 | La intención dice cuál | `npm run intent -- dialog story-dialog` | `name: Refund` |
+| Pide también de dónde sale el nombre, el orden de foco y que se cierre con un clic fuera | `npm run intent -- dialog story-dialog` | `name.from: title`, `focusOrder:`, `- outside-click` |
+| Y el proyecto compara las tres cosas | `npm run compare -- dialog` | `- name.from ·`, `- focusOrder ·`, `- dismiss:outside-click ·` |
+| La intención puede cambiar en cada story: esta no tiene valores propios, y `story-dialog`, sí | `npm run intent -- dialog story-dialog-controlled` | `values: sin datos` |
+| El camino corto mide el Storybook público porque se lo dice `STORYBOOK_URL`; sin ella, el local | `grep -n STORYBOOK_URL core/storybook.ts` | `process.env.STORYBOOK_URL ?? 'http://localhost:6006'` |
 | axe no tiene reglas para el orden del foco (WCAG 2.4.3), los encabezados y etiquetas descriptivos (2.4.6) ni el foco visible (2.4.7) | `node -p "['wcag243', 'wcag246', 'wcag247'].map((c) => require('axe-core').getRules([c]).length)"` | `[ 0, 0, 0 ]` |
 | axe da 0 en las tres stories al cargar; abiertas, 0, 1 y 1 | `npm run axe -- dialog` | `story-dialog: 0 al cargar · 0 abierto`, `story-dialog-controlled: 0 al cargar · 1 abierto`, `story-dialog-body-bleed: 0 al cargar · 1 abierto` |
 | SDS tiene tres stories del diálogo | `grep -c '^export const Story' sds/src/stories/primitives/Dialog.stories.tsx` | `3` |
@@ -50,7 +54,7 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | Fila 4: el nombre y el título | `npm run compare -- dialog` | `esperado: «Refund»`, `real: «Open Dialog»` |
 | Fila 5: el orden del foco (`Icon Button` es Cerrar) | `npm run compare -- dialog` | `esperado: Amount → Refund → Cancel → Icon Button`, `real: Icon Button → Amount → Refund → Cancel` |
 | Fila 6: la descripción | `npm run compare -- dialog` | `real: aria-describedby ausente` |
-| Filas 4 a 6: SDS hace lo que escribieron sus autores. La X va la primera, el título es «Open Dialog» y nada enlaza la descripción | `sed -n '42,44p' sds/src/stories/primitives/Dialog.stories.tsx; grep -c describedby sds/src/ui/primitives/Dialog/Dialog.tsx sds/src/stories/primitives/Dialog.stories.tsx` | `<DialogClose`, `<DialogTitle>Open Dialog</DialogTitle>`, `<DialogDescription>`, `Dialog.tsx:0`, `Dialog.stories.tsx:0` |
+| Filas 4 a 6: lo anotado no lo decidió SDS, que hace lo que escribieron sus autores. La X va la primera, el título es «Open Dialog» y nada enlaza la descripción | `sed -n '42,44p' sds/src/stories/primitives/Dialog.stories.tsx; grep -c describedby sds/src/ui/primitives/Dialog/Dialog.tsx sds/src/stories/primitives/Dialog.stories.tsx` | `<DialogClose`, `<DialogTitle>Open Dialog</DialogTitle>`, `<DialogDescription>`, `Dialog.tsx:0`, `Dialog.stories.tsx:0` |
 | El botón que abre el diálogo queda tapado | El segundo de «La captura» | `tapado por el diálogo` |
 | La descripción es el texto del reembolso, en las tres stories | `grep -c 'The refund will be reflected' sds/src/stories/primitives/Dialog.stories.tsx` | `3` |
 | El navegador también prueba teclas y clics | `npm run compare -- dialog` | `clic en (5, 5)`, `primera vuelta tras abrir` |
@@ -95,8 +99,6 @@ En cada fila, lo que va entre comillas invertidas en «Sale» aparece tal cual e
 | Solo React; ni páginas enteras ni CI | `specs/spec.md` | `Frameworks distintos de React`, `Auditar páginas completas`, `Integración continua (CI)` |
 | A ciegas detecta 3 de 4 fallos sembrados | `notes/phase4b-generalization.md` | `Fallos sembrados: 3 de 4 detectados` |
 | Se pusieron en otra copia de SDS, sin que lo supiera quien medía | `specs/spec.md` | `ciego para la sesión que mide`, `Su registro queda fuera del repo hasta después de medir` |
-| El que se perdió llevó a comprobar el foco visible, y así salió el panel de Tabs | `notes/phase4b-generalization.md` | `La comprobación ya ha encontrado un fallo real fuera de la lista` |
-| Ese fallo, un botón que no muestra el foco, ya se detecta | `notes/phase4b-generalization.md` | `Button no muestra el foco`, `2-1 se detecta` |
 | SDS es público y lo publica Figma, con licencia MIT | `sds/LICENSE` | `MIT License`, `Figma` |
 | La licencia del proyecto también es MIT | `LICENSE` | `MIT License` |
 
@@ -109,6 +111,7 @@ La captura sale del primer comando de «La captura». La instalación, los aviso
 - **El plugin de tokens de SDS:** solo se ha visto en un Figma simulado.
 - **Lo medido el 2026-12-29 con scripts desechables,** sin comando que lo repita: `story-dialog` también da 0 con las 105 reglas de axe y con el `test-run` oficial tras abrir el diálogo, y axe tampoco dice nada del panel de Tabs con el foco puesto en él.
 - **macOS y Windows:** sin datos.
+- **Que el cuarto fallo sembrado ya se detecta.** Salió del README el 2026-12-31, para hacer sitio. Llevó a comprobar el foco visible, y así se encontró el del panel de Tabs. Está en [phase4b-generalization.md](phase4b-generalization.md): `2-1 se detecta` y `La comprobación ya ha encontrado un fallo real fuera de la lista`.
 
 ## Controles
 
@@ -150,7 +153,7 @@ git checkout links && git -C sds checkout src
 
 ## La captura
 
-![Diálogo de SDS abierto en el centro de una página vacía. Arriba a la derecha tiene una X para cerrarlo. Debajo, en este orden: el título «Open Dialog», un texto que explica cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](../docs/dialog-open.png)
+![Diálogo de SDS abierto en una página vacía. Arriba, una X para cerrarlo. Debajo, el título «Open Dialog», un texto sobre cuándo llega el reembolso, el campo «Amount» y los botones «Refund» y «Cancel».](../docs/dialog-open.png)
 
 `docs/dialog-open.png` es `story-dialog` abierta, con el SDS público sin tocar. El README usa la misma imagen con el mismo texto alternativo. Para rehacerla:
 
@@ -174,13 +177,13 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
 | Fila | Lo que hace falta saber | En el texto |
 | --- | --- | --- |
 | 1 y 2 | El diálogo tiene un título a la vista | «el título «Open Dialog»» |
-| 3 | Hay sitio fuera del diálogo donde hacer clic | «en el centro de una página vacía» |
+| 3 | Hay sitio fuera del diálogo donde hacer clic | «en una página vacía» |
 | 4 | El título no dice para qué es; «Refund», sí | «Open Dialog», «Refund» y «cuándo llega el reembolso» |
 | 5 | Qué controles hay, en qué orden se ven y dónde está Cerrar | La X, arriba; después «Amount», «Refund» y «Cancel» |
-| 6 | Hay una descripción | «un texto que explica cuándo llega el reembolso» |
+| 6 | Hay una descripción | «un texto sobre cuándo llega el reembolso» |
 
 - **La descripción no estaba en la tarea,** que pedía el título, el campo, los botones y la X. Sin ella, la fila 6 no se entiende.
-- **El botón que abre el diálogo no se ve:** queda justo detrás. Que también se llama «Open Dialog» (fila 2) lo tiene que decir el README con palabras, para todos.
+- **El botón que abre el diálogo no se ve:** queda justo detrás. Que dice lo mismo que el título lo cuenta la fila 2 del README, con palabras y para todos.
 - **Que queda detrás se midió después,** en la subtarea 10. Sin las dos líneas que abren el diálogo, el mismo comando dice `a la vista`:
 
   ```bash
@@ -210,6 +213,7 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
   awk '/^```/{c=!c;next} !c && !/^\|/' README.md | wc -w
   ```
 
+- **Desde el 2026-12-31 empieza por el camino corto,** el del Storybook público, y dice qué distingue a este proyecto. Lo que salió para hacer sitio está en [plan.md](../specs/plan.md), fase 6, d. Pide bash o zsh por `export` y `unset`. Los dos están en el manual de zsh, pero aquí solo se ha probado bash.
 - **Lleva marcado el idioma:** el texto, en `<div lang="es">`, y el resumen, en `<p lang="en">`. GitHub sirve sus páginas con `lang="en"`. Sin la marca, un lector de pantalla que siga `lang` leería el README con voz inglesa. Se comprobó con su API de Markdown que respeta `lang`, aunque quita `style` y `onclick`. Los bloques de salida van sin nombre de lenguaje, porque GitHub convierte `text` en `lang="text"`.
 - **Los comandos van sin comentarios detrás.** En zsh, la terminal de macOS, `#` no abre un comentario al pegar (`INTERACTIVE_COMMENTS`, apagada de serie según su manual; sin probar aquí). `npm run compare -- dialog # nota` buscaría una story llamada «#».
 - **Tres pruebas de lectura (2026-12-30),** con tres sesiones nuevas, solo con el README y sin la imagen. Las tres contestaron bien a las 5 preguntas y explicaron bien las 6 filas.
@@ -218,6 +222,7 @@ Qué da el texto alternativo a cada fila de la tabla que va al README:
   - **La tercera** (subtarea 10) leyó el README publicado, el de `7a8a137`, sin que se le pidieran dudas. Lo que contaba como acierto se escribió antes de ver su respuesta. En las filas 3 y 6 contestó que el README no dice por qué axe no las detecta. Es verdad: solo lo explica para el nombre y el orden de foco. No es un error de lectura, y el README se queda como está.
   - **Quedan fuera a propósito** qué sale con `tabs` e `input-field` y en qué se diferencian las tres stories. Lo segundo está arriba (`DialogTrigger`), pero en el README parecería que la causa es el botón y no el título.
   - **Sin datos:** por qué la X de cerrar debe ir la última. La ficha de anotación no lo dice.
+  - **Las tres son anteriores a los cambios del 2026-12-31.** El README de ahora no lo ha leído nadie de fuera.
 
 ## La prueba desde cero
 
@@ -259,6 +264,14 @@ Lo que dice el texto también se cumple: `tabs` e `input-field` funcionan y `but
 - **La caché de npm no tapaba nada:** con otra vacía, los dos `npm ci` también terminan bien, y los 8 paquetes de la línea `npm install` están en el registro.
 - **El resto de comandos de esta nota,** repetidos con Storybook 8.6.20, da lo mismo: las dos tablas de datos, los tres controles y la captura. Solo se cambió uno, el que mira si `sds/` tiene cambios.
 - **`npm run compare -- dialog` tarda unos 23 s sin mostrar nada,** también la segunda vez.
+
+**Repetida el 2026-12-31 con los dos caminos,** en una carpeta nueva y con la de navegadores vacía. Los 17 comandos del README terminan bien y las 6 líneas salen tal cual, con el primer clone desde la copia local.
+
+- **Los tres comandos nuevos** son `export STORYBOOK_URL=…`, `unset STORYBOOK_URL` y el segundo `npm run compare -- dialog`.
+- **El camino corto dio sus resultados sin `sds/`,** que se clona después.
+- **El segundo `compare` midió el Storybook local,** y su salida es la del primero. Solo cambian los ids aleatorios de React Aria.
+- **`tabs`, `input-field` y `button` dan las cifras de la tabla en los dos sitios,** el público y el local.
+- **npm cuenta ahora 33 vulnerabilidades en SDS,** no 35. La lista de avisos cambia de un día a otro.
 
 ### Avisos que salen
 
@@ -485,24 +498,18 @@ Faltó mirar antes quién más usa esas piezas. `DialogModal` está también en 
 
 ### Probarlo sin instalar SDS
 
-Probado en un clon nuevo de GitHub, sin `sds/` y con la carpeta de navegadores de Playwright vacía. Tarda 1 minuto con las descargas.
-
-```bash
-git clone https://github.com/ivanalbizu/a11y-intent-diff.git
-cd a11y-intent-diff
-npm ci
-npx playwright install --only-shell chromium
-export STORYBOOK_URL=https://figma.github.io/sds/storybook
-```
+Es el camino corto del [README](../README.md#pruébalo) desde el 2026-12-31. Se probó antes en un clon nuevo de GitHub, sin `sds/` y con la carpeta de navegadores de Playwright vacía. Tarda 1 minuto con las descargas.
 
 | Comando | Sale |
 | --- | --- |
 | `npm run compare -- dialog` | `17 resultados: 6 fallan · 1 de juicio · 1 sin datos · 9 cumplen · 0 no aplican` |
 | `npm run compare -- tabs` | `12 resultados: 4 fallan · 0 de juicio · 1 sin datos · 7 cumplen · 0 no aplican` |
 | `npm run compare -- input-field` | `10 resultados: 1 fallan · 1 de juicio · 0 sin datos · 6 cumplen · 2 no aplican` |
+| `npm run compare -- button` | `12 resultados: 0 fallan · 0 de juicio · 7 sin datos · 4 cumplen · 1 no aplican` |
 | `npm run axe -- dialog` | `0 al cargar · 0 abierto`, `0 al cargar · 1 abierto`, `0 al cargar · 1 abierto` |
 
-Solo en Linux. En macOS y Windows, sin datos.
+- **`STORYBOOK_URL` se queda puesta en esa terminal.** Si luego se instala SDS y se lanza ahí `compare`, sigue midiendo el Storybook público. No lo dice, y con las mismas cifras no se nota. Por eso el README pone `unset STORYBOOK_URL` justo antes del segundo `compare`.
+- **Solo en Linux y con bash.** En macOS y Windows, sin datos.
 
 ### Lo que se oye
 
@@ -555,3 +562,6 @@ Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md
 - **Dos causas se separan quitándolas de una en una.** Con las dos corregidas a la vez, el clic fuera funciona y no se ve que una sola no basta.
 - **Una instrucción no es una barrera.** Decir que Claude «no puede» invertir un resultado del código no es exacto. Lo que hay es una regla escrita en la skill, y así hay que contarlo.
 - **El primer `<button>` de la página no es el de la story,** sino uno oculto de Storybook. Con `document.querySelector('button')`, el control del botón «Menu» no hace nada.
+- **Dos medidas iguales pueden venir de sitios distintos.** `compare` da lo mismo contra el Storybook público que contra el local y no dice a cuál mira. Ninguna prueba lo habría sacado, porque todas salían bien. Se vio al pensar qué pasa con un `export` que se queda puesto.
+- **Lo que otro proyecto no hace se busca en su código.** En el README de rms-design-system-engine no se veía que compara con las anotaciones de Figma, y lo hace. El clic fuera, al revés: sale en muchos de sus archivos y ninguno lo prueba.
+- **Antes de recortar una frase, se busca por qué está.** «En una página vacía» parecía sobrar en el texto alternativo. Esta nota decía que la fila 3 la necesita, y volvió más corta.
