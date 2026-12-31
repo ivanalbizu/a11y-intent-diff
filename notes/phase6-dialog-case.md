@@ -467,7 +467,17 @@ Con el código que proponen los issues [66](https://github.com/figma/sds/issues/
 | `npm run axe -- dialog` | `0 al cargar · 0 abierto` en las tres |
 | `npm run compare -- tabs` | `focus.visible` pasa a «Cumplen» |
 
-**`compare` da entonces un falso positivo.** Dice que el diálogo no es modal (`type`, `fondo expuesto: 1 de 2`), y lo es: el resto de la página sigue `inert`. Lo que cuenta es un botón oculto que React Aria pone dentro del modal cuando recibe `isDismissable`. El fallo es nuestro, de `background` en `core/reality/capture.ts`, y no del arreglo. Sin corregir.
+**`compare` daba entonces un falso positivo.** Decía que el diálogo no era modal (`type`, `fondo expuesto: 1 de 2`), y lo es: el resto de la página sigue `inert`. Lo que contaba es un botón oculto que React Aria pone dentro del modal cuando recibe `isDismissable`. El fallo era nuestro, de `background` en `core/reality/capture.ts`, y no del arreglo.
+
+Corregido el 2026-12-31: `links/dialog.yaml` dice cuál es la caja del modal (`modal`), y solo cuenta como fondo lo que queda fuera. La regla está en [plan.md](../specs/plan.md), «Ajustes al implementar». `npm run compare -- dialog`, solo con el arreglo del issue 67:
+
+| Código | Fallan | Cumplen | `type` |
+| --- | --- | --- | --- |
+| Anterior | 6 | 9 | Falla: `fondo expuesto: 1 de 2` |
+| Con `modal` | 5 | 10 | Cumple: `fondo expuesto: 0 de 1` |
+
+- **Sigue viendo el fallo de verdad.** Si a la página de esas tres stories se le quita `inert`, `type` falla en las tres, y la evidencia dice `expuesto: button «Open Dialog»`. Se midió con un script desechable. Lo que queda en el repo son las siete páginas de `core/reality/background.test.ts`.
+- **Lo demás no cambia.** Con el SDS público y con `seeded-bugs-2`, los cuatro componentes dan los mismos resultados con el código anterior y con el nuevo.
 
 **Los tres issues se revisaron otra vez, frase por frase, y no hay nada que corregir.** Las líneas que enlazan son las que dicen, React Aria avisa en desarrollo en las dos stories sin nombre y no en la tercera, y su nivel por defecto es `h2`. Con los arreglos, TypeScript da los mismos 7 errores que ya tenía SDS.
 
@@ -539,6 +549,9 @@ Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md
 - **Acortar una frase puede cambiar lo que afirma.** «El botón no se ve en la captura» se demuestra con la imagen. «Queda tapado» dice además por qué no se ve, y eso había que medirlo.
 - **Los huecos salen sin pedir dudas.** A la tercera sesión se le dijo que escribiera «no lo dice» si algo faltaba. Lo hizo dos veces, y las dos eran verdad. A las otras dos se les pidieron dudas y marcaron 22 y 16.
 - **Un arreglo también pasa por el comparador.** El del clic fuera hizo fallar `type`, que antes cumplía. Parecía que rompía el modal, y era nuestra comprobación la que contaba de más.
+- **El modal no es solo el nodo con `role="dialog"`.** Alrededor puede llevar piezas suyas, como el botón oculto para cerrar. Hasta dónde llega no lo dice el árbol: lo sabe quien conoce el código, y por eso va en `links/`.
+- **Una cuenta sin nombres no se puede discutir.** «1 de 2» parecía un fallo del diálogo. «button «Dismiss»» habría enseñado a la primera que era cosa nuestra.
+- **Un enlace roto no puede acabar en «cumple».** Si `modal` no encuentra la caja, `type` da «sin datos» y dice por qué. Volver a la raíz sin avisar habría traído otra vez el falso positivo.
 - **Dos causas se separan quitándolas de una en una.** Con las dos corregidas a la vez, el clic fuera funciona y no se ve que una sola no basta.
 - **Una instrucción no es una barrera.** Decir que Claude «no puede» invertir un resultado del código no es exacto. Lo que hay es una regla escrita en la skill, y así hay que contarlo.
 - **El primer `<button>` de la página no es el de la story,** sino uno oculto de Storybook. Con `document.querySelector('button')`, el control del botón «Menu» no hace nada.
