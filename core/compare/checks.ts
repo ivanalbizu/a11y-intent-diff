@@ -123,12 +123,13 @@ export function checkRules(intent: Intent, r: Reality): Check[] {
         break;
       case 'type': {
         const bg = r.background;
-        const hiddenAll = !!bg && bg.elements > 0 && bg.exposed === 0;
-        const isModal = n!.role === 'dialog' && (hiddenAll || !!bg?.ariaModal);
+        if (!bg) { out.push(noData(key, el, String(v), r.backgroundNote ?? r.errors[0] ?? 'no se pudo mirar el fondo')); break; }
+        const hiddenAll = bg.elements > 0 && bg.exposed === 0;
+        const isModal = n!.role === 'dialog' && (hiddenAll || bg.ariaModal);
         const ok = v === 'modal' ? isModal : v === 'non-modal' ? n!.role === 'dialog' && !isModal : v === 'alert' ? n!.role === 'alertdialog' : null;
         out.push(check(key, 'D', el, String(v), ok,
-          `rol ${n!.role}; fondo expuesto: ${bg ? `${bg.exposed} de ${bg.elements}` : 'sin datos'}; aria-modal ${bg?.ariaModal ? 'sí' : 'no'}`,
-          `DOM, hermanos de la raíz y de sus ancestros: ${bg?.inert ?? 0} inert, ${bg?.ariaHidden ?? 0} aria-hidden`));
+          `rol ${n!.role}; fondo expuesto: ${bg.exposed} de ${bg.elements}; aria-modal ${bg.ariaModal ? 'sí' : 'no'}`,
+          `DOM, hermanos de la ${bg.fromBox ? 'caja' : 'raíz'} y de sus ancestros: ${bg.inert} inert, ${bg.ariaHidden} aria-hidden${v === 'modal' && !ok && bg.exposedText ? `; expuesto: ${bg.exposedText}` : ''}`));
         break;
       }
       case 'focus.initial':

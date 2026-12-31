@@ -23,7 +23,7 @@ export function realityView(r: Reality) {
       states: n.states.length ? n.states : undefined,
     },
     tree: r.tree,
-    background: r.background,
+    background: r.background ?? (r.backgroundNote && `sin datos: ${r.backgroundNote}`) ?? null,
     inertInside: r.inertInside || undefined,
     trigger: r.trigger ?? undefined,
     items: r.items.length ? r.items.map((i) => `${i.role} «${i.name}»${i.selected ? ' [selected]' : ''}`) : undefined,

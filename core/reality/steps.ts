@@ -9,11 +9,20 @@ export const marked = (token: string) => `[${ATTR}~="${token}"]`;
 
 type Role = Parameters<Page['getByRole']>[0];
 
-export function findLocator(scope: Page | Locator, find: Find): Locator {
-  const base = find.css
+const allMatches = (scope: Page | Locator, find: Find): Locator =>
+  find.css
     ? scope.locator(find.css)
     : scope.getByRole(find.role as Role, find.name ? { name: find.name, exact: true } : {});
-  return find.nth !== undefined ? base.nth(find.nth) : base.first();
+
+export function findLocator(scope: Page | Locator, find: Find): Locator {
+  const all = allMatches(scope, find);
+  return find.nth !== undefined ? all.nth(find.nth) : all.first();
+}
+
+/** The closest match that contains the marked root. In document order, that is the last one. */
+export function findAroundRoot(page: Page, find: Find): Locator {
+  const around = allMatches(page, find).filter({ has: page.locator(marked('root')) });
+  return find.nth !== undefined ? around.nth(find.nth) : around.last();
 }
 
 /** "root" and "trigger" use the marked element once it exists, links/ before that. */

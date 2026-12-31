@@ -7,7 +7,7 @@ import { parse } from 'yaml';
 import { PROJECT, slug } from './intent.ts';
 import type { Links, Step, StoryLinks } from './types.ts';
 
-const TOP = ['format', 'component', 'root', 'named', 'trigger', 'props', 'stories'];
+const TOP = ['format', 'component', 'root', 'named', 'modal', 'trigger', 'props', 'stories'];
 const STORY = ['open', 'elements'];
 const ELEMENT = ['figma', 'find'];
 const FIND = ['role', 'name', 'nth', 'css'];
@@ -36,10 +36,17 @@ export async function loadLinks(component: string): Promise<Links> {
   } catch (e) {
     throw new Error(`No puedo leer ${file}: ${(e as Error).message}`);
   }
+  checkLinks(links, file);
+  return links;
+}
+
+/** Rejects anything that is not a place to look. `file` is only for the messages. */
+export function checkLinks(links: Links, file: string) {
   only(links, TOP, file);
   if (links.format !== 'a11y-links/1') throw new Error(`${file}: formato «${links.format}», se esperaba a11y-links/1`);
   checkTarget(links.root, 'root');
   if (links.named) checkTarget(links.named, 'named');
+  if (links.modal !== undefined) only(links.modal, FIND, 'modal');
   if (links.trigger) checkTarget(links.trigger, 'trigger');
   for (const [key, ref] of Object.entries(links.props ?? {})) only(ref, PROP, `props.${key}`);
   for (const [story, s] of Object.entries(links.stories ?? {})) {
@@ -50,7 +57,6 @@ export async function loadLinks(component: string): Promise<Links> {
       only(el.find, FIND, `stories.${story}.elements.find`);
     }
   }
-  return links;
 }
 
 /** Validates a list of steps (from links/ or from a get_reality call). One action per step. */

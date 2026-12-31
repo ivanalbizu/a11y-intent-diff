@@ -11,7 +11,7 @@ import type {
   NamedInfo, NameTarget, Reality, Step,
 } from '../types.ts';
 import { loadStory, newSession, type Session } from './browser.ts';
-import { ATTR, findLocator, locate, mark, marked, runSteps } from './steps.ts';
+import { ATTR, findAroundRoot, findLocator, locate, mark, marked, runSteps } from './steps.ts';
 
 export interface Ctx {
   intent: Intent;
@@ -75,12 +75,12 @@ const FLAT_ROLES = new Set(['generic', 'none', 'GenericContainer', 'LabelText', 
 interface Subtree {
   start: AXNode | undefined;
   byId: Map<string, AXNode>;
-  /** Every node under root, ignored ones included, in tree order. */
+  /** Every node under the start, ignored ones included, in tree order. */
   list: AXNode[];
 }
 
-async function rootSubtree(s: Session): Promise<Subtree> {
-  const id = await objectIdOf(s, marked('root'));
+async function subtreeOf(s: Session, token: string): Promise<Subtree> {
+  const id = await objectIdOf(s, marked(token));
   if (!id) return { start: undefined, byId: new Map(), list: [] };
   const { node } = await s.cdp.send('DOM.describeNode', { objectId: id });
   const { nodes } = (await s.cdp.send('Accessibility.getFullAXTree')) as { nodes: AXNode[] };
@@ -171,11 +171,49 @@ async function namedInfo(s: Session): Promise<NamedInfo | null> {
   return { role: role(ax), name: name(ax), nameFrom: from, description: norm(ax.description?.value), states: states(ax), ...dom } as NamedInfo;
 }
 
-/** Siblings of root and of each ancestor up to <body>: how many are rendered, inert or aria-hidden. */
-async function background(s: Session): Promise<Background> {
-  return s.page.locator(marked('root')).evaluate((root, namedSel) => {
+const MAX_EXPOSED = 5;
+const MAX_TEXT = 60;
+
+/** Topmost nodes that say something: named ones and texts; an unnamed node only if nothing inside does. */
+function topNodes({ start, byId }: Subtree): string[] {
+  const walk = (n: AXNode): string[] => {
+    const r = role(n);
+    const nm = name(n);
+    const flat = n.ignored || SKIP_ROLES.has(r) || FLAT_ROLES.has(r);
+    if (!n.ignored && nm && (!flat || r === 'StaticText')) {
+      return [`${r === 'StaticText' ? 'texto' : r} «${nm.length > MAX_TEXT ? nm.slice(0, MAX_TEXT) + '…' : nm}»`];
+    }
+    const kids = (n.childIds ?? []).flatMap((c) => (byId.has(c) ? walk(byId.get(c)!) : []));
+    return kids.length || flat ? kids : [`${r} (sin nombre)`];
+  };
+  return start ? walk(start) : [];
+}
+
+/** What the elements marked exposed-0, exposed-1… show in the tree: «a, b y 2 más». */
+async function exposedText(s: Session, count: number): Promise<string> {
+  const all: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const nodes = topNodes(await subtreeOf(s, `exposed-${i}`));
+    if (nodes.length) all.push(...nodes);
+    else all.push(await s.page.locator(marked(`exposed-${i}`)).evaluate((e) => `<${e.tagName.toLowerCase()}> sin nada en el árbol`));
+  }
+  const more = all.length - MAX_EXPOSED;
+  return all.slice(0, MAX_EXPOSED).join(', ') + (more > 0 ? ` y ${more} más` : '');
+}
+
+/**
+ * Siblings of root and of each ancestor up to <body>: how many are rendered, inert or
+ * aria-hidden. With `modal` in links/ it starts from that box, so what the modal carries
+ * next to the dialog (React Aria's hidden dismiss button) is not taken for the page.
+ */
+export async function background(s: Session, links: Links, withText: boolean): Promise<Pick<Reality, 'background' | 'backgroundNote'>> {
+  const box = links.modal && findAroundRoot(s.page, links.modal);
+  if (box && !(await box.count())) {
+    return { background: null, backgroundNote: `links/: modal ${JSON.stringify(links.modal)} no encuentra nada que contenga la raíz` };
+  }
+  const counts = await (box ?? s.page.locator(marked('root'))).evaluate((from, [attr, rootSel, namedSel]) => {
     let elements = 0, inert = 0, ariaHidden = 0, exposed = 0;
-    for (let node: Element = root; node.parentElement && node !== document.body; node = node.parentElement) {
+    for (let node: Element = from; node.parentElement && node !== document.body; node = node.parentElement) {
       for (const sib of node.parentElement.children) {
         if (sib === node || ['SCRIPT', 'STYLE', 'LINK', 'META', 'TEMPLATE', 'NOSCRIPT'].includes(sib.tagName)) continue;
         if (!sib.checkVisibility()) continue;
@@ -184,13 +222,19 @@ async function background(s: Session): Promise<Background> {
         const isHidden = !!sib.closest('[aria-hidden="true"]');
         if (isInert) inert++;
         if (isHidden) ariaHidden++;
-        if (!isInert && !isHidden) exposed++;
+        if (!isInert && !isHidden) sib.setAttribute(attr, `${sib.getAttribute(attr) ?? ''} exposed-${exposed++}`.trim());
       }
     }
-    const named = document.querySelector(namedSel);
-    const ariaModal = root.getAttribute('aria-modal') === 'true' || named?.getAttribute('aria-modal') === 'true';
+    const ariaModal = [rootSel, namedSel].some((sel) => document.querySelector(sel)?.getAttribute('aria-modal') === 'true');
     return { elements, inert, ariaHidden, exposed, ariaModal };
-  }, marked('named'));
+  }, [ATTR, marked('root'), marked('named')] as const);
+  return {
+    background: {
+      ...(box ? { fromBox: true as const } : {}),
+      ...counts,
+      ...(withText && counts.exposed ? { exposedText: await exposedText(s, counts.exposed) } : {}),
+    },
+  };
 }
 
 /** The focused element, as role and name, and whether it is inside root. */
@@ -324,10 +368,10 @@ export async function captureStory(browser: Browser, ctx: Ctx, opts: { steps?: S
   try {
     const { trigger } = await prepare(s, ctx, opts.steps);
     reality.named = await namedInfo(s);
-    const sub = await rootSubtree(s);
+    const sub = await subtreeOf(s, 'root');
     reality.tree = croppedTree(sub);
     reality.items = itemsOf(sub);
-    reality.background = await background(s);
+    Object.assign(reality, await background(s, ctx.links, 'type' in ctx.intent.rules));
     reality.inertInside = await s.page.locator(marked('root')).evaluate((r) => r.querySelectorAll('[inert]').length);
     if (trigger) {
       const inert = await s.page.locator(marked('trigger')).evaluate((el) => !!el.closest('[inert]'));

@@ -242,12 +242,13 @@ Ajustes al implementar:
 
 - **`named`** en `links/`: el nodo que lleva el nombre del componente, dentro de `root`. Por defecto es `root`. Hace falta cuando el contenedor y el nodo con nombre no coinciden: en Input field, `.field` contiene la etiqueta, el `textbox` y la descripción; en Tabs, `.tabs` contiene el `tablist` y los paneles.
 - **Fondo «expuesto»:** para `type: modal` cuenta como oculto lo que es `inert` o `aria-hidden`. Storybook deja un `svg` de 0×0 con `aria-hidden` y sin `inert` al lado de la raíz.
-- **`modal`** en `links/` (*decidido el 2026-12-30, sin aplicar: fase 6 de `tasks.md`*): la caja del modal, que contiene `root`. Es opcional. Con ella, el fondo es solo lo que queda fuera de la caja; sin ella, todo sigue igual.
+- **`modal`** en `links/` (*decidido el 2026-12-30, aplicado el 2026-12-31: fase 6 de `tasks.md`*): la caja del modal, que contiene `root`. Es opcional. Con ella, el fondo es solo lo que queda fuera de la caja; sin ella, todo sigue igual.
   - **Por qué hace falta:** un modal puede llevar algo más que el diálogo. Con `isDismissable`, React Aria añade al lado un botón oculto para cerrar, y hoy cuenta como página.
   - **Si no encuentra nada,** `type` da «sin datos», nunca «cumple».
-  - **Cuando `type` falla,** la evidencia dice qué queda expuesto, con su rol y su nombre. Hoy solo dice cuántos.
+  - **Cuando `type` falla,** la evidencia dice qué queda expuesto, con su rol y su nombre. Antes solo decía cuántos. Nombra cinco como mucho y cuenta el resto.
+  - **Si hay varias cajas que contienen `root`,** vale la más cercana.
   - **Límite:** lo que haya dentro de la caja, además del diálogo, no se comprueba.
-  - **Alternativas, medidas en 19 casos** (las tres stories con el arreglo del issue 67 y sin él, las mismas con la página sin `inert` y las siete páginas de abajo). `modal` acierta los 19. La regla de hoy, 14. Deducir la caja a partir del disparador, 18. Contar desde el primer nivel con `inert`, 17. Ignorar el botón por su nombre no vale, porque cambia con el idioma del navegador.
+  - **Alternativas, medidas en 19 casos** (las tres stories con el arreglo del issue 67 y sin él, las mismas con la página sin `inert` y las siete páginas de abajo). `modal` acierta los 19. La regla de antes, 14. Deducir la caja a partir del disparador, 18. Contar desde el primer nivel con `inert`, 17. Ignorar el botón por su nombre no vale, porque cambia con el idioma del navegador.
   - **Páginas de la prueba.** Las tres últimas no tienen caja, así que van sin la clave:
 
     | Página | Es modal |
@@ -314,6 +315,7 @@ format: a11y-links/1
 component: Dialog
 root: { role: dialog }                         # recorta el árbol y acota las búsquedas
 # named: { role: textbox }                     # nodo con nombre, si no es root (Input field, Tabs)
+modal: { css: .dialog-container }              # caja del modal; el fondo es lo que queda fuera
 trigger: { role: button, name: Open Dialog }   # para focus.return (y para abrir, ver c)
 stories:
   sds-primitives-dialog--story-dialog:

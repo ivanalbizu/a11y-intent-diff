@@ -3,6 +3,9 @@
 format: a11y-links/1
 component: Dialog
 root: { role: dialog }
+# Box of the modal: with isDismissable, React Aria puts a hidden dismiss button in it,
+# next to the dialog. It belongs to the modal, not to the page behind.
+modal: { css: .dialog-container }
 trigger: { role: button, name: Open Dialog }
 props:
   # DialogTitle takes TextHeadingProps; the manifest documents elementType on Text.

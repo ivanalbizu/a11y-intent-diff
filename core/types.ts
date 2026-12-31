@@ -59,6 +59,8 @@ export interface Links {
   root: Find;
   /** Node that carries the component's name, inside root. Defaults to root. */
   named?: Find;
+  /** Box of the modal, around root: only what is outside it counts as background. Defaults to root. */
+  modal?: Find;
   trigger?: Find;
   props?: Record<string, PropRef>;
   stories?: Record<string, StoryLinks>;
@@ -126,12 +128,16 @@ export interface NamedInfo {
 }
 
 export interface Background {
-  /** Rendered elements outside root (siblings of root and of its ancestors). */
+  /** Set when the count starts at the box that `modal` finds in links/, not at root. */
+  fromBox?: true;
+  /** Rendered elements outside root or the box (its siblings and those of its ancestors). */
   elements: number;
   inert: number;
   ariaHidden: number;
   /** Neither inert nor aria-hidden: still reachable by assistive tech. */
   exposed: number;
+  /** What they show in the tree, as roles and names. Only if the intent says `type`. */
+  exposedText?: string;
   ariaModal: boolean;
 }
 
@@ -173,6 +179,8 @@ export interface Reality {
   named: NamedInfo | null;
   tree: unknown[];
   background: Background | null;
+  /** Why there is no background: the `modal` link finds nothing. */
+  backgroundNote?: string;
   inertInside: number;
   trigger: { role: string; name: string; inert: boolean } | null;
   /** Items inside root (tabs, options, menu items) in tree order. */
