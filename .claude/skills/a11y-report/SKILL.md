@@ -25,6 +25,7 @@ El código ya decidió lo determinista (D). Esta skill aporta el juicio (J): agr
 
 1. **Contexto.** `git -C sds branch --show-current` (la rama va en la cabecera). Si Storybook no responde, `compare` lo dice: para y avisa.
 2. **D del núcleo.** `compare(component)` del MCP `a11y-intent-diff`. Si la sesión no tiene la herramienta: `npm run --silent compare -- <c>` (mismo texto). Anota las stories de la cabecera.
+   - **Si la primera línea dice una dirección que no es `http://localhost:6006`, para aquí y avisa.** axe y el manifest salen siempre de `http://localhost:6006`, y el informe juntaría datos de dos Storybooks. No llames a `test-run` ni a `docs-show`, y no escribas el informe. El aviso dice las dos direcciones y cómo arreglarlo: cerrar Claude Code, `unset STORYBOOK_URL` en esa terminal y volver a abrirlo.
 3. **D de axe.** `test-run` del Storybook MCP con `stories: [{storyId}]` de todas las stories de la intención. Usa solo las violaciones: regla, `impact`, elemento y la frase del mensaje que decide. axe ve el **estado inicial** (un diálogo cerrado no se analiza): dilo en Notas.
 4. **Manifest.** `docs-show <doc>`, donde `<doc>` es el id de la story hasta `--` (`sds-primitives-buttons`). Anota:
    - qué componente describe el doc (primera línea, `# …`). Si no es el de la intención, es un límite de la evidencia: va en Notas.

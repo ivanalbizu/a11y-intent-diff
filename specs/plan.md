@@ -470,6 +470,10 @@ Decisiones al confirmar:
 - **Se activa con:** «informe de accesibilidad de X», «compara intención y realidad de X» (historia de usuario 3), o `/a11y-report <componente|todos>`. No se activa para explorar un árbol suelto: eso es `get_reality`.
 - **Pasos, por componente:**
   1. `compare(component)` del MCP propio. Si la sesión no lo tiene, `npm run compare -- <c>`, que da el mismo texto.
+     - **Desde el 2027-01-01:** si la primera línea dice una dirección que no es `http://localhost:6006`, la skill para ahí y avisa, sin pedir axe ni escribir el informe. `compare` mide el Storybook que diga `STORYBOOK_URL`, pero axe y el manifest (pasos 2 y 3) salen siempre del de `.mcp.json`: el informe juntaría datos de dos.
+     - El aviso dice las dos direcciones y cómo arreglarlo: cerrar Claude Code, `unset STORYBOOK_URL` en esa terminal y volver a abrirlo.
+     - Es una instrucción, no una barrera: depende de que Claude la siga.
+     - Si Storybook no responde, no cambia nada: la primera línea es un error que ya dice qué hacer, y la skill para y avisa con él.
   2. axe: `test-run` del Storybook MCP con las stories de la intención. Solo se usan las violaciones (regla, impacto, elemento y mensaje). Ve el estado inicial: no ve el diálogo abierto, y el informe lo dice. Sin axe, S5 no llega nunca al informe (no tiene intención) y la fase no cumpliría su «hecho cuando».
   3. Manifest: `docs-show <doc>` → props, para las candidatas (d). Se anota qué componente describe el doc: el de Buttons describe **IconButton** y el de Inputs, **TextareaField** (comprobado).
   4. Agrupa (c), juzga los J y busca candidatas (d), asigna severidad (b) y escribe `report/<componente>.md` (e).

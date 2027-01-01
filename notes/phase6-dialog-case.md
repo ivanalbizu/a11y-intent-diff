@@ -517,6 +517,23 @@ Es el camino corto del [README](../README.md#pruébalo) desde el 2026-12-31. Se 
 - **`STORYBOOK_URL` se queda puesta en esa terminal.** Si luego se instala SDS y se lanza ahí `compare`, sigue midiendo el Storybook público, y con las mismas cifras no se nota. Por eso el README pone `unset STORYBOOK_URL` justo antes del segundo `compare`. Desde el 2026-12-31, además, la primera línea de `compare` y de `axe` lo dice: `Storybook: https://figma.github.io/sds/storybook`. La de `reality` también, con un `#` delante. El README no la enseña, porque cambia de un camino a otro.
 - **Solo en Linux y con bash.** En macOS y Windows, sin datos.
 
+### El informe con otro Storybook
+
+`/a11y-report` junta lo que dice `compare` con axe y el manifest. `compare` mide el Storybook que diga `STORYBOOK_URL`; axe (`test-run`) y el manifest (`docs-show`) salen siempre del local. Desde el 2027-01-01, la skill para si no son el mismo. La regla está en [plan.md](../specs/plan.md), «Skill de juicio de la fase 4», a.
+
+Se probó ese día con `/a11y-report input-field` en dos sesiones nuevas de Claude Code 2.1.358, con el Storybook local en marcha y `sds/` en `seeded-bugs-2`:
+
+| Dato | Con `STORYBOOK_URL` en el público | Sin la variable |
+| --- | --- | --- |
+| Primera línea de `compare` | `Storybook: https://figma.github.io/sds/storybook` | `Storybook: http://localhost:6006` |
+| Llamadas al MCP de Storybook | Ninguna | `test-run`, `docs-show` y `docs-show-story` |
+| Qué hace | Para, dice las dos direcciones y cómo arreglarlo | Escribe el informe |
+| `report/input-field.md` | No cambia | 3 discrepancias, con los niveles, severidades y claves del [informe guardado de esa rama](../report/seeded-bugs-2/input-field.md) |
+
+- **Las llamadas salen del registro de cada sesión,** el `.jsonl` que guarda Claude Code, y no de lo que ella cuenta.
+- **Ninguna de las dos abrió `specs/` ni `notes/`,** donde está escrito lo que tenía que pasar.
+- **Es una ejecución de cada caso.** La regla es una instrucción, así que no es una garantía.
+
 ### Lo que se oye
 
 Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md](phase1-findings.md).
@@ -574,3 +591,6 @@ Con el diálogo de `story-dialog`, el 2026-12-13. Detalle en [phase1-findings.md
 - **La descripción de una herramienta MCP también puede mentir.** Decía `localhost:6006` con el servidor midiendo otro sitio. Ahora sale de la misma constante que usa el código. Se fija al arrancar el servidor, así que cambiar `STORYBOOK_URL` después no se ve hasta reiniciarlo.
 - **Lo que otro proyecto no hace se busca en su código.** En el README de rms-design-system-engine no se veía que compara con las anotaciones de Figma, y lo hace. El clic fuera, al revés: sale en muchos de sus archivos y ninguno lo prueba.
 - **Antes de recortar una frase, se busca por qué está.** «En una página vacía» parecía sobrar en el texto alternativo. Esta nota decía que la fila 3 la necesita, y volvió más corta.
+- **Una regla también se prueba con el error.** La de `/a11y-report` iba a decir «si la primera línea no es la del local, para». Con Storybook parado, esa línea es un error y tampoco lo es: el aviso habría mandado quitar una variable que no está puesta. Se vio al ejecutar `compare` con Storybook parado, antes de escribir la regla.
+- **Para demostrar que algo no se usa, tiene que estar a mano.** Sin el MCP de Storybook aprobado y en marcha, la skill tampoco habría pedido axe. La prueba habría salido bien sin demostrar nada.
+- **Una sesión nueva no llega en blanco.** Carga `CLAUDE.md`, que manda leer la fase activa, y la memoria que Claude guarda del proyecto, con una línea sobre esta tarea. La línea se cambió antes de la prueba. Que ninguna leyó la tarea se vio después, en el registro.
